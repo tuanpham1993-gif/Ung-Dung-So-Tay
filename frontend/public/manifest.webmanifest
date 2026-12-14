@@ -1,0 +1,10 @@
+{
+  "name": "Sổ tay tài chính gia đình",
+  "short_name": "Sổ tay",
+  "lang": "vi",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f766e",
+  "icons": []
+}

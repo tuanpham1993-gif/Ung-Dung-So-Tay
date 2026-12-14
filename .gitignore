@@ -1,0 +1,21 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+.pytest_cache/
+.ruff_cache/
+.coverage
+# Node
+node_modules/
+.next/
+out/
+# Env & OS
+.env
+*.log
+.DS_Store
+Thumbs.db
+# Office lock files
+~$*
+
+# Thư mục tạm
+_to_delete/
