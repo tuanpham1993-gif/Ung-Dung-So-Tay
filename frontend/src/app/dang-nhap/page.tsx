@@ -1,9 +1,17 @@
-// Đăng nhập (FR-AUTH-02) – Lợi làm giao diện, Tuấn làm API
+import type { Metadata } from "next";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { LoginForm } from "@/components/auth/login-form";
+
+export const metadata: Metadata = { title: "Đăng nhập | Sổ tay Nhà mình" };
+
 export default function DangNhapPage() {
   return (
-    <main className="mx-auto w-full max-w-md p-6">
-      <h1 className="text-xl font-bold">Đăng nhập</h1>
-      <p className="mt-2 text-gray-600">Đang xây dựng.</p>
-    </main>
+    <AuthShell
+      eyebrow="Chào mừng trở lại"
+      title="Quản lý nhà mình nhẹ tênh"
+      description="Đăng nhập để xem tiền phòng, hóa đơn và chi tiêu gia đình trong một nơi."
+    >
+      <LoginForm />
+    </AuthShell>
   );
 }

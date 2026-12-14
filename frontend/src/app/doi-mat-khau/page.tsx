@@ -1,9 +1,17 @@
-// Đổi mật khẩu lần đầu (FR-AUTH-04) – Lợi
+import type { Metadata } from "next";
+import { AuthShell } from "@/components/auth/auth-shell";
+import { ChangePasswordForm } from "@/components/auth/change-password-form";
+
+export const metadata: Metadata = { title: "Tạo mật khẩu mới | Sổ tay Nhà mình" };
+
 export default function DoiMatKhauPage() {
   return (
-    <main className="mx-auto w-full max-w-md p-6">
-      <h1 className="text-xl font-bold">Đổi mật khẩu lần đầu</h1>
-      <p className="mt-2 text-gray-600">Đang xây dựng.</p>
-    </main>
+    <AuthShell
+      eyebrow="Bước bảo mật"
+      title="Tạo mật khẩu của bạn"
+      description="Mật khẩu mới chỉ bạn biết và sẽ được dùng cho những lần đăng nhập sau."
+    >
+      <ChangePasswordForm />
+    </AuthShell>
   );
 }
