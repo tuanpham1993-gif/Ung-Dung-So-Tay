@@ -9,6 +9,7 @@ import { SubmitButton } from "@/components/SubmitButton";
 import { ApiError } from "@/lib/api";
 import { changePassword, getMe, homePathFor } from "@/lib/auth";
 import { getAccessToken } from "@/lib/auth-storage";
+import { focusFirstError, requireFields, type Errors } from "@/lib/validate";
 
 const MIN_LENGTH = 8;
 
@@ -16,6 +17,7 @@ export default function DoiMatKhauPage() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
 
   useEffect(() => {
     if (!getAccessToken()) router.replace("/dang-nhap");
@@ -26,8 +28,12 @@ export default function DoiMatKhauPage() {
     const form = new FormData(e.currentTarget);
     const current = String(form.get("current"));
     const next = String(form.get("next"));
-    if (next.length < MIN_LENGTH) return setError(`Mật khẩu mới cần ít nhất ${MIN_LENGTH} ký tự`);
-    if (next !== String(form.get("confirm"))) return setError("Nhập lại mật khẩu mới chưa khớp");
+    const confirm = String(form.get("confirm"));
+    const found = requireFields({ current, next, confirm }, { current: "mật khẩu hiện tại", next: "mật khẩu mới", confirm: "lại mật khẩu mới" });
+    if (next && next.length < MIN_LENGTH) found.next = `Mật khẩu mới cần ít nhất ${MIN_LENGTH} ký tự`;
+    if (next && confirm && next !== confirm) found.confirm = "Nhập lại mật khẩu mới chưa khớp";
+    setErrors(found);
+    if (Object.keys(found).length > 0) return focusFirstError();
     setPending(true);
     setError("");
     try {
@@ -44,16 +50,18 @@ export default function DoiMatKhauPage() {
     <main className="container-narrow">
       <h1 className="text-2xl font-bold">Đổi mật khẩu</h1>
       <p className="text-muted mt-2">Hãy đặt mật khẩu mới của riêng bạn trước khi dùng tiếp.</p>
-      <form onSubmit={onSubmit} className="stack mt-6">
-        <PasswordField label="Mật khẩu hiện tại (mật khẩu tạm)" name="current" autoComplete="current-password" required />
+      <form onSubmit={onSubmit} noValidate className="stack mt-6">
+        <p className="form-legend">Ô có dấu <span className="req">*</span> là bắt buộc.</p>
+        <PasswordField label="Mật khẩu hiện tại (mật khẩu tạm)" name="current" autoComplete="current-password" required error={errors.current} />
         <PasswordField
           label="Mật khẩu mới"
           name="next"
           autoComplete="new-password"
           hint={`Ít nhất ${MIN_LENGTH} ký tự`}
           required
+          error={errors.next}
         />
-        <PasswordField label="Nhập lại mật khẩu mới" name="confirm" autoComplete="new-password" required />
+        <PasswordField label="Nhập lại mật khẩu mới" name="confirm" autoComplete="new-password" required error={errors.confirm} />
         {error ? (
           <p role="alert" className="alert-error">
             {error}

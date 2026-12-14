@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { FieldError, FieldLabel } from "@/components/FieldLabel";
 import { ApiError } from "@/lib/api";
 import { formatVnd } from "@/lib/money";
+import { focusFirstError, needed, requireFields, type Errors } from "@/lib/validate";
 
 import {
   currentPeriodStart,
@@ -46,6 +48,7 @@ function PriceEditor({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[
   const [scope, setScope] = useState<"house" | "rooms">("house");
   const [picked, setPicked] = useState<number[]>([]);
   const [loadError, setLoadError] = useState("");
+  const [errors, setErrors] = useState<Errors>({});
   const save = useSave();
   const roomCode = new Map(rooms.map((r) => [r.id, r.code]));
   const rentalRooms = rooms.filter((r) => r.type === "rental");
@@ -68,10 +71,18 @@ function PriceEditor({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[
   return (
     <div className={styles.group}>
       <p className={styles.groupTitle}>Đơn giá</p>
-      <MoneyField label="Đơn giá mới (đồng)" value={price} onChange={setPrice} />
+      <MoneyField label="Đơn giá mới (đồng)" required error={errors.price} value={price} onChange={setPrice} />
       <label className="field-label">
-        Áp dụng từ tháng
-        <input className="input" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+        <FieldLabel required>Áp dụng từ tháng</FieldLabel>
+        <input
+          className="input"
+          type="month"
+          aria-required
+          aria-invalid={errors.month ? true : undefined}
+          value={month}
+          onChange={(e) => setMonth(e.target.value)}
+        />
+        <FieldError>{errors.month}</FieldError>
       </label>
       <p className="field-hint">Hóa đơn của các tháng trước giữ nguyên giá cũ.</p>
       <label className={styles.check}>
@@ -94,13 +105,18 @@ function PriceEditor({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[
               {r.code}
             </label>
           ))}
+          <FieldError>{errors.rooms}</FieldError>
         </div>
       )}
       <button
         type="button"
         className="btn btn-primary"
-        disabled={save.pending || !price || !month || (scope === "rooms" && picked.length === 0)}
+        disabled={save.pending}
         onClick={async () => {
+          const found = requireFields({ price, month }, { price: "đơn giá mới", month: "tháng áp dụng" });
+          if (scope === "rooms" && picked.length === 0) found.rooms = "Chọn ít nhất một phòng";
+          setErrors(found);
+          if (Object.keys(found).length > 0) return focusFirstError();
           const ok = await save.run(() =>
             setFeePrice(fee.id, {
               unit_price: Number(price),
@@ -218,6 +234,7 @@ function FeeItem({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[]; o
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(fee.name);
   const [prorate, setProrate] = useState(fee.prorate);
+  const [nameError, setNameError] = useState("");
   const save = useSave();
 
   return (
@@ -238,8 +255,15 @@ function FeeItem({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[]; o
       {open && (
         <div className="stack">
           <label className="field-label">
-            Tên khoản phí
-            <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+            <FieldLabel required>Tên khoản phí</FieldLabel>
+            <input
+              className="input"
+              aria-required
+              aria-invalid={nameError ? true : undefined}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <FieldError>{nameError}</FieldError>
           </label>
           <label className={styles.check}>
             <input type="checkbox" checked={prorate} onChange={(e) => setProrate(e.target.checked)} />
@@ -248,8 +272,10 @@ function FeeItem({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[]; o
           <button
             type="button"
             className="btn btn-primary"
-            disabled={save.pending || !name.trim()}
+            disabled={save.pending}
             onClick={async () => {
+              setNameError(name.trim() ? "" : needed("tên khoản phí"));
+              if (!name.trim()) return focusFirstError();
               if (await save.run(() => updateFee(fee.id, { name: name.trim(), prorate }))) await onChanged();
             }}
           >
@@ -291,6 +317,7 @@ function CopyFees({ rooms, onChanged }: { rooms: Room[]; onChanged: () => Promis
   const rentalRooms = rooms.filter((r) => r.type === "rental");
   const [source, setSource] = useState("");
   const [targets, setTargets] = useState<number[]>([]);
+  const [errors, setErrors] = useState<Errors>({});
   const save = useSave();
   if (rentalRooms.length < 2) return null;
 
@@ -299,9 +326,11 @@ function CopyFees({ rooms, onChanged }: { rooms: Room[]; onChanged: () => Promis
       <p className={editStyles.itemName}>Sao chép phí từ phòng khác</p>
       <p className="text-muted">Chép các khoản bật/tắt và giá riêng của một phòng sang nhiều phòng cùng lúc.</p>
       <label className="field-label">
-        Phòng mẫu
+        <FieldLabel required>Phòng mẫu</FieldLabel>
         <select
           className={styles.select}
+          aria-required
+          aria-invalid={errors.source ? true : undefined}
           value={source}
           onChange={(e) => {
             setSource(e.target.value);
@@ -315,8 +344,11 @@ function CopyFees({ rooms, onChanged }: { rooms: Room[]; onChanged: () => Promis
             </option>
           ))}
         </select>
+        <FieldError>{errors.source}</FieldError>
       </label>
-      <p className={styles.groupTitle}>Chép sang các phòng</p>
+      <p className={styles.groupTitle}>
+        <FieldLabel required>Chép sang các phòng</FieldLabel>
+      </p>
       <div className={editStyles.roomGrid}>
         {rentalRooms
           .filter((r) => String(r.id) !== source)
@@ -331,11 +363,17 @@ function CopyFees({ rooms, onChanged }: { rooms: Room[]; onChanged: () => Promis
             </label>
           ))}
       </div>
+      <FieldError>{errors.targets}</FieldError>
       <button
         type="button"
         className="btn btn-primary"
-        disabled={save.pending || !source || targets.length === 0}
+        disabled={save.pending}
         onClick={async () => {
+          const found: Errors = {};
+          if (!source) found.source = "Chọn phòng mẫu";
+          else if (targets.length === 0) found.targets = "Chọn ít nhất một phòng để chép sang";
+          setErrors(found);
+          if (Object.keys(found).length > 0) return focusFirstError();
           const n = targets.length;
           if (await save.run(() => copyFeesFromRoom(Number(source), targets), `Đã chép sang ${n} phòng`)) {
             setTargets([]);

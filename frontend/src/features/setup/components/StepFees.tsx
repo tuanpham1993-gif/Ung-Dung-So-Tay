@@ -3,7 +3,9 @@
 // Bước 3: bảng phí và loại xe, chọn từ mẫu có sẵn (mẫu chỉ có tên và cách tính, giá do chủ nhà nhập). FR-SET-03, 04, 06.
 import { useState } from "react";
 
+import { FieldError, FieldLabel } from "@/components/FieldLabel";
 import { ApiError } from "@/lib/api";
+import { focusFirstError, needed, type Errors } from "@/lib/validate";
 
 import {
   createFee,
@@ -48,6 +50,7 @@ export function StepFees({ presets, vehiclePresets, fees, vehicles, rooms, onSav
   const [roomPrices, setRoomPricesState] = useState<Record<number, string>>({});
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
 
   const rentRow = rows.find((r) => r.preset.is_rent);
   const rentalRooms = rooms.filter((r) => r.type === "rental");
@@ -56,14 +59,23 @@ export function StepFees({ presets, vehiclePresets, fees, vehicles, rooms, onSav
 
   async function save() {
     const chosen = rows.filter((r) => r.on);
-    if (chosen.some((r) => NEEDS_PRICE.has(r.preset.calc_method) && !r.price && !r.preset.is_rent)) {
-      return setError("Hãy nhập đơn giá cho các khoản đã chọn");
+    const found: Errors = {};
+    for (const r of chosen) {
+      if (NEEDS_PRICE.has(r.preset.calc_method) && !r.preset.is_rent && !r.price) found[`fee:${r.preset.name}`] = needed("đơn giá");
     }
     if (rentRow?.on && !rentRow.price && rentalRooms.some((r) => !roomPrices[r.id])) {
-      return setError("Hãy nhập giá chung hoặc giá riêng cho từng phòng của tiền phòng");
+      found[`fee:${rentRow.preset.name}`] = "Nhập giá chung, hoặc nhập giá riêng cho từng phòng bên dưới";
     }
-    if (vehicleRows.some((v) => v.on && (!v.price || !v.name.trim())))
-      return setError("Hãy nhập tên và giá giữ xe cho các loại xe đã chọn");
+    vehicleRows.forEach((v, i) => {
+      if (!v.on) return;
+      if (!v.name.trim()) found[`vname:${i}`] = needed("tên loại xe");
+      if (!v.price) found[`vprice:${i}`] = needed("giá giữ xe mỗi tháng");
+    });
+    setErrors(found);
+    if (Object.keys(found).length > 0) {
+      setError("");
+      return focusFirstError();
+    }
     setPending(true);
     setError("");
     try {
@@ -105,6 +117,9 @@ export function StepFees({ presets, vehiclePresets, fees, vehicles, rooms, onSav
   return (
     <section className="stack">
       <h2 className="page-title">Bảng phí</h2>
+      <p className="form-legend">
+        Ô có dấu <span className="req">*</span> là bắt buộc khi bạn đã chọn khoản đó. Khoản nào không thu thì bỏ chọn.
+      </p>
       {fees.length > 0 && <p className="text-muted">Đã có: {fees.map((f) => f.name).join(", ")}.</p>}
       {rows.length === 0 && (
         <p className="text-muted">Đã dùng hết các khoản trong mẫu. Bạn có thể thêm khoản khác ở màn Thiết lập sau.</p>
@@ -122,6 +137,9 @@ export function StepFees({ presets, vehiclePresets, fees, vehicles, rooms, onSav
           {row.on && NEEDS_PRICE.has(row.preset.calc_method) && (
             <MoneyField
               label={row.preset.is_rent ? "Giá chung (đồng/phòng/tháng)" : "Đơn giá (đồng)"}
+              required={!row.preset.is_rent}
+              optional={row.preset.is_rent}
+              error={errors[`fee:${row.preset.name}`]}
               value={row.price}
               onChange={(v) => setRow(i, { price: v })}
               hint={row.preset.is_rent ? "Để trống nếu mỗi phòng một giá" : undefined}
@@ -138,6 +156,7 @@ export function StepFees({ presets, vehiclePresets, fees, vehicles, rooms, onSav
             <MoneyField
               key={room.id}
               label={room.code}
+              optional
               value={roomPrices[room.id] ?? ""}
               onChange={(v) => setRoomPricesState({ ...roomPrices, [room.id]: v })}
               placeholder={rentRow.price}
@@ -155,13 +174,21 @@ export function StepFees({ presets, vehiclePresets, fees, vehicles, rooms, onSav
           return (
             <div key={i} className="stack">
               {v.custom ? (
-                <input
-                  className="input"
-                  aria-label="Tên loại xe"
-                  placeholder="Tên loại xe"
-                  value={v.name}
-                  onChange={(e) => change({ name: e.target.value })}
-                />
+                <div className="field">
+                  <label className="field-label" htmlFor={`vname-${i}`}>
+                    <FieldLabel required>Tên loại xe</FieldLabel>
+                  </label>
+                  <input
+                    id={`vname-${i}`}
+                    className="input"
+                    aria-required
+                    aria-invalid={errors[`vname:${i}`] ? true : undefined}
+                    placeholder="Ví dụ: Xe máy"
+                    value={v.name}
+                    onChange={(e) => change({ name: e.target.value })}
+                  />
+                  <FieldError>{errors[`vname:${i}`]}</FieldError>
+                </div>
               ) : (
                 <label className={styles.check}>
                   <input type="checkbox" checked={v.on} onChange={(e) => change({ on: e.target.checked })} />
@@ -171,6 +198,8 @@ export function StepFees({ presets, vehiclePresets, fees, vehicles, rooms, onSav
               {v.on && (
                 <MoneyField
                   label="Giá giữ xe mỗi tháng (đồng)"
+                  required
+                  error={errors[`vprice:${i}`]}
                   value={v.price}
                   onChange={(p) => change({ price: p })}
                 />

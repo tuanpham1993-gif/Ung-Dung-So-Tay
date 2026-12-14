@@ -3,7 +3,9 @@
 // Bước 4: đồng hồ điện nước. Mỗi phòng một đồng hồ riêng, không có đồng hồ, hoặc có đồng hồ chung. FR-SET-05, BR-09, BR-13.
 import { useState } from "react";
 
+import { FieldError } from "@/components/FieldLabel";
 import { ApiError } from "@/lib/api";
+import { focusFirstError, type Errors } from "@/lib/validate";
 
 import {
   createMeter,
@@ -42,6 +44,7 @@ export function StepMeters({ household, rooms, fees, meters, onSaved, onBack, on
   const [maxPrice, setMaxPrice] = useState(String(household.electricity_max_unit_price ?? ""));
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
 
   const hasFee = (method: string) => fees.some((f) => f.meter_type === "electric" && f.calc_method === method);
   const feeWarning =
@@ -60,6 +63,13 @@ export function StepMeters({ household, rooms, fees, meters, onSaved, onBack, on
   }
 
   async function save() {
+    const found: Errors = {};
+    for (const type of ["electric", "water"] as MeterType[]) {
+      if (shared[type].on && shared[type].roomIds.length === 0)
+        found[type] = `Chọn ít nhất một phòng dùng đồng hồ chung ${LABEL[type].toLowerCase()}`;
+    }
+    setErrors(found);
+    if (Object.keys(found).length > 0) return focusFirstError();
     setPending(true);
     setError("");
     try {
@@ -106,6 +116,9 @@ export function StepMeters({ household, rooms, fees, meters, onSaved, onBack, on
   return (
     <section className="stack">
       <h2 className="page-title">Đồng hồ điện nước</h2>
+      <p className="form-legend">
+        Bước này chỉ bắt buộc khi bạn chọn đồng hồ chung: phải chọn ít nhất một phòng (ô màu đỏ nếu thiếu).
+      </p>
       {meters.length > 0 && (
         <p className="text-muted">Đã có {meters.length} đồng hồ. Các phòng đã gắn đồng hồ sẽ được giữ nguyên.</p>
       )}
@@ -151,16 +164,18 @@ export function StepMeters({ household, rooms, fees, meters, onSaved, onBack, on
                 <option value="equal">Chia đều cho các phòng</option>
                 <option value="by_people">Chia theo số người</option>
               </select>
-              {rooms.map((r) => (
+              {rooms.map((r, i) => (
                 <label key={r.id} className={styles.check}>
                   <input
                     type="checkbox"
+                    aria-invalid={i === 0 && errors[type] ? true : undefined}
                     checked={shared[type].roomIds.includes(r.id)}
                     onChange={() => toggleRoom(type, r.id)}
                   />
                   {r.code}
                 </label>
               ))}
+              <FieldError>{errors[type]}</FieldError>
             </div>
           )}
         </div>
@@ -193,6 +208,7 @@ export function StepMeters({ household, rooms, fees, meters, onSaved, onBack, on
           <MoneyField
             label="Mức giá điện tối đa theo hướng dẫn của điện lực (đồng/số)"
             value={maxPrice}
+            optional
             onChange={setMaxPrice}
             hint="Tùy chọn. App chỉ cảnh báo khi đơn giá vượt mức này."
           />

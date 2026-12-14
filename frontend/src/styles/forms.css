@@ -1,4 +1,4 @@
-/* Ô nhập: chữ ≥ 16px, cao ≥ 44px. */
+/* Ô nhập: chữ ≥ 16px, cao ≥ 44px. Kèm nút trong ô, lịch cuộn và báo lỗi ô bắt buộc. */
 @layer components {
   .field {
     display: flex;
@@ -140,5 +140,28 @@
     color: var(--brand);
     font-size: 1rem;
     font-weight: 500;
+  }
+  /* Ô bắt buộc và báo lỗi (components/FieldLabel.tsx). */
+  .req {
+    color: #dc2626;
+    font-weight: 700;
+  }
+  .opt {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .field-error {
+    color: #b91c1c;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .input[aria-invalid="true"] {
+    border-color: #dc2626;
+    background: #fef2f2;
+  }
+  .form-legend {
+    font-size: 0.875rem;
+    color: var(--muted);
   }
 }

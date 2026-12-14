@@ -10,6 +10,7 @@ import { PasswordField } from "@/components/PasswordField";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ApiError } from "@/lib/api";
 import { register } from "@/lib/auth";
+import { focusFirstError, requireFields, type Errors } from "@/lib/validate";
 
 const MIN_LENGTH = 8;
 
@@ -17,6 +18,7 @@ export default function DangKyPage() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [errors, setErrors] = useState<Errors>({});
 
   async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -24,9 +26,19 @@ export default function DangKyPage() {
     const phone = String(form.get("phone")).trim();
     const email = String(form.get("email")).trim();
     const password = String(form.get("password"));
-    if (!phone && !email) return setError("Nhập số điện thoại hoặc email");
-    if (password.length < MIN_LENGTH) return setError(`Mật khẩu cần ít nhất ${MIN_LENGTH} ký tự`);
-    if (password !== String(form.get("confirm"))) return setError("Nhập lại mật khẩu chưa khớp");
+    const confirm = String(form.get("confirm"));
+    const found = requireFields(
+      { household_name: String(form.get("household_name")), display_name: String(form.get("display_name")), password, confirm },
+      { household_name: "tên nhà", display_name: "tên của bạn", password: "mật khẩu", confirm: "lại mật khẩu" },
+    );
+    if (!phone && !email) {
+      found.phone = "Cần nhập số điện thoại hoặc email";
+      found.email = "Cần nhập số điện thoại hoặc email";
+    }
+    if (password && password.length < MIN_LENGTH) found.password = `Mật khẩu cần ít nhất ${MIN_LENGTH} ký tự`;
+    if (password && confirm && password !== confirm) found.confirm = "Nhập lại mật khẩu chưa khớp";
+    setErrors(found);
+    if (Object.keys(found).length > 0) return focusFirstError();
     setPending(true);
     setError("");
     try {
@@ -49,15 +61,17 @@ export default function DangKyPage() {
       <div className="card mx-auto w-full max-w-md">
       <p className="brand-label">📒 Sổ tay tài chính gia đình</p>
       <h1 className="page-title mt-1">Đăng ký cho chủ nhà</h1>
-      <form onSubmit={onSubmit} className="stack mt-6">
-        <FormField label="Tên nhà (ví dụ: Nhà trọ Hai Bà Trưng)" name="household_name" required />
-        <FormField label="Tên của bạn" name="display_name" autoComplete="name" required />
-        <FormField label="Số điện thoại" name="phone" type="tel" autoComplete="tel" inputMode="tel" />
+      <form onSubmit={onSubmit} noValidate className="stack mt-6">
+        <p className="form-legend">Ô có dấu <span className="req">*</span> là bắt buộc. Số điện thoại và email: cần nhập ít nhất một trong hai.</p>
+        <FormField label="Tên nhà (ví dụ: Nhà trọ Hai Bà Trưng)" name="household_name" required error={errors.household_name} />
+        <FormField label="Tên của bạn" name="display_name" autoComplete="name" required error={errors.display_name} />
+        <FormField label="Số điện thoại" name="phone" type="tel" autoComplete="tel" inputMode="tel" error={errors.phone} />
         <FormField
           label="Email"
           name="email"
           type="email"
           autoComplete="email"
+          error={errors.email}
           hint="Cần nhập số điện thoại hoặc email, dùng để đăng nhập"
         />
         <PasswordField
@@ -66,8 +80,9 @@ export default function DangKyPage() {
           autoComplete="new-password"
           hint={`Ít nhất ${MIN_LENGTH} ký tự`}
           required
+          error={errors.password}
         />
-        <PasswordField label="Nhập lại mật khẩu" name="confirm" autoComplete="new-password" required />
+        <PasswordField label="Nhập lại mật khẩu" name="confirm" autoComplete="new-password" required error={errors.confirm} />
         {error ? (
           <p role="alert" className="alert-error">
             {error}

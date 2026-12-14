@@ -4,6 +4,7 @@
 import { useState } from "react";
 
 import { DayField } from "@/components/DayField";
+import { FieldLabel } from "@/components/FieldLabel";
 import { ApiError } from "@/lib/api";
 import { formatVnd } from "@/lib/money";
 
@@ -114,7 +115,7 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
   const numField = (key: keyof typeof form, label: string, hint?: string) => (
     <div className="field" key={key}>
       <label className="field-label">
-        {label}
+        <FieldLabel optional>{label}</FieldLabel>
         <input
           className="input"
           style={{ display: "block", width: "100%" }}
@@ -130,10 +131,10 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
   return (
     <section className="stack">
       <h2 className="page-title">Chu kỳ thu tiền</h2>
-      <p className="text-muted">Các ngày dưới đây bạn có thể để trống và cài sau. Gõ số ngày hoặc bấm Lịch để chọn.</p>
+      <p className="text-muted">Mọi ô ở bước này đều không bắt buộc, bạn có thể để trống và cài sau. Ngày: gõ số hoặc bấm Lịch để chọn.</p>
       <div className={styles.row}>
         {DAY_FIELDS.map(([k, label]) => (
-          <DayField key={k} label={label} value={form[k]} onChange={(v) => set(k, v)} />
+          <DayField key={k} label={label} value={form[k]} onChange={(v) => set(k, v)} optional />
         ))}
       </div>
 
@@ -180,7 +181,9 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
         {(["bank_code", "bank_account_no", "bank_account_name"] as const).map((k) => (
           <div className="field" key={k}>
             <label className="field-label">
-              {{ bank_code: "Ngân hàng", bank_account_no: "Số tài khoản", bank_account_name: "Tên chủ tài khoản" }[k]}
+              <FieldLabel optional>
+                {{ bank_code: "Ngân hàng", bank_account_no: "Số tài khoản", bank_account_name: "Tên chủ tài khoản" }[k]}
+              </FieldLabel>
               <input
                 className="input"
                 style={{ display: "block", width: "100%" }}

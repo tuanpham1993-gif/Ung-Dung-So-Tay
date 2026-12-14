@@ -2,8 +2,10 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { FieldError, FieldLabel } from "@/components/FieldLabel";
 import { ApiError } from "@/lib/api";
 import { formatVnd } from "@/lib/money";
+import { focusFirstError, requireFields, type Errors } from "@/lib/validate";
 
 import { createVehicleType, listVehicleTypes, updateVehicleType, type VehicleType } from "../api";
 import editStyles from "../styles/Edit.module.css";
@@ -16,6 +18,7 @@ function VehicleItem({ vehicle, onChanged }: { vehicle: VehicleType; onChanged: 
   const [name, setName] = useState(vehicle.name);
   const [price, setPrice] = useState(String(vehicle.monthly_price));
   const save = useSave();
+  const [errors, setErrors] = useState<Errors>({});
 
   return (
     <div className={`${editStyles.item} ${vehicle.active ? "" : editStyles.itemOff}`}>
@@ -33,16 +36,26 @@ function VehicleItem({ vehicle, onChanged }: { vehicle: VehicleType; onChanged: 
       {open && (
         <div className="stack">
           <label className="field-label">
-            Tên loại xe
-            <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+            <FieldLabel required>Tên loại xe</FieldLabel>
+            <input
+              className="input"
+              aria-required
+              aria-invalid={errors.name ? true : undefined}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <FieldError>{errors.name}</FieldError>
           </label>
-          <MoneyField label="Giá giữ xe mỗi tháng (đồng)" value={price} onChange={setPrice} />
+          <MoneyField label="Giá giữ xe mỗi tháng (đồng)" required error={errors.price} value={price} onChange={setPrice} />
           <p className="field-hint">Giá mới áp dụng cho hóa đơn lập sau; hóa đơn đã lập không đổi.</p>
           <button
             type="button"
             className="btn btn-primary"
-            disabled={save.pending || !name.trim() || !price}
+            disabled={save.pending}
             onClick={async () => {
+              const found = requireFields({ name, price }, { name: "tên loại xe", price: "giá giữ xe mỗi tháng" });
+              setErrors(found);
+              if (Object.keys(found).length > 0) return focusFirstError();
               if (await save.run(() => updateVehicleType(vehicle.id, { name: name.trim(), monthly_price: Number(price) })))
                 await onChanged();
             }}
@@ -77,6 +90,7 @@ export function VehiclesEditor() {
   const [name, setName] = useState("");
   const [price, setPrice] = useState("");
   const add = useSave();
+  const [errors, setErrors] = useState<Errors>({});
 
   const load = useCallback(async () => {
     try {
@@ -102,16 +116,29 @@ export function VehiclesEditor() {
       {items?.map((v) => <VehicleItem key={v.id} vehicle={v} onChanged={load} />)}
       <div className={styles.group}>
         <p className={styles.groupTitle}>Thêm loại xe</p>
+        <p className="form-legend">
+          Ô có dấu <span className="req">*</span> là bắt buộc.
+        </p>
         <label className="field-label">
-          Tên loại xe
-          <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+          <FieldLabel required>Tên loại xe</FieldLabel>
+          <input
+            className="input"
+            aria-required
+            aria-invalid={errors.name ? true : undefined}
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
+          <FieldError>{errors.name}</FieldError>
         </label>
-        <MoneyField label="Giá giữ xe mỗi tháng (đồng)" value={price} onChange={setPrice} />
+        <MoneyField label="Giá giữ xe mỗi tháng (đồng)" required error={errors.price} value={price} onChange={setPrice} />
         <button
           type="button"
           className="btn btn-primary"
-          disabled={add.pending || !name.trim() || !price}
+          disabled={add.pending}
           onClick={async () => {
+            const found = requireFields({ name, price }, { name: "tên loại xe", price: "giá giữ xe mỗi tháng" });
+            setErrors(found);
+            if (Object.keys(found).length > 0) return focusFirstError();
             if (await add.run(() => createVehicleType({ name: name.trim(), monthly_price: Number(price) }), "Đã thêm")) {
               setName("");
               setPrice("");

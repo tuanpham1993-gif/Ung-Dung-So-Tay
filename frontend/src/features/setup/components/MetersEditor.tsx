@@ -2,7 +2,9 @@
 
 import { useCallback, useEffect, useState } from "react";
 
+import { FieldError, FieldLabel } from "@/components/FieldLabel";
 import { ApiError } from "@/lib/api";
+import { focusFirstError, requireFields, type Errors } from "@/lib/validate";
 
 import { listAllMeters, setMeterRooms, updateMeter, type Meter, type Room } from "../api";
 import editStyles from "../styles/Edit.module.css";
@@ -22,6 +24,7 @@ function MeterItem({ meter, rooms, onChanged }: { meter: Meter; rooms: Room[]; o
   const [assigned, setAssigned] = useState<Record<number, string>>(
     Object.fromEntries(meter.rooms.map((r) => [r.room_id, bpToPercent(r.ratio_bp)])),
   );
+  const [errors, setErrors] = useState<Errors>({});
   const save = useSave();
   const roomSave = useSave();
   const shared = meter.kind === "shared";
@@ -43,6 +46,11 @@ function MeterItem({ meter, rooms, onChanged }: { meter: Meter; rooms: Room[]; o
       room_id: id,
       ...(byRatio ? { ratio_bp: Math.round(Number(assigned[id]) * 100) } : {}),
     }));
+    if (byRatio && ids.some((id) => !assigned[id])) {
+      setErrors({ ratio: "Nhập tỉ lệ cho các phòng đã chọn" });
+      return focusFirstError();
+    }
+    setErrors({});
     if (byRatio && Math.round(percentSum * 100) !== TOTAL_BP) return roomSave.run(async () => {
       throw new ApiError(400, `Tỉ lệ các phòng phải đủ 100% (đang là ${percentSum}%)`);
     });
@@ -65,18 +73,31 @@ function MeterItem({ meter, rooms, onChanged }: { meter: Meter; rooms: Room[]; o
       </div>
       {open && (
         <div className="stack">
+          <p className="form-legend">
+            Ô có dấu <span className="req">*</span> là bắt buộc.
+          </p>
           <label className="field-label">
-            Tên đồng hồ
-            <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
-          </label>
-          <label className="field-label">
-            Chỉ số đầu
+            <FieldLabel required>Tên đồng hồ</FieldLabel>
             <input
               className="input"
+              aria-required
+              aria-invalid={errors.name ? true : undefined}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+            />
+            <FieldError>{errors.name}</FieldError>
+          </label>
+          <label className="field-label">
+            <FieldLabel required>Chỉ số đầu</FieldLabel>
+            <input
+              className="input"
+              aria-required
+              aria-invalid={errors.initial ? true : undefined}
               inputMode="numeric"
               value={initial}
               onChange={(e) => setInitial(e.target.value.replace(/\D/g, ""))}
             />
+            <FieldError>{errors.initial}</FieldError>
           </label>
           {meter.meter_type === "electric" && (
             <label className="field-label">
@@ -110,8 +131,11 @@ function MeterItem({ meter, rooms, onChanged }: { meter: Meter; rooms: Room[]; o
           <button
             type="button"
             className="btn btn-primary"
-            disabled={save.pending || !name.trim() || initial === ""}
+            disabled={save.pending}
             onClick={async () => {
+              const found = requireFields({ name, initial }, { name: "tên đồng hồ", initial: "chỉ số đầu" });
+              setErrors(found);
+              if (Object.keys(found).length > 0) return focusFirstError();
               const data = {
                 name: name.trim(),
                 initial_reading: Number(initial),
@@ -152,9 +176,11 @@ function MeterItem({ meter, rooms, onChanged }: { meter: Meter; rooms: Room[]; o
                   </label>
                   {on && shared && split === "by_ratio" && (
                     <label className="field-label">
-                      Tỉ lệ (%)
+                      <FieldLabel required>Tỉ lệ (%)</FieldLabel>
                       <input
                         className={`input ${editStyles.ratioInput}`}
+                        aria-required
+                        aria-invalid={errors.ratio && !assigned[room.id] ? true : undefined}
                         inputMode="decimal"
                         value={assigned[room.id]}
                         onChange={(e) => setAssigned({ ...assigned, [room.id]: e.target.value.replace(/[^\d.]/g, "") })}
@@ -164,6 +190,7 @@ function MeterItem({ meter, rooms, onChanged }: { meter: Meter; rooms: Room[]; o
                 </div>
               );
             })}
+            <FieldError>{errors.ratio}</FieldError>
             {shared && split === "by_ratio" && (
               <p className="field-hint">Tổng tỉ lệ hiện tại: {percentSum}% (cần đủ 100%).</p>
             )}

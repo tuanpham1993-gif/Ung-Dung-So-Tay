@@ -4,12 +4,15 @@
 // CSS: src/styles/forms.css. Chuyển từ EduMentor, chỉ giữ phần dùng được.
 import { useState, type InputHTMLAttributes } from "react";
 
-type Props = { label: string; hint?: string } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
+import { FieldError, FieldLabel } from "@/components/FieldLabel";
 
-export function PasswordField({ label, hint, id, onKeyDown, onKeyUp, ...rest }: Props) {
+type Props = { label: string; hint?: string; error?: string; optional?: boolean } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
+
+export function PasswordField({ label, hint, error, optional, required, id, onKeyDown, onKeyUp, ...rest }: Props) {
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const inputId = id ?? rest.name;
+  const errorId = `${inputId}-loi`;
 
   function checkCapsLock(e: React.KeyboardEvent<HTMLInputElement>) {
     setCapsLock(e.getModifierState("CapsLock"));
@@ -18,13 +21,18 @@ export function PasswordField({ label, hint, id, onKeyDown, onKeyUp, ...rest }: 
   return (
     <div className="field">
       <label htmlFor={inputId} className="field-label">
-        {label}
+        <FieldLabel required={required} optional={optional}>
+          {label}
+        </FieldLabel>
       </label>
       <div className="input-group">
         <input
           id={inputId}
           className="input"
           type={visible ? "text" : "password"}
+          aria-required={required || undefined}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={error ? errorId : undefined}
           onKeyDown={(e) => {
             checkCapsLock(e);
             onKeyDown?.(e);
@@ -45,6 +53,7 @@ export function PasswordField({ label, hint, id, onKeyDown, onKeyUp, ...rest }: 
           {visible ? "Ẩn" : "Hiện"}
         </button>
       </div>
+      <FieldError id={errorId}>{error}</FieldError>
       {capsLock ? <p className="field-warn">Caps Lock đang bật</p> : null}
       {hint ? <p className="field-hint">{hint}</p> : null}
     </div>

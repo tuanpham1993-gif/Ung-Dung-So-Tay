@@ -3,7 +3,9 @@
 // Bước 2: cấu trúc nhà. Nhập số dãy, số lầu, số phòng → app sinh tên, chủ nhà sửa được rồi lưu một lần (FR-SET-01, 02).
 import { useState } from "react";
 
+import { FieldError, FieldLabel } from "@/components/FieldLabel";
 import { ApiError } from "@/lib/api";
+import { focusFirstError, needed } from "@/lib/validate";
 
 import {
   bulkStructure,
@@ -47,6 +49,8 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
   const [draft, setDraft] = useState<DraftBuilding[] | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [countErrors, setCountErrors] = useState<Record<string, string>>({});
+  const [tried, setTried] = useState(false);
 
   const num = (v: string) => Math.min(MAX_COUNT, Math.max(1, Number(v) || 1));
 
@@ -66,6 +70,16 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
   }
 
   function makeDraft() {
+    const found: Record<string, string> = {};
+    if (houseType.has_buildings && !Number(counts.buildings)) found.buildings = needed("số dãy");
+    if (houseType.has_floors && !Number(counts.floors)) found.floors = needed("số lầu");
+    if (!Number(counts.rooms)) found.rooms = needed("số phòng");
+    setCountErrors(found);
+    if (Object.keys(found).length > 0) {
+      setError("");
+      return focusFirstError();
+    }
+    setTried(false);
     const b = houseType.has_buildings ? num(counts.buildings) : 1;
     const f = houseType.has_floors ? num(counts.floors) : 1;
     const total = b * f * num(counts.rooms);
@@ -75,9 +89,13 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
   }
 
   async function save() {
-    if (!draft) return;
+    if (!draft) return setError("Hãy bấm Tạo danh sách phòng trước");
     const codes = draft.flatMap((b) => b.floors.flatMap((f) => f.rooms.map((r) => r.code.trim())));
-    if (codes.some((c) => !c)) return setError("Có phòng chưa có tên");
+    if (codes.some((c) => !c)) {
+      setTried(true);
+      setError("Có phòng chưa có tên, hãy nhập tên cho các ô màu đỏ");
+      return focusFirstError();
+    }
     if (new Set(codes).size !== codes.length) return setError("Có tên phòng bị trùng");
     setPending(true);
     setError("");
@@ -113,6 +131,11 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
   return (
     <section className="stack">
       <h2 className="page-title">Cấu trúc nhà</h2>
+      {!hasRooms && (
+        <p className="form-legend">
+          Ô có dấu <span className="req">*</span> là bắt buộc. Tên phòng, tên dãy, tên lầu có thể sửa sau.
+        </p>
+      )}
       {hasRooms ? (
         <>
           <p className="text-muted">Nhà đã có {structure.rooms.length} phòng. Bạn có thể sửa tên và loại phòng.</p>
@@ -146,36 +169,51 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
           <div className={styles.row}>
             {houseType.has_buildings && (
               <label className="field">
-                <span className="field-label">Số dãy</span>
+                <span className="field-label">
+                  <FieldLabel required>Số dãy</FieldLabel>
+                </span>
                 <input
                   className="input"
+                  aria-required
+                  aria-invalid={countErrors.buildings ? true : undefined}
                   inputMode="numeric"
                   value={counts.buildings}
                   onChange={(e) => setCounts({ ...counts, buildings: e.target.value.replace(/\D/g, "") })}
                 />
+                <FieldError>{countErrors.buildings}</FieldError>
               </label>
             )}
             {houseType.has_floors && (
               <label className="field">
-                <span className="field-label">Số lầu{houseType.has_buildings ? " mỗi dãy" : ""}</span>
+                <span className="field-label">
+                  <FieldLabel required>Số lầu{houseType.has_buildings ? " mỗi dãy" : ""}</FieldLabel>
+                </span>
                 <input
                   className="input"
+                  aria-required
+                  aria-invalid={countErrors.floors ? true : undefined}
                   inputMode="numeric"
                   value={counts.floors}
                   onChange={(e) => setCounts({ ...counts, floors: e.target.value.replace(/\D/g, "") })}
                 />
+                <FieldError>{countErrors.floors}</FieldError>
               </label>
             )}
             <label className="field">
               <span className="field-label">
-                Số phòng{houseType.has_floors ? " mỗi lầu" : houseType.has_buildings ? " mỗi dãy" : ""}
+                <FieldLabel required>
+                  Số phòng{houseType.has_floors ? " mỗi lầu" : houseType.has_buildings ? " mỗi dãy" : ""}
+                </FieldLabel>
               </span>
               <input
                 className="input"
+                aria-required
+                aria-invalid={countErrors.rooms ? true : undefined}
                 inputMode="numeric"
                 value={counts.rooms}
                 onChange={(e) => setCounts({ ...counts, rooms: e.target.value.replace(/\D/g, "") })}
               />
+              <FieldError>{countErrors.rooms}</FieldError>
             </label>
           </div>
           <button
@@ -221,6 +259,7 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
                       <input
                         className="input"
                         aria-label="Tên phòng"
+                        aria-invalid={tried && !r.code.trim() ? true : undefined}
                         value={r.code}
                         onChange={(e) => patchRoom(bi, fi, ri, { code: e.target.value })}
                       />
@@ -258,7 +297,7 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
             Tiếp tục
           </button>
         ) : (
-          <button type="button" className="btn btn-primary" disabled={!draft || pending} onClick={save}>
+          <button type="button" className="btn btn-primary" disabled={pending} onClick={save}>
             {pending ? "Đang lưu..." : "Lưu và tiếp tục"}
           </button>
         )}

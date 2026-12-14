@@ -5,12 +5,22 @@
 // CSS: src/styles/forms.css (khối "Lịch cuộn"); ITEM_PX phải khớp --wheel-item trong CSS.
 import { useEffect, useId, useRef, useState } from "react";
 
+import { FieldError, FieldLabel } from "@/components/FieldLabel";
+
 const DAYS = Array.from({ length: 31 }, (_, i) => i + 1);
 const ITEM_PX = 44;
 
-type Props = { label: string; value: string; onChange: (value: string) => void; hint?: string };
+type Props = {
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  hint?: string;
+  required?: boolean;
+  optional?: boolean;
+  error?: string;
+};
 
-export function DayField({ label, value, onChange, hint }: Props) {
+export function DayField({ label, value, onChange, hint, required, optional, error }: Props) {
   const id = useId();
   const [open, setOpen] = useState(false);
   const [draft, setDraft] = useState(1);
@@ -52,7 +62,9 @@ export function DayField({ label, value, onChange, hint }: Props) {
   return (
     <div className={`field${open ? " day-field-open" : ""}`}>
       <label htmlFor={id} className="field-label">
-        {label}
+        <FieldLabel required={required} optional={optional}>
+          {label}
+        </FieldLabel>
       </label>
       <div className="input-group">
         <input
@@ -60,6 +72,8 @@ export function DayField({ label, value, onChange, hint }: Props) {
           className="input"
           inputMode="numeric"
           placeholder="1 – 31"
+          aria-required={required || undefined}
+          aria-invalid={error ? true : undefined}
           value={value}
           onChange={(e) => onType(e.target.value)}
           onBlur={() => value === "0" && onChange("")}
@@ -139,6 +153,7 @@ export function DayField({ label, value, onChange, hint }: Props) {
           </div>
         </div>
       ) : null}
+      <FieldError>{error}</FieldError>
       {hint ? <p className="field-hint">{hint}</p> : null}
     </div>
   );
