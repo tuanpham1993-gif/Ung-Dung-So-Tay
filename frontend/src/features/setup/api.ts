@@ -162,6 +162,12 @@ export const getResolvedPrices = (feeId: number, period: string) =>
 /** Bật/tắt một khoản phí cho một phòng (ghi đè phạm vi của khoản phí, BR-02). */
 export const setRoomFee = (feeId: number, roomId: number, enabled: boolean | null) =>
   put<void>(`/fees/${feeId}/rooms/${roomId}`, { enabled });
+/** Sao chép bật/tắt phí và giá riêng từ một phòng sang các phòng khác (FR-SET-04). */
+export const copyFeesFromRoom = (sourceRoomId: number, targetRoomIds: number[]) =>
+  post<{ copied_rooms: number }>("/fees/copy-from-room", {
+    source_room_id: sourceRoomId,
+    target_room_ids: targetRoomIds,
+  });
 export const listAllMeters = () => api<Meter[]>("/meters?include_inactive=true");
 export const updateMeter = (
   id: number,

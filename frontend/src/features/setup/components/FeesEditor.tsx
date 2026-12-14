@@ -7,6 +7,7 @@ import { formatVnd } from "@/lib/money";
 
 import {
   currentPeriodStart,
+  copyFeesFromRoom,
   deleteFeePrice,
   getResolvedPrices,
   listAllFees,
@@ -282,6 +283,74 @@ function FeeItem({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[]; o
           )}
         </div>
       )}
+    </div>
+  );
+}
+
+function CopyFees({ rooms, onChanged }: { rooms: Room[]; onChanged: () => Promise<void> }) {
+  const rentalRooms = rooms.filter((r) => r.type === "rental");
+  const [source, setSource] = useState("");
+  const [targets, setTargets] = useState<number[]>([]);
+  const save = useSave();
+  if (rentalRooms.length < 2) return null;
+
+  return (
+    <div className={editStyles.item}>
+      <p className={editStyles.itemName}>Sao chép phí từ phòng khác</p>
+      <p className="text-muted">Chép các khoản bật/tắt và giá riêng của một phòng sang nhiều phòng cùng lúc.</p>
+      <label className="field-label">
+        Phòng mẫu
+        <select
+          className={styles.select}
+          value={source}
+          onChange={(e) => {
+            setSource(e.target.value);
+            setTargets(targets.filter((t) => String(t) !== e.target.value));
+          }}
+        >
+          <option value="">Chọn phòng mẫu</option>
+          {rentalRooms.map((r) => (
+            <option key={r.id} value={r.id}>
+              {r.code}
+            </option>
+          ))}
+        </select>
+      </label>
+      <p className={styles.groupTitle}>Chép sang các phòng</p>
+      <div className={editStyles.roomGrid}>
+        {rentalRooms
+          .filter((r) => String(r.id) !== source)
+          .map((r) => (
+            <label key={r.id} className={styles.check}>
+              <input
+                type="checkbox"
+                checked={targets.includes(r.id)}
+                onChange={(e) => setTargets(e.target.checked ? [...targets, r.id] : targets.filter((x) => x !== r.id))}
+              />
+              {r.code}
+            </label>
+          ))}
+      </div>
+      <button
+        type="button"
+        className="btn btn-primary"
+        disabled={save.pending || !source || targets.length === 0}
+        onClick={async () => {
+          const n = targets.length;
+          if (await save.run(() => copyFeesFromRoom(Number(source), targets), `Đã chép sang ${n} phòng`)) {
+            setTargets([]);
+            await onChanged();
+          }
+        }}
+      >
+        Sao chép
+      </button>
+      {save.error && (
+        <p role="alert" className="alert-error">
+          {save.error}
+        </p>
+      )}
+      {save.done && <p className={editStyles.ok}>{save.done}</p>}
     </div>
   );
 }
