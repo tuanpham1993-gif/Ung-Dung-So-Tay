@@ -47,4 +47,41 @@
     font-size: 0.875rem;
     color: #b45309;
   }
+  /* Lịch chọn ngày trong tháng (components/DayField.tsx). */
+  .day-field-open {
+    grid-column: 1 / -1;
+  }
+  .day-picker {
+    border: 1px solid var(--brand-border);
+    border-radius: var(--radius);
+    background: #fff;
+    padding: 0.5rem;
+  }
+  .day-grid {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 0.25rem;
+  }
+  .day-cell {
+    min-height: 2.75rem;
+    border-radius: var(--radius);
+    font-size: 1rem;
+  }
+  .day-cell:hover {
+    background: var(--brand-soft);
+  }
+  .day-cell[aria-pressed="true"] {
+    background: var(--brand);
+    color: #fff;
+    font-weight: 600;
+  }
+  .day-clear {
+    margin-top: 0.5rem;
+    min-height: 2.75rem;
+    width: 100%;
+    border-radius: var(--radius);
+    color: var(--brand);
+    font-size: 1rem;
+    font-weight: 500;
+  }
 }

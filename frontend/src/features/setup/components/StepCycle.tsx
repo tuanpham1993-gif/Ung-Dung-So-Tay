@@ -3,6 +3,7 @@
 // Bước 5: chu kỳ thu tiền và điều kiện hoàn cọc, rồi xem trước một hóa đơn mẫu và hoàn tất. FR-SET-01, FR-SET-07.
 import { useState } from "react";
 
+import { DayField } from "@/components/DayField";
 import { ApiError } from "@/lib/api";
 import { formatVnd } from "@/lib/money";
 
@@ -129,8 +130,12 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
   return (
     <section className="stack">
       <h2 className="page-title">Chu kỳ thu tiền</h2>
-      <p className="text-muted">Các ngày dưới đây bạn có thể để trống và cài sau.</p>
-      <div className={styles.row}>{DAY_FIELDS.map(([k, label]) => numField(k, label))}</div>
+      <p className="text-muted">Các ngày dưới đây bạn có thể để trống và cài sau. Gõ số ngày hoặc bấm Lịch để chọn.</p>
+      <div className={styles.row}>
+        {DAY_FIELDS.map(([k, label]) => (
+          <DayField key={k} label={label} value={form[k]} onChange={(v) => set(k, v)} />
+        ))}
+      </div>
 
       <label className="field">
         <span className="field-label">Kiểu thu tiền</span>
