@@ -1,0 +1,261 @@
+"use client";
+
+import { useCallback, useEffect, useState } from "react";
+
+import { ApiError } from "@/lib/api";
+import { formatVnd } from "@/lib/money";
+
+import {
+  currentPeriodStart,
+  deleteFeePrice,
+  listAllFees,
+  listFeePrices,
+  setFeePrice,
+  updateFee,
+  type CalcMethod,
+  type FeePrice,
+  type FeeTemplate,
+  type Room,
+} from "../api";
+import editStyles from "../styles/Edit.module.css";
+import styles from "../styles/Setup.module.css";
+import { MoneyField } from "./MoneyField";
+import { useSave } from "./useSave";
+
+const CALC_LABELS: Record<CalcMethod, string> = {
+  meter: "Theo chỉ số đồng hồ",
+  utility_bill_split: "Chia theo hóa đơn điện lực",
+  per_person: "Theo số người",
+  per_room: "Theo phòng",
+  per_vehicle: "Theo xe",
+  fixed: "Khoán cố định",
+  one_time: "Thu một lần",
+};
+// Giá xe nằm ở loại xe, tiền điện chia theo hóa đơn điện lực không có đơn giá (BR-14, BR-16).
+const NO_PRICE = new Set<CalcMethod>(["utility_bill_split", "per_vehicle"]);
+
+const monthOf = (isoDate: string) => `${isoDate.slice(5, 7)}/${isoDate.slice(0, 4)}`;
+
+function PriceEditor({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[]; onChanged: () => Promise<void> }) {
+  const [prices, setPrices] = useState<FeePrice[]>([]);
+  const [price, setPrice] = useState("");
+  const [month, setMonth] = useState(currentPeriodStart().slice(0, 7));
+  const [scope, setScope] = useState<"house" | "rooms">("house");
+  const [picked, setPicked] = useState<number[]>([]);
+  const [loadError, setLoadError] = useState("");
+  const save = useSave();
+  const roomCode = new Map(rooms.map((r) => [r.id, r.code]));
+  const rentalRooms = rooms.filter((r) => r.type === "rental");
+
+  const loadPrices = useCallback(async () => {
+    try {
+      setPrices(await listFeePrices(fee.id));
+    } catch (err) {
+      setLoadError(err instanceof ApiError ? err.message : "Không tải được lịch sử giá");
+    }
+  }, [fee.id]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void loadPrices();
+  }, [loadPrices]);
+
+  const target = (p: FeePrice) => (p.room_id ? `Phòng ${roomCode.get(p.room_id) ?? p.room_id}` : "Chung cả nhà");
+  const sorted = [...prices].sort((a, b) => b.effective_from.localeCompare(a.effective_from) || b.id - a.id);
+
+  return (
+    <div className={styles.group}>
+      <p className={styles.groupTitle}>Đơn giá</p>
+      <MoneyField label="Đơn giá mới (đồng)" value={price} onChange={setPrice} />
+      <label className="field-label">
+        Áp dụng từ tháng
+        <input className="input" type="month" value={month} onChange={(e) => setMonth(e.target.value)} />
+      </label>
+      <p className="field-hint">Hóa đơn của các tháng trước giữ nguyên giá cũ.</p>
+      <label className={styles.check}>
+        <input type="radio" name={`scope-${fee.id}`} checked={scope === "house"} onChange={() => setScope("house")} />
+        Cả nhà
+      </label>
+      <label className={styles.check}>
+        <input type="radio" name={`scope-${fee.id}`} checked={scope === "rooms"} onChange={() => setScope("rooms")} />
+        Chỉ một số phòng
+      </label>
+      {scope === "rooms" && (
+        <div className={editStyles.roomGrid}>
+          {rentalRooms.map((r) => (
+            <label key={r.id} className={styles.check}>
+              <input
+                type="checkbox"
+                checked={picked.includes(r.id)}
+                onChange={(e) => setPicked(e.target.checked ? [...picked, r.id] : picked.filter((x) => x !== r.id))}
+              />
+              {r.code}
+            </label>
+          ))}
+        </div>
+      )}
+      <button
+        type="button"
+        className="btn btn-primary"
+        disabled={save.pending || !price || !month || (scope === "rooms" && picked.length === 0)}
+        onClick={async () => {
+          const ok = await save.run(() =>
+            setFeePrice(fee.id, {
+              unit_price: Number(price),
+              effective_from: `${month}-01`,
+              ...(scope === "rooms" ? { room_ids: picked } : {}),
+            }),
+          );
+          if (ok) {
+            setPrice("");
+            await loadPrices();
+            await onChanged();
+          }
+        }}
+      >
+        Lưu đơn giá
+      </button>
+      {save.error && (
+        <p role="alert" className="alert-error">
+          {save.error}
+        </p>
+      )}
+      {save.done && <p className={editStyles.ok}>{save.done}</p>}
+
+      <p className={styles.groupTitle}>Lịch sử giá</p>
+      {loadError && (
+        <p role="alert" className="alert-error">
+          {loadError}
+        </p>
+      )}
+      {sorted.length === 0 && !loadError && <p className="text-muted">Chưa có giá nào.</p>}
+      {sorted.map((p) => (
+        <div key={p.id} className={editStyles.historyRow}>
+          <span>
+            <strong>{formatVnd(p.unit_price)}</strong>
+            <br />
+            <span className="text-muted">
+              {target(p)} · từ {monthOf(p.effective_from)}
+            </span>
+          </span>
+          <button
+            type="button"
+            className={`btn ${styles.btnSecondary}`}
+            aria-label={`Xóa giá ${formatVnd(p.unit_price)} từ ${monthOf(p.effective_from)}`}
+            onClick={async () => {
+              if (await save.run(() => deleteFeePrice(fee.id, p.id), "Đã xóa giá")) {
+                await loadPrices();
+                await onChanged();
+              }
+            }}
+          >
+            Xóa
+          </button>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function FeeItem({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[]; onChanged: () => Promise<void> }) {
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState(fee.name);
+  const [prorate, setProrate] = useState(fee.prorate);
+  const save = useSave();
+
+  return (
+    <div className={`${editStyles.item} ${fee.active ? "" : editStyles.itemOff}`}>
+      <div className={editStyles.itemHead}>
+        <div>
+          <p className={editStyles.itemName}>{fee.name}</p>
+          <p className="text-muted">
+            {CALC_LABELS[fee.calc_method]}
+            {fee.current_unit_price !== null && ` · ${formatVnd(fee.current_unit_price)}`}
+            {fee.active ? "" : " · đang ngưng"}
+          </p>
+        </div>
+        <button type="button" className={`btn ${styles.btnSecondary}`} onClick={() => setOpen(!open)}>
+          {open ? "Đóng" : "Sửa"}
+        </button>
+      </div>
+      {open && (
+        <div className="stack">
+          <label className="field-label">
+            Tên khoản phí
+            <input className="input" value={name} onChange={(e) => setName(e.target.value)} />
+          </label>
+          <label className={styles.check}>
+            <input type="checkbox" checked={prorate} onChange={(e) => setProrate(e.target.checked)} />
+            Tính theo số ngày ở khi vào hoặc trả phòng giữa tháng
+          </label>
+          <button
+            type="button"
+            className="btn btn-primary"
+            disabled={save.pending || !name.trim()}
+            onClick={async () => {
+              if (await save.run(() => updateFee(fee.id, { name: name.trim(), prorate }))) await onChanged();
+            }}
+          >
+            Lưu thay đổi
+          </button>
+          <button
+            type="button"
+            className={`btn ${styles.btnSecondary}`}
+            disabled={save.pending}
+            onClick={async () => {
+              if (await save.run(() => updateFee(fee.id, { active: !fee.active }))) await onChanged();
+            }}
+          >
+            {fee.active ? "Ngưng thu khoản này" : "Thu lại khoản này"}
+          </button>
+          {save.error && (
+            <p role="alert" className="alert-error">
+              {save.error}
+            </p>
+          )}
+          {save.done && <p className={editStyles.ok}>{save.done}</p>}
+          {NO_PRICE.has(fee.calc_method) ? (
+            <p className="text-muted">
+              {fee.calc_method === "per_vehicle"
+                ? "Giá giữ xe đặt ở mục Loại xe."
+                : "Khoản này tính theo hóa đơn điện lực nên không có đơn giá."}
+            </p>
+          ) : (
+            <PriceEditor fee={fee} rooms={rooms} onChanged={onChanged} />
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+export function FeesEditor({ rooms }: { rooms: Room[] }) {
+  const [fees, setFees] = useState<FeeTemplate[] | null>(null);
+  const [error, setError] = useState("");
+
+  const load = useCallback(async () => {
+    try {
+      setFees(await listAllFees());
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Không tải được bảng phí");
+    }
+  }, []);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  return (
+    <section className="stack">
+      {error && (
+        <p role="alert" className="alert-error">
+          {error}
+        </p>
+      )}
+      {fees === null && !error && <p className="text-muted">Đang tải...</p>}
+      {fees?.length === 0 && <p className="text-muted">Chưa có khoản phí nào. Thêm ở trình thiết lập nhà.</p>}
+      {fees?.map((f) => (
+        <FeeItem key={f.id} fee={f} rooms={rooms} onChanged={load} />
+      ))}
+    </section>
+  );
+}

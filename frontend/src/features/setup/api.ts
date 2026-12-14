@@ -77,7 +77,9 @@ export type Meter = {
   name: string;
   meter_type: MeterType;
   kind: "private" | "shared";
+  split_method: "equal" | "by_people" | "by_ratio" | null;
   pricing_mode: "fixed" | "utility_bill";
+  initial_reading: number;
   active: boolean;
   rooms: { room_id: number; ratio_bp: number | null }[];
 };
@@ -100,6 +102,16 @@ export type PreviewLine = {
   note: string | null;
   monthly: boolean;
 };
+export type FeePrice = {
+  id: number;
+  fee_template_id: number;
+  building_id: number | null;
+  floor_id: number | null;
+  room_id: number | null;
+  unit_price: number;
+  effective_from: string;
+};
+
 export type Preview = { lines: PreviewLine[]; subtotal: number; total: number; rounded: boolean; incomplete: boolean };
 
 const BASE = "/households/current";
@@ -129,6 +141,31 @@ export const setRoomPrices = (
   feeId: number,
   data: { unit_price: number; effective_from: string; room_ids: number[] },
 ) => put(`/fees/${feeId}/prices`, data);
+export const listAllFees = () => api<FeeTemplate[]>("/fees?include_inactive=true");
+export const updateFee = (id: number, data: { name?: string; prorate?: boolean; active?: boolean }) =>
+  patch<FeeTemplate>(`/fees/${id}`, data);
+export const listFeePrices = (feeId: number) => api<FeePrice[]>(`/fees/${feeId}/prices`);
+export const setFeePrice = (
+  feeId: number,
+  data: { unit_price: number; effective_from: string; room_ids?: number[] },
+) => put<FeePrice[]>(`/fees/${feeId}/prices`, data);
+export const deleteFeePrice = (feeId: number, priceId: number) =>
+  api<void>(`/fees/${feeId}/prices/${priceId}`, { method: "DELETE" });
+export const listAllMeters = () => api<Meter[]>("/meters?include_inactive=true");
+export const updateMeter = (
+  id: number,
+  data: {
+    name?: string;
+    split_method?: "equal" | "by_people" | "by_ratio";
+    pricing_mode?: "fixed" | "utility_bill";
+    initial_reading?: number;
+    active?: boolean;
+  },
+) => patch<Meter>(`/meters/${id}`, data);
+export const setMeterRooms = (id: number, rooms: { room_id: number; ratio_bp?: number }[]) =>
+  put<Meter>(`/meters/${id}/rooms`, rooms);
+export const updateVehicleType = (id: number, data: { name?: string; monthly_price?: number; active?: boolean }) =>
+  patch<VehicleType>(`${BASE}/vehicle-types/${id}`, data);
 export const listVehicleTypes = () => api<VehicleType[]>(`${BASE}/vehicle-types`);
 export const createVehicleType = (data: { name: string; monthly_price: number }) =>
   post<VehicleType>(`${BASE}/vehicle-types`, data);

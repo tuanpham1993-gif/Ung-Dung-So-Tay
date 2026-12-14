@@ -12,6 +12,9 @@ export default function ChuNhaPage() {
       <Link href="/chu-nha/thiet-lap" className="btn btn-primary">
         Thiết lập nhà
       </Link>
+      <Link href="/chu-nha/thiet-lap/chinh-sua" className="btn">
+        Sửa phí, đồng hồ, loại xe
+      </Link>
     </main>
   );
 }
