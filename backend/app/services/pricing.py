@@ -1,0 +1,64 @@
+"""Phân giải đơn giá theo 3 cấp và lịch sử giá, THUẦN (không truy cập DB). BR-02, BR-17.
+
+Cấp hẹp hơn ghi đè cấp rộng hơn: phòng > lầu > dãy > chung của hộ. Trong một cấp, lấy bản ghi mới nhất
+có effective_from <= kỳ đang tính; đổi giá từ kỳ sau thì kỳ trước vẫn ra giá cũ.
+"""
+from collections.abc import Iterable
+from dataclasses import dataclass
+from datetime import date
+
+
+@dataclass(frozen=True)
+class PriceRow:
+    unit_price: int
+    effective_from: date
+    building_id: int | None = None
+    floor_id: int | None = None
+    room_id: int | None = None
+
+
+@dataclass(frozen=True)
+class RoomRef:
+    id: int
+    building_id: int | None
+    floor_id: int | None
+    type: str = "rental"
+
+
+@dataclass(frozen=True)
+class FeeScope:
+    scope_type: str  # household | building | floor
+    building_id: int | None = None
+    floor_id: int | None = None
+
+
+def first_of_month(day: date) -> date:
+    return day.replace(day=1)
+
+
+def resolve_unit_price(rows: Iterable[PriceRow], room: RoomRef, period: date) -> int | None:
+    """Đơn giá áp dụng cho phòng ở kỳ `period`; None nếu chưa khai báo giá nào có hiệu lực."""
+    period = first_of_month(period)
+    effective = [r for r in rows if r.effective_from <= period]
+    levels = (
+        lambda r: r.room_id == room.id,
+        lambda r: r.floor_id is not None and r.floor_id == room.floor_id,
+        lambda r: r.building_id is not None and r.building_id == room.building_id,
+        lambda r: r.room_id is None and r.floor_id is None and r.building_id is None,
+    )
+    for matches in levels:
+        found = [r for r in effective if matches(r)]
+        if found:
+            return max(found, key=lambda r: r.effective_from).unit_price
+    return None
+
+
+def fee_applies(scope: FeeScope, room: RoomRef, room_override: bool | None) -> bool:
+    """Khoản phí có áp cho phòng không: bật/tắt riêng của phòng (room_fees) thắng phạm vi của khoản phí."""
+    if room_override is not None:
+        return room_override
+    if scope.scope_type == "household":
+        return True
+    if scope.scope_type == "building":
+        return room.building_id == scope.building_id
+    return room.floor_id == scope.floor_id

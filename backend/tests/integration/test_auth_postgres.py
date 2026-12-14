@@ -3,42 +3,12 @@
 Ví dụ: TEST_DATABASE_URL=postgresql+psycopg://sotay:mk@127.0.0.1:5433/sotay (DB đã `alembic upgrade head`).
 Mỗi test dọn bảng sau khi chạy: CHỈ trỏ vào DB thử, không bao giờ vào DB có dữ liệu thật.
 """
-import os
 import uuid
 
-import pytest
-from fastapi.testclient import TestClient
-from sqlalchemy import create_engine, text
-from sqlalchemy.orm import sessionmaker
-
-from app.core.database import get_db
-from app.main import app
-
-URL = os.environ.get("TEST_DATABASE_URL")
-pytestmark = pytest.mark.skipif(not URL, reason="Chưa đặt TEST_DATABASE_URL")
+from sqlalchemy import text
 
 PREFIX = "/api/v1/auth"
 PWD = "matkhau-dai-8"
-
-
-@pytest.fixture
-def pg_client():
-    engine = create_engine(URL)
-    Session = sessionmaker(bind=engine, autoflush=False, expire_on_commit=False)
-
-    def override():
-        db = Session()
-        try:
-            yield db
-        finally:
-            db.close()
-
-    app.dependency_overrides[get_db] = override
-    yield TestClient(app)
-    app.dependency_overrides.clear()
-    with engine.begin() as conn:
-        conn.execute(text("TRUNCATE audit_logs, memberships, users, households RESTART IDENTITY CASCADE"))
-    engine.dispose()
 
 
 def h(token):
@@ -82,13 +52,11 @@ def test_khoa_tam_sau_5_lan_sai_tren_postgres(pg_client):
     assert c.post(f"{PREFIX}/login", json={"login": "A@B.vn", "password": PWD}).status_code == 423
 
 
-def test_audit_log_ghi_vao_db(pg_client):
+def test_audit_log_ghi_vao_db(pg_client, engine):
     c = pg_client
     tokens = c.post(f"{PREFIX}/register", json={
         "household_name": "N", "display_name": "C", "phone": "0911111111", "password": PWD}).json()
     c.post(f"{PREFIX}/members", headers=h(tokens["access_token"]), json={"username": "x.y", "display_name": "X"})
-    engine = create_engine(URL)
     with engine.connect() as conn:
         actions = [r[0] for r in conn.execute(text("SELECT action FROM audit_logs ORDER BY id"))]
-    engine.dispose()
     assert actions == ["register", "create_member"]

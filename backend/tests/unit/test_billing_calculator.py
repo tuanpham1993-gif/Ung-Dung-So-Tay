@@ -1,11 +1,7 @@
-"""Tiêu chí nghiệm thu về tiền (SRS mục 7). Bỏ dòng pytestmark khi đã cài đặt billing_calculator."""
+"""Tiêu chí nghiệm thu về tiền (SRS mục 7)."""
 from datetime import date
 
-import pytest
-
 from app.services import billing_calculator as calc
-
-pytestmark = pytest.mark.skip(reason="Chưa cài đặt billing_calculator – Tuấn")
 
 
 def test_hoa_don_P3():
@@ -48,3 +44,20 @@ def test_khong_hoan_coc_bao_truoc_thieu():
 def test_khong_hoan_coc_o_chua_du_6_thang():
     assert calc.deposit_refund(2_800_000, 422_000, 0, notice_days=30, months_stayed=4,
                                min_notice_days=30, min_months=6) is None
+
+
+def test_xe_chua_co_gia_bi_tu_choi():
+    import pytest
+
+    with pytest.raises(ValueError):
+        calc.vehicle_fee({"xe_dap": 1}, {"tay_ga": 250_000})
+
+
+def test_du_di_hoan_coc_khong_phai_viec_cua_ham_de_xuat():
+    # Ở 8 tháng, báo trước 15 ngày: đề xuất không hoàn (chủ nhà du di ở service, BR-22)
+    assert calc.deposit_refund(2_800_000, 0, 0, notice_days=15, months_stayed=8,
+                               min_notice_days=30, min_months=6) is None
+
+
+def test_hoan_coc_am_la_con_no():
+    assert calc.deposit_refund(1_000_000, 1_500_000, 0, 30, 8, 30, 6) == -500_000

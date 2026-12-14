@@ -15,3 +15,8 @@ Dự án: Sổ tay tài chính gia đình. Đọc file SRS và BA trong `docs/` 
 - Migration chỉ bằng Alembic; không sửa migration đã gộp vào `main`.
 - Mỗi thay đổi công thức tiền phải có test trong `backend/tests/unit/`.
 - Giao diện tiếng Việt, chữ thân ≥ 16px, nút cao ≥ 44px, việc chính ≤ 3 thao tác.
+
+## Nhánh và pull request
+- Nhánh tính năng mở PR vào `develop`, **không** vào `main`.
+- Chỉ mở PR từ `develop` vào `main` sau khi nghiệm thu xong mọi thứ, và do người phụ trách quyết định.
+- Khi tạo PR bằng `gh pr create`, luôn đặt `--base develop`.

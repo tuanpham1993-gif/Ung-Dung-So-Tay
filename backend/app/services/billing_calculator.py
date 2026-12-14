@@ -1,34 +1,42 @@
 """Công thức tính tiền THUẦN (không truy cập DB) – BA mục 5.8, BR-14, BR-15, BR-16, BR-18, BR-20, BR-21.
 
-Phụ trách: Tuấn – skill sotay-room-billing. Mọi hàm nhận/trả int (đồng).
-Các test nghiệm thu nằm ở tests/unit/test_billing_calculator.py; bỏ dấu skip khi cài đặt xong từng hàm.
+Mọi hàm nhận/trả int (đồng). Nhân trước, chia sau, làm tròn một lần (BR-18).
+Các test nghiệm thu nằm ở tests/unit/test_billing_calculator.py.
 """
 from datetime import date
+
+from app.core.money import round_half_up_div
 
 
 def days_stayed(move_in: date, move_out: date) -> int:
     """BR-15: số ngày ở = ngày trả phòng − ngày vào ở (tính ngày vào, không tính ngày trả)."""
-    raise NotImplementedError
+    days = (move_out - move_in).days
+    if days < 0:
+        raise ValueError("Ngày trả phòng phải sau hoặc bằng ngày vào ở")
+    return days
 
 
 def prorate(monthly_amount: int, days: int, days_in_period: int) -> int:
     """BR-15: đơn giá tháng × số ngày ở ÷ số ngày của kỳ, làm tròn về đồng."""
-    raise NotImplementedError
+    return round_half_up_div(monthly_amount * days, days_in_period)
 
 
 def electricity_by_utility_bill(room_kwh: int, bill_total: int, bill_kwh: int) -> int:
     """BR-14: số điện của phòng × tổng tiền ÷ tổng số điện."""
-    raise NotImplementedError
+    return round_half_up_div(room_kwh * bill_total, bill_kwh)
 
 
 def electricity_difference(bill_total: int, collected_from_rooms: int) -> int:
     """BR-21: chênh lệch = tiền hóa đơn điện lực − tổng tiền điện thu của các phòng."""
-    raise NotImplementedError
+    return bill_total - collected_from_rooms
 
 
 def vehicle_fee(vehicles: dict[str, int], prices: dict[str, int]) -> int:
     """BR-16: Σ (số xe từng loại × giá loại xe)."""
-    raise NotImplementedError
+    missing = set(vehicles) - set(prices)
+    if missing:
+        raise ValueError(f"Loại xe chưa có giá: {sorted(missing)}")
+    return sum(count * prices[kind] for kind, count in vehicles.items())
 
 
 def deposit_refund(deposit: int, debt: int, damages: int, notice_days: int, months_stayed: int,
@@ -37,4 +45,6 @@ def deposit_refund(deposit: int, debt: int, damages: int, notice_days: int, mont
 
     Đây là ĐỀ XUẤT; chủ nhà xác nhận hoặc du di (BR-22) ở service.
     """
-    raise NotImplementedError
+    if notice_days < min_notice_days or months_stayed < min_months:
+        return None
+    return deposit - debt - damages
