@@ -1,0 +1,50 @@
+/* Ô nhập: chữ ≥ 16px, cao ≥ 44px. */
+@layer components {
+  .field {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  .field-label {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .field-hint {
+    font-size: 0.875rem;
+    color: var(--muted);
+  }
+  .input {
+    min-height: 2.75rem;
+    border: 1px solid #9ca3af;
+    border-radius: var(--radius);
+    padding: 0 0.75rem;
+    font-size: 1rem;
+  }
+  .input:focus {
+    border-color: var(--brand);
+  }
+  /* Ô mật khẩu có nút Hiện/Ẩn (components/PasswordField.tsx). */
+  .input-group {
+    position: relative;
+    display: flex;
+  }
+  .input-group .input {
+    flex: 1;
+    padding-right: 5rem;
+  }
+  .input-toggle {
+    position: absolute;
+    top: 0;
+    right: 0;
+    min-width: 4.5rem;
+    min-height: 2.75rem;
+    border-radius: var(--radius);
+    color: var(--brand);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .field-warn {
+    font-size: 0.875rem;
+    color: #b45309;
+  }
+}

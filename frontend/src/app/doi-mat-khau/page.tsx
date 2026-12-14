@@ -4,7 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
-import { FormField } from "@/components/FormField";
+import { PasswordField } from "@/components/PasswordField";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ApiError } from "@/lib/api";
 import { changePassword, getMe, homePathFor } from "@/lib/auth";
@@ -41,22 +41,21 @@ export default function DoiMatKhauPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-md p-6">
+    <main className="container-narrow">
       <h1 className="text-2xl font-bold">Đổi mật khẩu</h1>
-      <p className="mt-2 text-base text-gray-700">Hãy đặt mật khẩu mới của riêng bạn trước khi dùng tiếp.</p>
-      <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
-        <FormField label="Mật khẩu hiện tại (mật khẩu tạm)" name="current" type="password" autoComplete="current-password" required />
-        <FormField
+      <p className="text-muted mt-2">Hãy đặt mật khẩu mới của riêng bạn trước khi dùng tiếp.</p>
+      <form onSubmit={onSubmit} className="stack mt-6">
+        <PasswordField label="Mật khẩu hiện tại (mật khẩu tạm)" name="current" autoComplete="current-password" required />
+        <PasswordField
           label="Mật khẩu mới"
           name="next"
-          type="password"
           autoComplete="new-password"
           hint={`Ít nhất ${MIN_LENGTH} ký tự`}
           required
         />
-        <FormField label="Nhập lại mật khẩu mới" name="confirm" type="password" autoComplete="new-password" required />
+        <PasswordField label="Nhập lại mật khẩu mới" name="confirm" autoComplete="new-password" required />
         {error ? (
-          <p role="alert" className="rounded-lg bg-red-50 p-3 text-base text-red-800">
+          <p role="alert" className="alert-error">
             {error}
           </p>
         ) : null}

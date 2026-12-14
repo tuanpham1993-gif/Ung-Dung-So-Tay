@@ -1,0 +1,14 @@
+/* Khung trang: cột hẹp giữa màn hình, dùng tốt trên điện thoại. */
+@layer components {
+  .container-narrow {
+    width: 100%;
+    max-width: 28rem;
+    margin-inline: auto;
+    padding: 1.5rem;
+  }
+  .stack {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+}
