@@ -70,3 +70,15 @@ def fee_applies(scope: FeeScope, room: RoomRef, room_override: bool | None) -> b
     if scope.scope_type == "building":
         return room.building_id == scope.building_id
     return room.floor_id == scope.floor_id
+
+
+def meter_fee_state(calc_method: str, pricing_mode: str | None) -> str:
+    """Khoản phí theo đồng hồ có được dùng cho phòng không, theo cách tính giá của đồng hồ gắn với phòng (BR-09, BR-14).
+
+    pricing_mode: 'fixed' | 'utility_bill' của đồng hồ cùng loại gắn với phòng; None nếu phòng chưa gắn đồng hồ.
+    Trả 'use' (tính), 'skip' (đồng hồ dùng cách kia, bỏ qua để không tính trùng) hoặc 'no_meter' (thiếu đồng hồ).
+    """
+    if pricing_mode is None:
+        return "no_meter"
+    wanted = {"meter": "fixed", "utility_bill_split": "utility_bill"}[calc_method]
+    return "use" if pricing_mode == wanted else "skip"

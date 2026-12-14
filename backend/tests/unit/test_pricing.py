@@ -1,7 +1,7 @@
 """BR-02 (giá 3 cấp), BR-17 (đổi giá từ kỳ chọn)."""
 from datetime import date
 
-from app.services.pricing import FeeScope, PriceRow, RoomRef, fee_applies, resolve_unit_price
+from app.services.pricing import FeeScope, PriceRow, RoomRef, fee_applies, meter_fee_state, resolve_unit_price
 
 P = date(2026, 12, 1)
 ROOM = RoomRef(id=5, building_id=1, floor_id=10)
@@ -55,3 +55,11 @@ def test_pham_vi_khoan_phi():
 def test_bat_tat_rieng_cua_phong_thang_pham_vi():
     assert not fee_applies(FeeScope("household"), ROOM, False)
     assert fee_applies(FeeScope("floor", floor_id=11), ROOM, True)
+
+
+def test_khoan_dien_theo_cach_tinh_gia_cua_dong_ho_khong_tinh_trung():
+    assert meter_fee_state("meter", "fixed") == "use"
+    assert meter_fee_state("utility_bill_split", "fixed") == "skip"
+    assert meter_fee_state("utility_bill_split", "utility_bill") == "use"
+    assert meter_fee_state("meter", "utility_bill") == "skip"
+    assert meter_fee_state("meter", None) == "no_meter"
