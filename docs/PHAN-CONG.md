@@ -61,10 +61,10 @@ Sau đợt 5: nhà mình chạy song song app và sổ tay trong 2 kỳ thu ti�
 
 ## 4. Quy trình làm việc với Git
 
-- Nhánh `main` luôn chạy được. Không ai đẩy thẳng lên `main`.
-- Mỗi việc một nhánh: `feature/<ten>-<viec>`, ví dụ `feature/tuan-thiet-lap-nha`, `feature/loi-hoa-don`.
-- Xong việc thì mở Pull Request; **người còn lại review** rồi mới gộp. CI phải xanh.
-- **Migration Alembic:** mỗi người tạo migration cho bảng của tính năng mình. Để không bị hai đầu migration cùng lúc: kéo `main` mới nhất trước khi tạo, đặt `down_revision` là đầu hiện tại của `main`, và gộp PR migration sớm. Nếu hai đầu xảy ra, người gộp sau chạy `alembic merge`. Không sửa migration đã gộp vào `main`.
+- Nhánh `main` luôn chạy được. Không ai đẩy thẳng lên `main` hoặc `develop`; `develop` là nhánh gộp chung.
+- Mỗi tính năng, mỗi phần việc một nhánh riêng, tách từ `develop`, tên `feature/fNN-ten-ngan` theo mã trong `plans/plan.md`, ví dụ `feature/f02-thiet-lap-nha`, `feature/f07-hoa-don-thang`. Việc ngoài danh sách tính năng dùng `docs/...` hoặc `fix/...`. Kế hoạch từng tính năng: `plans/features/`.
+- Xong việc thì mở Pull Request **vào `develop`**; **người còn lại review** rồi mới gộp. CI phải xanh. Tick các việc đã xong trong `plans/features/` ngay trong PR đó. Chỉ khi nghiệm thu xong mọi thứ mới mở PR từ `develop` vào `main`.
+- **Migration Alembic:** mỗi người tạo migration cho bảng của tính năng mình. Để không bị hai đầu migration cùng lúc: kéo `develop` mới nhất trước khi tạo, đặt `down_revision` là đầu hiện tại của `develop`, và gộp PR migration sớm. Nếu hai đầu xảy ra, người gộp sau chạy `alembic merge`. Không sửa migration đã gộp vào `develop`.
 - Cần đổi bảng của người kia thì nhắn người đó, không tự sửa.
 - Tin nhắn commit: `feat: ...`, `fix: ...`, `test: ...`, `docs: ...`, có mã yêu cầu nếu có (ví dụ `feat(FR-ROOM-04): tạo hóa đơn tháng`).
 - Họp ngắn 15 phút hai lần mỗi tuần: đã làm gì, sắp làm gì, đang vướng gì.
