@@ -1,2 +1,97 @@
-"""Bảng: households, users, memberships. Thiết kế theo SRS mục 5 – skill sotay-database-schema."""
-from app.models.base import Base, TimestampMixin  # noqa: F401
+"""Bảng: households, users, memberships. Căn cứ SRS mục 5, FR-AUTH, FR-SET-07, NFR-04."""
+from datetime import datetime
+
+from sqlalchemy import (
+    BigInteger,
+    Boolean,
+    CheckConstraint,
+    DateTime,
+    ForeignKey,
+    Index,
+    SmallInteger,
+    String,
+    UniqueConstraint,
+    text,
+)
+from sqlalchemy.orm import Mapped, mapped_column
+
+from app.models.base import Base, TimestampMixin
+
+
+class Household(TimestampMixin, Base):
+    """Một gia đình dùng app. Mọi cài đặt chu kỳ do hộ tự khai báo, không có giá trị mặc định của nhà nào."""
+
+    __tablename__ = "households"
+    __table_args__ = (
+        CheckConstraint("closing_day BETWEEN 1 AND 31", name="ck_households_closing_day"),
+        CheckConstraint("due_day BETWEEN 1 AND 31", name="ck_households_due_day"),
+        CheckConstraint("reminder_day BETWEEN 1 AND 31", name="ck_households_reminder_day"),
+        CheckConstraint("utility_bill_reminder_day BETWEEN 1 AND 31", name="ck_households_utility_reminder_day"),
+        CheckConstraint("collect_mode IN ('prepaid', 'postpaid')", name="ck_households_collect_mode"),
+        CheckConstraint("rounding IN ('none', 'thousand')", name="ck_households_rounding"),
+        CheckConstraint(
+            "utility_variance_mode IN ('owner_bears', 'split_by_usage')", name="ck_households_variance_mode"
+        ),
+        CheckConstraint("refund_notice_days >= 0", name="ck_households_refund_notice_days"),
+        CheckConstraint("refund_min_stay_months >= 0", name="ck_households_refund_min_stay"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    name: Mapped[str] = mapped_column(String(200))
+    # Chu kỳ thu tiền (FR-SET-07, BR-11): NULL = chưa cài.
+    closing_day: Mapped[int | None] = mapped_column(SmallInteger)
+    due_day: Mapped[int | None] = mapped_column(SmallInteger)
+    reminder_day: Mapped[int | None] = mapped_column(SmallInteger)
+    utility_bill_reminder_day: Mapped[int | None] = mapped_column(SmallInteger)
+    collect_mode: Mapped[str] = mapped_column(String(20), server_default="postpaid")
+    rounding: Mapped[str] = mapped_column(String(20), server_default="none")  # BR-18
+    # Điều kiện hoàn cọc (BR-20): NULL = chưa cài.
+    refund_notice_days: Mapped[int | None] = mapped_column(SmallInteger)
+    refund_min_stay_months: Mapped[int | None] = mapped_column(SmallInteger)
+    # Phần điện chênh lệch (BR-21): mặc định chủ nhà chịu.
+    utility_variance_mode: Mapped[str] = mapped_column(String(20), server_default="owner_bears")
+    # Tài khoản nhận tiền phòng.
+    bank_code: Mapped[str | None] = mapped_column(String(20))
+    bank_account_no: Mapped[str | None] = mapped_column(String(30))
+    bank_account_name: Mapped[str | None] = mapped_column(String(200))
+
+
+class User(TimestampMixin, Base):
+    """Tài khoản đăng nhập; một người có thể thuộc nhiều hộ. Không có household_id (ngoại lệ có chủ ý)."""
+
+    __tablename__ = "users"
+    __table_args__ = (
+        CheckConstraint("status IN ('active', 'locked')", name="ck_users_status"),
+        CheckConstraint("username IS NOT NULL OR phone IS NOT NULL OR email IS NOT NULL", name="ck_users_login_id"),
+        CheckConstraint("failed_login_count >= 0", name="ck_users_failed_login_count"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    username: Mapped[str | None] = mapped_column(String(100), unique=True)  # tài khoản phòng, vd p1.long
+    phone: Mapped[str | None] = mapped_column(String(20), unique=True)
+    email: Mapped[str | None] = mapped_column(String(255), unique=True)
+    display_name: Mapped[str] = mapped_column(String(200))
+    password_hash: Mapped[str] = mapped_column(String(255))
+    status: Mapped[str] = mapped_column(String(20), server_default="active")
+    is_system_admin: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
+    must_change_password: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))  # FR-AUTH-04
+    # Khóa tạm sau 5 lần đăng nhập sai (NFR-04).
+    failed_login_count: Mapped[int] = mapped_column(SmallInteger, server_default="0")
+    locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+
+
+class Membership(TimestampMixin, Base):
+    """Chủ nhà / người nhà của một hộ. Tài khoản người thuê gắn qua tenancies, không nằm ở đây."""
+
+    __tablename__ = "memberships"
+    __table_args__ = (
+        UniqueConstraint("user_id", "household_id", name="uq_memberships_user_household"),
+        CheckConstraint("role IN ('owner', 'family')", name="ck_memberships_role"),
+        Index("ix_memberships_household_id", "household_id"),
+    )
+
+    id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
+    user_id: Mapped[int] = mapped_column(ForeignKey("users.id"))
+    household_id: Mapped[int] = mapped_column(ForeignKey("households.id"))
+    role: Mapped[str] = mapped_column(String(20))
+    can_edit: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))
