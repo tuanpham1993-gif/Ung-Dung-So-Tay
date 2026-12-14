@@ -1,3 +1,145 @@
 # Sơ đồ cơ sở dữ liệu
 
 Phụ trách: Tuấn. Vẽ bằng Mermaid (`erDiagram`) theo SRS mục 5, cập nhật mỗi khi thêm migration.
+
+Đã có đến migration `0002`. Chưa có (đợt sau): tenancies, tenancy_vehicles, utility_bills, meter_readings, invoices, invoice_lines, payments, bank_transactions, expense_books, categories, transactions, subscriptions, subscription_payments, notifications.
+
+```mermaid
+erDiagram
+    households ||--o{ memberships : "có"
+    users ||--o{ memberships : "thuộc"
+    households ||--o{ buildings : "có (tùy chọn)"
+    households ||--o{ floors : "có (tùy chọn)"
+    buildings ||--o{ floors : "chứa"
+    households ||--o{ rooms : "có"
+    buildings |o--o{ rooms : "chứa"
+    floors |o--o{ rooms : "chứa"
+    households ||--o{ vehicle_types : "khai báo"
+    households ||--o{ fee_templates : "khai báo"
+    buildings |o--o{ fee_templates : "phạm vi dãy"
+    floors |o--o{ fee_templates : "phạm vi lầu"
+    fee_templates ||--o{ fee_price_history : "lịch sử giá"
+    fee_templates ||--o{ room_fees : "bật/tắt theo phòng"
+    rooms ||--o{ room_fees : ""
+    rooms |o--o{ fee_price_history : "giá riêng phòng"
+    floors |o--o{ fee_price_history : "giá theo lầu"
+    buildings |o--o{ fee_price_history : "giá theo dãy"
+    households ||--o{ meters : "khai báo"
+    meters ||--o{ meter_rooms : "gắn"
+    rooms ||--o{ meter_rooms : "dùng"
+    households ||--o{ billing_periods : "kỳ"
+    households ||--o{ audit_logs : "ghi vết"
+    users ||--o{ audit_logs : "thực hiện"
+
+    households {
+        bigint id PK
+        string name
+        smallint closing_day "ngày chốt số, NULL = chưa cài"
+        smallint due_day
+        smallint reminder_day
+        smallint utility_bill_reminder_day
+        string collect_mode "prepaid | postpaid"
+        string rounding "none | thousand (BR-18)"
+        smallint refund_notice_days "BR-20"
+        smallint refund_min_stay_months "BR-20"
+        string utility_variance_mode "owner_bears | split_by_usage (BR-21)"
+        bigint electricity_max_unit_price "BR-09"
+        timestamptz setup_completed_at
+    }
+    users {
+        bigint id PK
+        string username UK
+        string phone UK
+        string email UK
+        string password_hash
+        string status "active | locked"
+        bool is_system_admin
+        bool must_change_password
+        int token_version "thu hồi refresh token"
+    }
+    memberships {
+        bigint id PK
+        bigint user_id FK
+        bigint household_id FK
+        string role "owner | family"
+        bool can_edit
+    }
+    rooms {
+        bigint id PK
+        bigint household_id FK
+        bigint building_id FK "NULL"
+        bigint floor_id FK "NULL"
+        string code UK "duy nhất trong hộ"
+        string type "rental | family | vacant | inactive"
+    }
+    fee_templates {
+        bigint id PK
+        bigint household_id FK
+        string name
+        string calc_method "meter | utility_bill_split | per_person | per_room | per_vehicle | fixed | one_time"
+        string meter_type "electric | water, chỉ cho khoản theo đồng hồ"
+        bool is_rent "tối đa một khoản mỗi hộ"
+        bool prorate "BR-15"
+        string scope_type "household | building | floor"
+        bool active
+    }
+    fee_price_history {
+        bigint id PK
+        bigint fee_template_id FK
+        bigint building_id FK "tối đa một trong ba"
+        bigint floor_id FK
+        bigint room_id FK
+        bigint unit_price
+        date effective_from "ngày 1 của kỳ (BR-17)"
+    }
+    room_fees {
+        bigint id PK
+        bigint room_id FK
+        bigint fee_template_id FK
+        bool enabled "ghi đè phạm vi áp dụng"
+    }
+    vehicle_types {
+        bigint id PK
+        bigint household_id FK
+        string name
+        bigint monthly_price "BR-16"
+    }
+    meters {
+        bigint id PK
+        bigint household_id FK
+        string meter_type "electric | water"
+        string kind "private | shared"
+        string split_method "equal | by_people | by_ratio, chỉ đồng hồ chung (BR-13)"
+        string pricing_mode "fixed | utility_bill (BR-09, BR-14)"
+        bigint initial_reading
+    }
+    meter_rooms {
+        bigint id PK
+        bigint meter_id FK
+        bigint room_id FK
+        int ratio_bp "phần vạn, chỉ khi chia theo tỉ lệ"
+    }
+    billing_periods {
+        bigint id PK
+        bigint household_id FK
+        smallint year
+        smallint month
+        string status "open | closed"
+    }
+    audit_logs {
+        bigint id PK
+        bigint household_id FK "NULL"
+        bigint user_id FK "NULL"
+        string action
+        string table_name
+        bigint record_id
+        jsonb before_value
+        jsonb after_value
+    }
+```
+
+## Quyết định thiết kế đáng chú ý
+- **Giá phòng không nằm ở `rooms`.** Tiền phòng là khoản phí `is_rent` trong `fee_templates`; giá chung của hộ, giá theo dãy/lầu và giá riêng từng phòng đều là bản ghi trong `fee_price_history`. Nhờ vậy BR-02 (giá 3 cấp) và BR-17 (đổi giá từ kỳ chọn) áp dụng giống nhau cho mọi khoản. SRS ghi "giá phòng" trong `rooms` và "đơn giá riêng" trong `room_fees`; hai chỗ đó dùng `fee_price_history` thay thế để chỉ có một nguồn giá.
+- **Phân giải giá** (`app/services/pricing.py`): bản ghi mới nhất có `effective_from` ≤ kỳ, ưu tiên phòng > lầu > dãy > chung của hộ.
+- **Điện không tính trùng:** khoản `meter` chỉ dùng khi đồng hồ của phòng có `pricing_mode = fixed`, khoản `utility_bill_split` chỉ dùng khi `pricing_mode = utility_bill` (`meter_fee_state`).
+- **Bổ sung ngoài SRS:** `users.token_version` (thu hồi refresh token), `households.setup_completed_at` và `electricity_max_unit_price`, `meters.initial_reading` (chỉ số cũ của kỳ đầu tiên).

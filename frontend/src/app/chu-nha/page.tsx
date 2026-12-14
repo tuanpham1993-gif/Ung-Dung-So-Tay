@@ -1,9 +1,17 @@
-// Trang chủ chủ nhà: danh sách phòng theo lầu, tổng đã thu/phải thu (FR-ROOM-01) – Tuấn
+// Trang chủ chủ nhà: danh sách phòng theo lầu, tổng đã thu/phải thu (FR-ROOM-01).
+import Link from "next/link";
+
+// Đã kiểm tra đăng nhập ở trình duyệt (RoleGuard trong layout) nên được phép chặn khi điều hướng.
+export const instant = false;
+
 export default function ChuNhaPage() {
   return (
-    <main className="mx-auto w-full max-w-md p-6">
-      <h1 className="text-xl font-bold">Trang chủ chủ nhà: danh sách phòng theo lầu, tổng đã thu/phải thu</h1>
-      <p className="mt-2 text-gray-600">Đang xây dựng.</p>
+    <main className="container-narrow stack">
+      <h1 className="page-title">Trang chủ chủ nhà</h1>
+      <p className="text-muted">Danh sách phòng theo lầu, tổng đã thu/phải thu: đang xây dựng.</p>
+      <Link href="/chu-nha/thiet-lap" className="btn btn-primary">
+        Thiết lập nhà
+      </Link>
     </main>
   );
 }
