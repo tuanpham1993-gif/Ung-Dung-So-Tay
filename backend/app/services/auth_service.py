@@ -3,6 +3,7 @@
 Yêu cầu: FR-AUTH-01..05, NFR-04, NFR-07. Phụ trách: Tuấn.
 Chưa làm (cần bảng tenancies): cấp/đặt lại/khóa tài khoản PHÒNG (FR-AUTH-03 phần phòng, FR-AUTH-04 đặt lại, FR-AUTH-05).
 """
+import re
 import secrets
 from datetime import UTC, datetime, timedelta
 
@@ -30,8 +31,29 @@ LOCK_MINUTES = 15
 _BAD_LOGIN = "Sai tài khoản hoặc mật khẩu"
 
 
+_PHONE_LIKE = re.compile(r"^\+?[\d\s.\-()]{8,}$")
+
+
+def normalize_phone(value: str) -> str:
+    """Số điện thoại về dạng chỉ có chữ số: bỏ khoảng trắng, dấu chấm, gạch, ngoặc; +84 / 84 đổi thành 0."""
+    digits = re.sub(r"\D", "", value)
+    if digits.startswith("84") and len(digits) == 11:
+        digits = "0" + digits[2:]
+    return digits
+
+
 def normalize_login(value: str) -> str:
+    """Tên đăng nhập và email: bỏ khoảng trắng hai đầu, không phân biệt hoa thường."""
     return value.strip().lower()
+
+
+def login_candidates(value: str) -> list[str]:
+    """Các dạng để thử khi đăng nhập: nhập "090 123 4567" hay "+84901234567" đều khớp số "0901234567"."""
+    raw = normalize_login(value)
+    if _PHONE_LIKE.match(raw):
+        phone = normalize_phone(raw)
+        return [raw, phone] if phone != raw else [raw]
+    return [raw]
 
 
 def _tokens(user: User) -> TokenPair:
@@ -51,7 +73,7 @@ class AuthService:
 
         TODO(Lợi): gọi subscription_service mở dùng thử 1 tháng gói Tiện lợi (FR-SUB-01) khi hàm đó có.
         """
-        phone = normalize_login(data.phone) if data.phone else None
+        phone = normalize_phone(data.phone) if data.phone else None
         email = normalize_login(data.email) if data.email else None
         if self.repo.login_taken(phone, email):
             raise AppError(409, "Số điện thoại hoặc email đã được đăng ký")
@@ -64,7 +86,7 @@ class AuthService:
         return _tokens(user)
 
     def login(self, data: LoginRequest) -> TokenPair:
-        user = self.repo.find_user_by_login(normalize_login(data.login))
+        user = next((u for c in login_candidates(data.login) if (u := self.repo.find_user_by_login(c))), None)
         if user is None:
             raise unauthorized(_BAD_LOGIN)
         now = datetime.now(UTC)

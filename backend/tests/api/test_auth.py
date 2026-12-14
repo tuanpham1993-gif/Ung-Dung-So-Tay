@@ -216,3 +216,17 @@ def test_refresh_token_mang_phien_ban():
     from app.core.security import decode_token
 
     assert decode_token(create_refresh_token(1, 3), "refresh")["ver"] == 3
+
+
+def test_so_dien_thoai_dang_nhap_duoc_o_moi_dinh_dang(client):
+    register(client, phone="090 123 4567")
+    for login in ("0901234567", "090 123 4567", "+84901234567", "090.123.4567", "84901234567"):
+        res = client.post(f"{PREFIX}/login", json={"login": login, "password": PWD})
+        assert res.status_code == 200, login
+
+
+def test_dang_ky_trung_so_dien_thoai_khac_dinh_dang(client):
+    register(client, phone="0901234567")
+    res = client.post(f"{PREFIX}/register", json={
+        "household_name": "B", "display_name": "X", "phone": "+84 901 234 567", "password": PWD})
+    assert res.status_code == 409
