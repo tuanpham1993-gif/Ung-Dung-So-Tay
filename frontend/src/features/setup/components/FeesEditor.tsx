@@ -289,6 +289,7 @@ function FeeItem({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[]; o
 export function FeesEditor({ rooms }: { rooms: Room[] }) {
   const [fees, setFees] = useState<FeeTemplate[] | null>(null);
   const [error, setError] = useState("");
+  const [version, setVersion] = useState(0); // đổi sau khi sao chép để các thẻ phí tải lại bật/tắt theo phòng
 
   const load = useCallback(async () => {
     try {
@@ -311,8 +312,9 @@ export function FeesEditor({ rooms }: { rooms: Room[] }) {
       )}
       {fees === null && !error && <p className="text-muted">Đang tải...</p>}
       {fees?.length === 0 && <p className="text-muted">Chưa có khoản phí nào. Thêm ở trình thiết lập nhà.</p>}
+      {fees && fees.length > 0 && <CopyFees rooms={rooms} onChanged={async () => { await load(); setVersion((v) => v + 1); }} />}
       {fees?.map((f) => (
-        <FeeItem key={f.id} fee={f} rooms={rooms} onChanged={load} />
+        <FeeItem key={`${f.id}-${version}`} fee={f} rooms={rooms} onChanged={load} />
       ))}
     </section>
   );
