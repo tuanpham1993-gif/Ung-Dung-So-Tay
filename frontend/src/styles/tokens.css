@@ -1,12 +1,15 @@
 /* Biến màu, font, bo góc dùng chung. Đổi giao diện: sửa ở đây. */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-  --brand: #0f766e;
-  --brand-hover: #115e59;
-  --brand-dark: #134e4a;
-  --brand-soft: #f0fdfa;
-  --brand-border: #ccfbf1;
+  --background: #f7f9fc;
+  --foreground: #122033;
+  --brand: #0068ff;
+  --brand-hover: #0056d6;
+  --brand-dark: #003c9e;
+  --brand-soft: #e8f2ff;
+  --brand-border: #cfe2ff;
+  --zalo: #0068ff;
+  --zalo-dark: #0056d6;
+  --zalo-soft: #e8f2ff;
   --danger-bg: #fef2f2;
   --danger-text: #991b1b;
   --muted: #4b5563;
@@ -16,4 +19,7 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-zalo: var(--zalo);
+  --color-zalo-dark: var(--zalo-dark);
+  --color-zalo-soft: var(--zalo-soft);
 }

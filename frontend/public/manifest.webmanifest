@@ -1,10 +1,38 @@
 {
-  "name": "Sổ tay tài chính gia đình",
-  "short_name": "Sổ tay",
+  "name": "Sổ tay Nhà mình",
+  "short_name": "Nhà mình",
+  "description": "Quản lý tiền phòng trọ và chi tiêu gia đình",
   "lang": "vi",
   "start_url": "/",
+  "scope": "/",
   "display": "standalone",
-  "background_color": "#ffffff",
-  "theme_color": "#0f766e",
-  "icons": []
+  "orientation": "portrait-primary",
+  "background_color": "#f7f9fc",
+  "theme_color": "#0068ff",
+  "shortcuts": [
+    {
+      "name": "Trang chủ chủ nhà",
+      "short_name": "Chủ nhà",
+      "url": "/chu-nha"
+    },
+    {
+      "name": "Hóa đơn người thuê",
+      "short_name": "Hóa đơn",
+      "url": "/nguoi-thue/hoa-don"
+    }
+  ],
+  "icons": [
+    {
+      "src": "/app-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/app-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
 }

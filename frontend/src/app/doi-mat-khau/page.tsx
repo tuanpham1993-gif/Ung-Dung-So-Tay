@@ -4,6 +4,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 
+import { AuthShell } from "@/components/auth/auth-shell";
 import { PasswordField } from "@/components/PasswordField";
 import { SubmitButton } from "@/components/SubmitButton";
 import { ApiError } from "@/lib/api";
@@ -41,9 +42,11 @@ export default function DoiMatKhauPage() {
   }
 
   return (
-    <main className="container-narrow">
-      <h1 className="text-2xl font-bold">Đổi mật khẩu</h1>
-      <p className="text-muted mt-2">Hãy đặt mật khẩu mới của riêng bạn trước khi dùng tiếp.</p>
+    <AuthShell
+      eyebrow="Bước bảo mật"
+      title="Tạo mật khẩu của bạn"
+      description="Hãy đặt mật khẩu riêng trước khi tiếp tục sử dụng ứng dụng."
+    >
       <form onSubmit={onSubmit} className="stack mt-6">
         <PasswordField label="Mật khẩu hiện tại (mật khẩu tạm)" name="current" autoComplete="current-password" required />
         <PasswordField
@@ -61,6 +64,6 @@ export default function DoiMatKhauPage() {
         ) : null}
         <SubmitButton pending={pending}>Đổi mật khẩu</SubmitButton>
       </form>
-    </main>
+    </AuthShell>
   );
 }

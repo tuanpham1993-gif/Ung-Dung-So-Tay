@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { AuthShell } from "@/components/auth/auth-shell";
 import { FormField } from "@/components/FormField";
 import { PasswordField } from "@/components/PasswordField";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -35,10 +36,11 @@ export default function DangNhapPage() {
   }
 
   return (
-    <main className="page-bg flex flex-1 items-center px-4 py-10">
-      <div className="card mx-auto w-full max-w-md">
-      <p className="brand-label">📒 Sổ tay tài chính gia đình</p>
-      <h1 className="page-title mt-1">Đăng nhập</h1>
+    <AuthShell
+      eyebrow="Chào mừng trở lại"
+      title="Quản lý nhà mình nhẹ tênh"
+      description="Đăng nhập để xem tiền phòng, hóa đơn và chi tiêu gia đình trong một nơi."
+    >
       <form onSubmit={onSubmit} className="stack mt-6">
         <FormField
           label="Tên đăng nhập, số điện thoại hoặc email"
@@ -57,11 +59,10 @@ export default function DangNhapPage() {
       </form>
       <p className="mt-6 text-base">
         Chưa có tài khoản?{" "}
-        <Link href="/dang-ky" className="font-medium text-teal-700 underline">
+        <Link href="/dang-ky" className="font-semibold text-zalo underline">
           Đăng ký cho chủ nhà
         </Link>
       </p>
-      </div>
-    </main>
+    </AuthShell>
   );
 }
