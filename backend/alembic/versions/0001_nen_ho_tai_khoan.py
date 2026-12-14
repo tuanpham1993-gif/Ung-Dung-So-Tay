@@ -67,6 +67,7 @@ def upgrade() -> None:
         sa.Column("must_change_password", sa.Boolean(), server_default=sa.text("false"), nullable=False),
         sa.Column("failed_login_count", sa.SmallInteger(), server_default="0", nullable=False),
         sa.Column("locked_until", sa.DateTime(timezone=True)),
+        sa.Column("token_version", sa.Integer(), server_default="0", nullable=False),
         *_timestamps(),
         sa.CheckConstraint("status IN ('active', 'locked')", name="ck_users_status"),
         sa.CheckConstraint(

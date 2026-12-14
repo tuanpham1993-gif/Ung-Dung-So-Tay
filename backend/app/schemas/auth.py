@@ -2,4 +2,72 @@
 
 Yêu cầu: FR-AUTH-01..05. Phụ trách: Tuấn.
 """
-from pydantic import BaseModel  # noqa: F401
+from pydantic import BaseModel, ConfigDict, Field, model_validator
+
+MIN_PASSWORD_LENGTH = 8
+
+
+class RegisterRequest(BaseModel):
+    household_name: str = Field(min_length=1, max_length=200)
+    display_name: str = Field(min_length=1, max_length=200)
+    phone: str | None = Field(default=None, max_length=20)
+    email: str | None = Field(default=None, max_length=255)
+    password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=128)
+
+    @model_validator(mode="after")
+    def _need_phone_or_email(self):
+        if not (self.phone or self.email):
+            raise ValueError("Cần số điện thoại hoặc email")
+        return self
+
+
+class LoginRequest(BaseModel):
+    login: str = Field(min_length=1, max_length=255)  # tên đăng nhập, số điện thoại hoặc email
+    password: str = Field(min_length=1, max_length=128)
+
+
+class RefreshRequest(BaseModel):
+    refresh_token: str
+
+
+class ChangePasswordRequest(BaseModel):
+    current_password: str = Field(min_length=1, max_length=128)
+    new_password: str = Field(min_length=MIN_PASSWORD_LENGTH, max_length=128)
+
+
+class CreateFamilyAccountRequest(BaseModel):
+    username: str = Field(min_length=3, max_length=100, pattern=r"^[a-zA-Z0-9._-]+$")
+    display_name: str = Field(min_length=1, max_length=200)
+    can_edit: bool = False
+
+
+class TokenPair(BaseModel):
+    access_token: str
+    refresh_token: str
+    token_type: str = "bearer"
+    must_change_password: bool
+
+
+class MembershipOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    household_id: int
+    role: str
+    can_edit: bool
+
+
+class MeOut(BaseModel):
+    id: int
+    display_name: str
+    username: str | None
+    phone: str | None
+    email: str | None
+    is_system_admin: bool
+    must_change_password: bool
+    memberships: list[MembershipOut]
+
+
+class CreatedAccountOut(BaseModel):
+    user_id: int
+    username: str
+    temporary_password: str  # chỉ hiện một lần

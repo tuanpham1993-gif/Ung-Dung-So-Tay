@@ -8,6 +8,7 @@ from sqlalchemy import (
     DateTime,
     ForeignKey,
     Index,
+    Integer,
     SmallInteger,
     String,
     UniqueConstraint,
@@ -78,6 +79,8 @@ class User(TimestampMixin, Base):
     # Khóa tạm sau 5 lần đăng nhập sai (NFR-04).
     failed_login_count: Mapped[int] = mapped_column(SmallInteger, server_default="0")
     locked_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    # Tăng lên để thu hồi mọi refresh token của người dùng (đăng xuất, đổi mật khẩu, khóa tài khoản).
+    token_version: Mapped[int] = mapped_column(Integer, server_default="0")
 
 
 class Membership(TimestampMixin, Base):
