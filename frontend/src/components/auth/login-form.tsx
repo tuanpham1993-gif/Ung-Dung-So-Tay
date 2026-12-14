@@ -63,10 +63,10 @@ export function LoginForm() {
 
       <div className="my-5 flex min-h-11 items-center justify-between gap-3">
         <label className="flex min-h-11 cursor-pointer items-center gap-3 text-base text-slate-600">
-          <input className="h-5 w-5 rounded border-slate-300 accent-teal-700" type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
+          <input className="h-5 w-5 rounded border-slate-300 accent-blue-600" type="checkbox" checked={remember} onChange={(event) => setRemember(event.target.checked)} />
           Ghi nhớ đăng nhập
         </label>
-        <button type="button" className="min-h-11 text-base font-semibold text-teal-700 hover:text-teal-900">Quên mật khẩu?</button>
+        <button type="button" className="min-h-11 text-base font-semibold text-zalo hover:text-blue-800">Quên mật khẩu?</button>
       </div>
 
       <Button type="submit" className="w-full" disabled={submitting}>
@@ -76,18 +76,18 @@ export function LoginForm() {
       <div className="my-6 flex items-center gap-3 text-sm text-slate-400 before:h-px before:flex-1 before:bg-slate-200 after:h-px after:flex-1 after:bg-slate-200">Dùng thử nhanh</div>
 
       <div className="grid grid-cols-2 gap-3">
-        <button type="button" onClick={() => fillDemoAccount("owner")} className="flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 text-left transition hover:border-teal-200 hover:bg-teal-50">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-teal-100 text-teal-800"><Icon name="building" className="h-5 w-5" /></span>
+        <button type="button" onClick={() => fillDemoAccount("owner")} className="flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 text-left transition hover:border-blue-200 hover:bg-blue-50">
+          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-blue-100 text-zalo"><Icon name="building" className="h-5 w-5" /></span>
           <span className="min-w-0"><strong className="block text-sm text-slate-800">Chủ nhà</strong><small className="block truncate text-xs text-slate-500">Cô Lan</small></span>
         </button>
-        <button type="button" onClick={() => fillDemoAccount("tenant")} className="flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 text-left transition hover:border-teal-200 hover:bg-teal-50">
+        <button type="button" onClick={() => fillDemoAccount("tenant")} className="flex min-h-14 items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-3 text-left transition hover:border-blue-200 hover:bg-blue-50">
           <span className="grid h-9 w-9 shrink-0 place-items-center rounded-xl bg-amber-100 text-amber-800"><Icon name="key" className="h-5 w-5" /></span>
           <span className="min-w-0"><strong className="block text-sm text-slate-800">Người thuê</strong><small className="block truncate text-xs text-slate-500">Phòng P3</small></span>
         </button>
       </div>
 
       <p className="mt-6 text-center text-base text-slate-600">
-        Chưa có tài khoản? <Link className="inline-flex min-h-11 items-center font-bold text-teal-700" href="#">Tạo hộ mới</Link>
+        Chưa có tài khoản? <Link className="inline-flex min-h-11 items-center font-bold text-zalo" href="#">Tạo hộ mới</Link>
       </p>
     </form>
   );

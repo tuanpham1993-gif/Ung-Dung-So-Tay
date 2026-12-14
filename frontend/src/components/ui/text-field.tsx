@@ -21,7 +21,7 @@ export const TextField = forwardRef<HTMLInputElement, TextFieldProps>(function T
   return (
     <label className={`block min-w-0 w-full ${className}`} htmlFor={inputId}>
       <span className="mb-2 block text-base font-semibold text-slate-800">{label}</span>
-      <span className={`flex min-h-14 min-w-0 w-full items-center gap-3 rounded-2xl border bg-white px-4 transition focus-within:border-teal-600 focus-within:ring-4 focus-within:ring-teal-700/10 ${error ? "border-rose-400" : "border-slate-200"}`}>
+      <span className={`flex min-h-14 min-w-0 w-full items-center gap-3 rounded-2xl border bg-white px-4 transition focus-within:border-zalo focus-within:ring-4 focus-within:ring-blue-500/10 ${error ? "border-rose-400" : "border-slate-200"}`}>
         {icon ? <Icon name={icon} className="h-5 w-5 shrink-0 text-slate-400" /> : null}
         <input
           ref={ref}

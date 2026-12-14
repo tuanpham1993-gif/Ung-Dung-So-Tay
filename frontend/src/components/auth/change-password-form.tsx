@@ -28,15 +28,15 @@ export function ChangePasswordForm() {
 
   return (
     <form onSubmit={submit}>
-      <div className="mb-5 flex gap-3 rounded-2xl bg-teal-50 p-4 text-teal-900">
-        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-teal-700 shadow-sm"><Icon name="shield" className="h-5 w-5" /></span>
+      <div className="mb-5 flex gap-3 rounded-2xl bg-blue-50 p-4 text-blue-900">
+        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-white text-zalo shadow-sm"><Icon name="shield" className="h-5 w-5" /></span>
         <p className="text-sm leading-6">Đây là lần đăng nhập đầu tiên. Hãy tạo mật khẩu riêng để bảo vệ thông tin phòng của bạn.</p>
       </div>
 
       <div className="grid gap-5">
         <TextField name="new-password" label="Mật khẩu mới" icon="lock" type="password" autoComplete="new-password" placeholder="Tạo mật khẩu mới" value={password} onChange={(event) => setPassword(event.target.value)} />
         <ul className="grid gap-2" aria-label="Yêu cầu mật khẩu">
-          {rules.map((rule) => <li key={rule.label} className={`flex items-center gap-2 text-sm ${rule.ok ? "text-teal-700" : "text-slate-500"}`}><span className={`grid h-5 w-5 place-items-center rounded-full ${rule.ok ? "bg-teal-100" : "bg-slate-100"}`}><Icon name="check" className="h-3.5 w-3.5" /></span>{rule.label}</li>)}
+          {rules.map((rule) => <li key={rule.label} className={`flex items-center gap-2 text-sm ${rule.ok ? "text-zalo" : "text-slate-500"}`}><span className={`grid h-5 w-5 place-items-center rounded-full ${rule.ok ? "bg-blue-100" : "bg-slate-100"}`}><Icon name="check" className="h-3.5 w-3.5" /></span>{rule.label}</li>)}
         </ul>
         <TextField name="confirm-password" label="Nhập lại mật khẩu" icon="lock" type="password" autoComplete="new-password" placeholder="Nhập lại mật khẩu mới" value={confirmation} onChange={(event) => setConfirmation(event.target.value)} error={mismatch} />
       </div>

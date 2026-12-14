@@ -1,13 +1,19 @@
 @import "tailwindcss";
 
 :root {
-  --background: #f5f7f2;
-  --foreground: #172e2c;
+  --background: #eef3f9;
+  --foreground: #122033;
+  --zalo: #0068ff;
+  --zalo-dark: #0056d6;
+  --zalo-soft: #e8f2ff;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-zalo: var(--zalo);
+  --color-zalo-dark: var(--zalo-dark);
+  --color-zalo-soft: var(--zalo-soft);
 }
 
 * {
@@ -48,8 +54,29 @@ button:focus-visible,
 a:focus-visible,
 input:focus-visible,
 select:focus-visible {
-  outline: 3px solid rgb(13 148 136 / 30%);
+  outline: 3px solid rgb(0 104 255 / 28%);
   outline-offset: 2px;
+}
+
+.safe-bottom {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+
+.mobile-page {
+  min-height: 100dvh;
+  background: #f7f9fc;
+}
+
+.card-shadow {
+  box-shadow: 0 8px 30px rgb(22 56 96 / 8%);
+}
+
+.hide-scrollbar {
+  scrollbar-width: none;
+}
+
+.hide-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @media (min-width: 720px) {
@@ -58,7 +85,7 @@ select:focus-visible {
     position: fixed;
     inset: 0;
     pointer-events: none;
-    background-image: radial-gradient(rgb(15 118 110 / 7%) 1px, transparent 1px);
+    background-image: radial-gradient(rgb(0 104 255 / 7%) 1px, transparent 1px);
     background-size: 24px 24px;
     mask-image: linear-gradient(to bottom, black, transparent 72%);
   }

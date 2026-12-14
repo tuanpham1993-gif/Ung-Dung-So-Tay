@@ -1,5 +1,12 @@
-const CACHE_NAME = "so-tay-nha-minh-v1";
-const APP_SHELL = ["/", "/dang-nhap", "/manifest.webmanifest", "/app-icon-192.png"];
+const CACHE_NAME = "so-tay-nha-minh-v2";
+const APP_SHELL = [
+  "/",
+  "/dang-nhap",
+  "/chu-nha",
+  "/nguoi-thue",
+  "/manifest.webmanifest",
+  "/app-icon-192.png",
+];
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE_NAME).then((cache) => cache.addAll(APP_SHELL)));

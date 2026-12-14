@@ -3,9 +3,9 @@ import type { ButtonHTMLAttributes } from "react";
 type ButtonVariant = "primary" | "secondary" | "ghost";
 
 const variants: Record<ButtonVariant, string> = {
-  primary: "bg-teal-700 text-white shadow-[0_10px_24px_rgba(15,118,110,0.20)] hover:bg-teal-800 active:bg-teal-900",
-  secondary: "border border-teal-200 bg-white text-teal-800 hover:bg-teal-50 active:bg-teal-100",
-  ghost: "bg-transparent text-teal-800 hover:bg-teal-50 active:bg-teal-100",
+  primary: "bg-zalo text-white shadow-[0_10px_24px_rgba(0,104,255,0.22)] hover:bg-zalo-dark active:bg-blue-800",
+  secondary: "border border-blue-200 bg-white text-zalo hover:bg-blue-50 active:bg-blue-100",
+  ghost: "bg-transparent text-zalo hover:bg-blue-50 active:bg-blue-100",
 };
 
 export function buttonClassName(variant: ButtonVariant = "primary", className = "") {
