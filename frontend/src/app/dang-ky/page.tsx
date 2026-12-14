@@ -1,0 +1,87 @@
+"use client";
+
+// Chủ nhà đăng ký hộ bằng số điện thoại hoặc email + mật khẩu (FR-AUTH-01).
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useState } from "react";
+
+import { FormField } from "@/components/FormField";
+import { PasswordField } from "@/components/PasswordField";
+import { SubmitButton } from "@/components/SubmitButton";
+import { ApiError } from "@/lib/api";
+import { register } from "@/lib/auth";
+
+const MIN_LENGTH = 8;
+
+export default function DangKyPage() {
+  const router = useRouter();
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  async function onSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    const form = new FormData(e.currentTarget);
+    const phone = String(form.get("phone")).trim();
+    const email = String(form.get("email")).trim();
+    const password = String(form.get("password"));
+    if (!phone && !email) return setError("Nhập số điện thoại hoặc email");
+    if (password.length < MIN_LENGTH) return setError(`Mật khẩu cần ít nhất ${MIN_LENGTH} ký tự`);
+    if (password !== String(form.get("confirm"))) return setError("Nhập lại mật khẩu chưa khớp");
+    setPending(true);
+    setError("");
+    try {
+      await register({
+        household_name: String(form.get("household_name")).trim(),
+        display_name: String(form.get("display_name")).trim(),
+        phone: phone || null,
+        email: email || null,
+        password,
+      });
+      router.replace("/chu-nha");
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Không kết nối được máy chủ, vui lòng thử lại");
+      setPending(false);
+    }
+  }
+
+  return (
+    <main className="page-bg flex flex-1 items-center px-4 py-10">
+      <div className="card mx-auto w-full max-w-md">
+      <p className="brand-label">📒 Sổ tay tài chính gia đình</p>
+      <h1 className="page-title mt-1">Đăng ký cho chủ nhà</h1>
+      <form onSubmit={onSubmit} className="stack mt-6">
+        <FormField label="Tên nhà (ví dụ: Nhà trọ Hai Bà Trưng)" name="household_name" required />
+        <FormField label="Tên của bạn" name="display_name" autoComplete="name" required />
+        <FormField label="Số điện thoại" name="phone" type="tel" autoComplete="tel" inputMode="tel" />
+        <FormField
+          label="Email"
+          name="email"
+          type="email"
+          autoComplete="email"
+          hint="Cần nhập số điện thoại hoặc email, dùng để đăng nhập"
+        />
+        <PasswordField
+          label="Mật khẩu"
+          name="password"
+          autoComplete="new-password"
+          hint={`Ít nhất ${MIN_LENGTH} ký tự`}
+          required
+        />
+        <PasswordField label="Nhập lại mật khẩu" name="confirm" autoComplete="new-password" required />
+        {error ? (
+          <p role="alert" className="alert-error">
+            {error}
+          </p>
+        ) : null}
+        <SubmitButton pending={pending}>Đăng ký</SubmitButton>
+      </form>
+      <p className="mt-6 text-base">
+        Đã có tài khoản?{" "}
+        <Link href="/dang-nhap" className="font-medium underline" style={{ color: "var(--brand)" }}>
+          Đăng nhập
+        </Link>
+      </p>
+      </div>
+    </main>
+  );
+}

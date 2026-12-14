@@ -1,6 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Be_Vietnam_Pro } from "next/font/google";
-import "./globals.css";
+import "@/styles/index.css";
 
 const font = Be_Vietnam_Pro({
   subsets: ["vietnamese", "latin"],

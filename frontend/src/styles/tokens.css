@@ -1,0 +1,19 @@
+/* Biến màu, font, bo góc dùng chung. Đổi giao diện: sửa ở đây. */
+:root {
+  --background: #ffffff;
+  --foreground: #171717;
+  --brand: #0f766e;
+  --brand-hover: #115e59;
+  --brand-dark: #134e4a;
+  --brand-soft: #f0fdfa;
+  --brand-border: #ccfbf1;
+  --danger-bg: #fef2f2;
+  --danger-text: #991b1b;
+  --muted: #4b5563;
+  --radius: 0.75rem;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+}
