@@ -8,9 +8,11 @@ import { formatVnd } from "@/lib/money";
 import {
   currentPeriodStart,
   deleteFeePrice,
+  getResolvedPrices,
   listAllFees,
   listFeePrices,
   setFeePrice,
+  setRoomFee,
   updateFee,
   type CalcMethod,
   type FeePrice,
@@ -156,6 +158,61 @@ function PriceEditor({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[
   );
 }
 
+function RoomToggles({ fee, rooms }: { fee: FeeTemplate; rooms: Room[] }) {
+  const [applies, setApplies] = useState<Record<number, boolean>>({});
+  const [loadError, setLoadError] = useState("");
+  const save = useSave();
+  const rentalRooms = rooms.filter((r) => r.type === "rental");
+
+  const load = useCallback(async () => {
+    try {
+      const rows = await getResolvedPrices(fee.id, currentPeriodStart());
+      setApplies(Object.fromEntries(rows.map((r) => [r.room_id, r.applies])));
+    } catch (err) {
+      setLoadError(err instanceof ApiError ? err.message : "Không tải được danh sách phòng");
+    }
+  }, [fee.id]);
+  useEffect(() => {
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    void load();
+  }, [load]);
+
+  return (
+    <div className={styles.group}>
+      <p className={styles.groupTitle}>Phòng có thu khoản này</p>
+      <p className="text-muted">Bỏ chọn phòng không thu (ví dụ phòng không dùng wifi).</p>
+      {loadError && (
+        <p role="alert" className="alert-error">
+          {loadError}
+        </p>
+      )}
+      <div className={editStyles.roomGrid}>
+        {rentalRooms.map((r) => (
+          <label key={r.id} className={styles.check}>
+            <input
+              type="checkbox"
+              disabled={save.pending || !(r.id in applies)}
+              checked={applies[r.id] ?? false}
+              onChange={async (e) => {
+                const enabled = e.target.checked;
+                if (await save.run(() => setRoomFee(fee.id, r.id, enabled), `Phòng ${r.code}: ${enabled ? "có thu" : "không thu"}`))
+                  await load();
+              }}
+            />
+            {r.code}
+          </label>
+        ))}
+      </div>
+      {save.error && (
+        <p role="alert" className="alert-error">
+          {save.error}
+        </p>
+      )}
+      {save.done && <p className={editStyles.ok}>{save.done}</p>}
+    </div>
+  );
+}
+
 function FeeItem({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[]; onChanged: () => Promise<void> }) {
   const [open, setOpen] = useState(false);
   const [name, setName] = useState(fee.name);
@@ -213,6 +270,7 @@ function FeeItem({ fee, rooms, onChanged }: { fee: FeeTemplate; rooms: Room[]; o
             </p>
           )}
           {save.done && <p className={editStyles.ok}>{save.done}</p>}
+          {!fee.is_rent && <RoomToggles fee={fee} rooms={rooms} />}
           {NO_PRICE.has(fee.calc_method) ? (
             <p className="text-muted">
               {fee.calc_method === "per_vehicle"

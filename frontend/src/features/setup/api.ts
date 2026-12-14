@@ -151,6 +151,17 @@ export const setFeePrice = (
 ) => put<FeePrice[]>(`/fees/${feeId}/prices`, data);
 export const deleteFeePrice = (feeId: number, priceId: number) =>
   api<void>(`/fees/${feeId}/prices/${priceId}`, { method: "DELETE" });
+export type ResolvedPrice = {
+  room_id: number;
+  applies: boolean;
+  unit_price: number | null;
+  level: "room" | "floor" | "building" | "household" | null;
+};
+export const getResolvedPrices = (feeId: number, period: string) =>
+  api<ResolvedPrice[]>(`/fees/${feeId}/resolved?period=${period}`);
+/** Bật/tắt một khoản phí cho một phòng (ghi đè phạm vi của khoản phí, BR-02). */
+export const setRoomFee = (feeId: number, roomId: number, enabled: boolean | null) =>
+  put<void>(`/fees/${feeId}/rooms/${roomId}`, { enabled });
 export const listAllMeters = () => api<Meter[]>("/meters?include_inactive=true");
 export const updateMeter = (
   id: number,
