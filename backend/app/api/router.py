@@ -4,7 +4,9 @@ from app.routers import (
     auth,
     billing,
     expenses,
+    fees,
     households,
+    meters,
     notifications,
     payments,
     reports,
@@ -17,6 +19,8 @@ from app.routers import (
 api_router = APIRouter()
 api_router.include_router(auth.router)
 api_router.include_router(households.router)
+api_router.include_router(fees.router)
+api_router.include_router(meters.router)
 api_router.include_router(tenancies.router)
 api_router.include_router(billing.router)
 api_router.include_router(payments.router)

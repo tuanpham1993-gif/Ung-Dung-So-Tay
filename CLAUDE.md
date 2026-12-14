@@ -17,6 +17,7 @@ Dự án: Sổ tay tài chính gia đình. Đọc file SRS và BA trong `docs/` 
 - Giao diện tiếng Việt, chữ thân ≥ 16px, nút cao ≥ 44px, việc chính ≤ 3 thao tác.
 
 ## Nhánh và pull request
+- Làm tính năng nào, phần nào thì tạo nhánh riêng cho phần đó từ `develop`, đặt tên theo mã yêu cầu hoặc tên phần việc (ví dụ `feature/fr-auth-05-khoa-tai-khoan`). Không gộp nhiều phần việc không liên quan vào một nhánh.
 - Nhánh tính năng mở PR vào `develop`, **không** vào `main`.
 - Chỉ mở PR từ `develop` vào `main` sau khi nghiệm thu xong mọi thứ, và do người phụ trách quyết định.
 - Khi tạo PR bằng `gh pr create`, luôn đặt `--base develop`.

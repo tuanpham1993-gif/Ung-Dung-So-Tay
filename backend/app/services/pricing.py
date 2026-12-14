@@ -36,21 +36,29 @@ def first_of_month(day: date) -> date:
     return day.replace(day=1)
 
 
-def resolve_unit_price(rows: Iterable[PriceRow], room: RoomRef, period: date) -> int | None:
-    """Đơn giá áp dụng cho phòng ở kỳ `period`; None nếu chưa khai báo giá nào có hiệu lực."""
+def resolve_with_level(rows: Iterable[PriceRow], room: RoomRef, period: date) -> tuple[int | None, str | None]:
+    """(đơn giá, cấp áp dụng) cho phòng ở kỳ `period`; (None, None) nếu chưa có giá nào có hiệu lực.
+
+    Cấp là một trong: room, floor, building, household.
+    """
     period = first_of_month(period)
     effective = [r for r in rows if r.effective_from <= period]
     levels = (
-        lambda r: r.room_id == room.id,
-        lambda r: r.floor_id is not None and r.floor_id == room.floor_id,
-        lambda r: r.building_id is not None and r.building_id == room.building_id,
-        lambda r: r.room_id is None and r.floor_id is None and r.building_id is None,
+        ("room", lambda r: r.room_id == room.id),
+        ("floor", lambda r: r.floor_id is not None and r.floor_id == room.floor_id),
+        ("building", lambda r: r.building_id is not None and r.building_id == room.building_id),
+        ("household", lambda r: r.room_id is None and r.floor_id is None and r.building_id is None),
     )
-    for matches in levels:
+    for level, matches in levels:
         found = [r for r in effective if matches(r)]
         if found:
-            return max(found, key=lambda r: r.effective_from).unit_price
-    return None
+            return max(found, key=lambda r: r.effective_from).unit_price, level
+    return None, None
+
+
+def resolve_unit_price(rows: Iterable[PriceRow], room: RoomRef, period: date) -> int | None:
+    """Đơn giá áp dụng cho phòng ở kỳ `period`; None nếu chưa khai báo giá nào có hiệu lực."""
+    return resolve_with_level(rows, room, period)[0]
 
 
 def fee_applies(scope: FeeScope, room: RoomRef, room_override: bool | None) -> bool:
