@@ -37,6 +37,7 @@ export default function DangNhapPage() {
 
   return (
     <AuthShell
+      backHref="/"
       eyebrow="Chào mừng trở lại"
       title="Quản lý nhà mình nhẹ tênh"
       description="Đăng nhập để xem tiền phòng, hóa đơn và chi tiêu gia đình trong một nơi."

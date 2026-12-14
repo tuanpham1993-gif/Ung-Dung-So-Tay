@@ -28,4 +28,18 @@
     font-weight: 600;
     box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.1);
   }
+  .back-btn {
+    display: inline-flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: var(--radius);
+    padding: 0 0.75rem 0 0.5rem;
+    font-size: 1rem;
+    font-weight: 500;
+    color: var(--brand);
+  }
+  .back-btn:hover {
+    background: var(--brand-soft);
+  }
 }
