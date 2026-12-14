@@ -9,7 +9,10 @@ export default function ChuNhaPage() {
     <main className="container-narrow stack">
       <h1 className="page-title">Trang chủ chủ nhà</h1>
       <p className="text-muted">Danh sách phòng theo lầu, tổng đã thu/phải thu: đang xây dựng.</p>
-      <Link href="/chu-nha/thiet-lap" className="btn btn-primary">
+      <Link href="/chu-nha/phong" className="btn btn-primary">
+        Phòng và người thuê
+      </Link>
+      <Link href="/chu-nha/thiet-lap" className="btn">
         Thiết lập nhà
       </Link>
       <Link href="/chu-nha/thiet-lap/chinh-sua" className="btn">
