@@ -19,6 +19,20 @@ export async function login(loginName: string, password: string): Promise<TokenP
   return tokens;
 }
 
+export type RegisterInput = {
+  household_name: string;
+  display_name: string;
+  phone: string | null;
+  email: string | null;
+  password: string;
+};
+
+export async function register(input: RegisterInput): Promise<TokenPair> {
+  const tokens = await api<TokenPair>("/auth/register", { method: "POST", body: JSON.stringify(input) });
+  saveTokens(tokens);
+  return tokens;
+}
+
 export async function changePassword(currentPassword: string, newPassword: string): Promise<TokenPair> {
   const tokens = await api<TokenPair>("/auth/change-password", {
     method: "POST",

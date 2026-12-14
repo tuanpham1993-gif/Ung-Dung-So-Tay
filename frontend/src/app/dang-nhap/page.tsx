@@ -1,6 +1,7 @@
 "use client";
 
 // Đăng nhập (FR-AUTH-02): tên đăng nhập, số điện thoại hoặc email + mật khẩu.
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
@@ -33,8 +34,10 @@ export default function DangNhapPage() {
   }
 
   return (
-    <main className="mx-auto w-full max-w-md p-6">
-      <h1 className="text-2xl font-bold">Đăng nhập</h1>
+    <main className="flex flex-1 items-center bg-gradient-to-b from-teal-50 via-white to-white px-4 py-10">
+      <div className="mx-auto w-full max-w-md rounded-2xl border border-teal-100 bg-white p-6 shadow-md">
+      <p className="text-base font-medium text-teal-700">📒 Sổ tay tài chính gia đình</p>
+      <h1 className="mt-1 text-2xl font-bold text-teal-900">Đăng nhập</h1>
       <form onSubmit={onSubmit} className="mt-6 flex flex-col gap-4">
         <FormField
           label="Tên đăng nhập, số điện thoại hoặc email"
@@ -51,6 +54,13 @@ export default function DangNhapPage() {
         ) : null}
         <SubmitButton pending={pending}>Đăng nhập</SubmitButton>
       </form>
+      <p className="mt-6 text-base">
+        Chưa có tài khoản?{" "}
+        <Link href="/dang-ky" className="font-medium text-teal-700 underline">
+          Đăng ký cho chủ nhà
+        </Link>
+      </p>
+      </div>
     </main>
   );
 }
