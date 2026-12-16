@@ -59,6 +59,11 @@ class Tenancy(TimestampMixin, Base):
         CheckConstraint(
             "NOT refund_waived OR (refund_note IS NOT NULL AND refund_note <> '')", name="ck_tenancies_waiver_note"
         ),
+        CheckConstraint("damage_deduction >= 0", name="ck_tenancies_damage_deduction"),
+        CheckConstraint("penalty_amount >= 0", name="ck_tenancies_penalty_amount"),
+        CheckConstraint(
+            "damage_deduction = 0 OR (damage_note IS NOT NULL AND damage_note <> '')", name="ck_tenancies_damage_note"
+        ),
         Index("ix_tenancies_household_id", "household_id"),
         Index("ix_tenancies_room_id", "room_id"),
         Index("uq_tenancies_room_active", "room_id", unique=True, postgresql_where=text("end_date IS NULL")),
@@ -79,6 +84,10 @@ class Tenancy(TimestampMixin, Base):
     refund_amount: Mapped[int | None] = mapped_column(BigInteger)
     refund_waived: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))  # chủ nhà du di
     refund_note: Mapped[str | None] = mapped_column(Text)
+    damage_deduction: Mapped[int] = mapped_column(BigInteger, server_default="0")  # khấu trừ hư hỏng (BR-06)
+    damage_note: Mapped[str | None] = mapped_column(Text)
+    # Trừ vào cọc vì không báo trước đủ ngày (% cọc) hoặc phí khi có lý do chính đáng.
+    penalty_amount: Mapped[int] = mapped_column(BigInteger, server_default="0")
     contract_image_url: Mapped[str | None] = mapped_column(String(500))
 
 

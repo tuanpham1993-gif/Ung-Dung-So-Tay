@@ -16,6 +16,7 @@ import {
 import { listTenancies, type Tenancy } from "../api";
 import styles from "../styles/Tenancy.module.css";
 import { CheckInForm } from "./CheckInForm";
+import { MoveOutPanel } from "./MoveOutPanel";
 import { TenantEditor } from "./TenantEditor";
 
 export function RoomList() {
@@ -24,6 +25,7 @@ export function RoomList() {
   const [types, setTypes] = useState<VehicleType[]>([]);
   const [open, setOpen] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [pickedFloor, setPickedFloor] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -41,6 +43,10 @@ export function RoomList() {
   }, [load]);
 
   const replaceTenancy = (t: Tenancy) => setTenancies((list) => [...list.filter((x) => x.id !== t.id), t]);
+  const removeTenancy = (t: Tenancy) => {
+    setTenancies((list) => list.filter((x) => x.id !== t.id));
+    setOpen(null);
+  };
 
   if (error) {
     return (
@@ -60,12 +66,40 @@ export function RoomList() {
     const rooms = structure.rooms.filter((r) => r.floor_id === floor.id);
     if (rooms.length) groups.push({ title: floor.name, rooms });
   }
-  const loose = structure.rooms.filter((r) => r.floor_id === null || !structure.floors.some((f) => f.id === r.floor_id));
-  if (loose.length) groups.push({ title: groups.length ? "Các phòng khác" : "Các phòng", rooms: loose });
+  const loose = structure.rooms.filter(
+    (r) => r.floor_id === null || !structure.floors.some((f) => f.id === r.floor_id),
+  );
+  if (loose.length)
+    groups.push({
+      title: groups.length ? "Các phòng khác" : "Các phòng",
+      rooms: loose,
+    });
+
+  // Chọn lầu trước rồi mới hiện phòng của lầu đó, để danh sách không quá dài.
+  const current = groups.find((g) => g.title === pickedFloor) ?? groups[0];
+  const shown = groups.length > 1 ? [current] : groups;
 
   return (
     <div className="stack">
-      {groups.map((g) => (
+      {groups.length > 1 && (
+        <div className={styles.floorTabs} role="group" aria-label="Chọn lầu">
+          {groups.map((g) => (
+            <button
+              key={g.title}
+              type="button"
+              aria-pressed={g.title === current.title}
+              className={`btn ${g.title === current.title ? "btn-primary" : styles.secondary}`}
+              onClick={() => {
+                setPickedFloor(g.title);
+                setOpen(null);
+              }}
+            >
+              {g.title} ({g.rooms.length} phòng)
+            </button>
+          ))}
+        </div>
+      )}
+      {shown.map((g) => (
         <section key={g.title} className={styles.floor}>
           <h2 className={styles.floorTitle}>{g.title}</h2>
           {g.rooms.map((room) => {
@@ -103,7 +137,15 @@ export function RoomList() {
                   />
                 )}
                 {open === room.id && tenancy && (
-                  <TenantEditor key={tenancy.id} tenancy={tenancy} types={types} onChanged={replaceTenancy} />
+                  <>
+                    <TenantEditor key={tenancy.id} tenancy={tenancy} types={types} onChanged={replaceTenancy} />
+                    <MoveOutPanel
+                      key={`tra-${tenancy.id}`}
+                      tenancy={tenancy}
+                      onNoticed={replaceTenancy}
+                      onMovedOut={removeTenancy}
+                    />
+                  </>
                 )}
               </div>
             );

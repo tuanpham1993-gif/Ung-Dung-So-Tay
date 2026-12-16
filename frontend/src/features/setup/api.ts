@@ -17,9 +17,12 @@ export type Household = {
   reminder_day: number | null;
   utility_bill_reminder_day: number | null;
   collect_mode: "prepaid" | "postpaid";
-  rounding: "none" | "thousand";
+  rounding: "none" | "thousand" | "line_thousand";
   refund_notice_days: number | null;
   refund_min_stay_months: number | null;
+  move_out_cleaning_fee: number;
+  no_notice_penalty_percent: number | null;
+  justified_exit_fee: number;
   utility_variance_mode: "owner_bears" | "split_by_usage";
   bank_code: string | null;
   bank_account_no: string | null;
@@ -31,7 +34,23 @@ export type HouseholdPatch = Partial<Omit<Household, "id" | "setup_completed">>;
 
 export type Building = { id: number; name: string; sort_order: number };
 export type Floor = { id: number; building_id: number | null; name: string; sort_order: number };
-export type Room = { id: number; building_id: number | null; floor_id: number | null; code: string; type: RoomType };
+export type Room = {
+  id: number;
+  building_id: number | null;
+  floor_id: number | null;
+  code: string;
+  type: RoomType;
+  category_id?: number | null;
+};
+/** Loại phòng của nhà (vd Phòng lớn tối đa 5 người): chọn từ danh sách cho từng phòng. */
+export type RoomCategory = {
+  id: number;
+  name: string;
+  max_people: number | null;
+  suggested_rent: number | null;
+  sort_order: number;
+};
+export type RoomCategoryInput = { name?: string; max_people?: number | null; suggested_rent?: number | null };
 export type Structure = { buildings: Building[]; floors: Floor[]; rooms: Room[] };
 
 export type BulkStructure = {
@@ -124,8 +143,14 @@ export const updateHousehold = (data: HouseholdPatch) => patch<Household>(BASE, 
 export const completeSetup = () => post<Household>(`${BASE}/complete-setup`, {});
 export const getStructure = () => api<Structure>(`${BASE}/structure`);
 export const bulkStructure = (data: BulkStructure) => post<Structure>(`${BASE}/structure/bulk`, data);
-export const updateRoom = (id: number, data: { code?: string; type?: RoomType }) =>
+export const updateRoom = (id: number, data: { code?: string; type?: RoomType; category_id?: number | null }) =>
   patch<Room>(`${BASE}/rooms/${id}`, data);
+export const listRoomCategories = () => api<RoomCategory[]>(`${BASE}/room-categories`);
+export const createRoomCategory = (data: RoomCategoryInput) => post<RoomCategory>(`${BASE}/room-categories`, data);
+export const updateRoomCategory = (id: number, data: RoomCategoryInput) =>
+  patch<RoomCategory>(`${BASE}/room-categories/${id}`, data);
+export const deleteRoomCategory = (id: number) =>
+  api<void>(`${BASE}/room-categories/${id}`, { method: "DELETE" });
 export const getPresets = () => api<Presets>("/setup/presets");
 export const listFees = () => api<FeeTemplate[]>("/fees");
 export const createFee = (data: {

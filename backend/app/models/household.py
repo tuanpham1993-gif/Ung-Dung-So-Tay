@@ -30,13 +30,16 @@ class Household(TimestampMixin, Base):
         CheckConstraint("reminder_day BETWEEN 1 AND 31", name="ck_households_reminder_day"),
         CheckConstraint("utility_bill_reminder_day BETWEEN 1 AND 31", name="ck_households_utility_reminder_day"),
         CheckConstraint("collect_mode IN ('prepaid', 'postpaid')", name="ck_households_collect_mode"),
-        CheckConstraint("rounding IN ('none', 'thousand')", name="ck_households_rounding"),
+        CheckConstraint("rounding IN ('none', 'thousand', 'line_thousand')", name="ck_households_rounding"),
         CheckConstraint(
             "utility_variance_mode IN ('owner_bears', 'split_by_usage')", name="ck_households_variance_mode"
         ),
         CheckConstraint("refund_notice_days >= 0", name="ck_households_refund_notice_days"),
         CheckConstraint("refund_min_stay_months >= 0", name="ck_households_refund_min_stay"),
         CheckConstraint("electricity_max_unit_price >= 0", name="ck_households_electricity_max"),
+        CheckConstraint("move_out_cleaning_fee >= 0", name="ck_households_cleaning_fee"),
+        CheckConstraint("no_notice_penalty_percent BETWEEN 0 AND 100", name="ck_households_no_notice_penalty"),
+        CheckConstraint("justified_exit_fee >= 0", name="ck_households_justified_exit_fee"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -51,6 +54,12 @@ class Household(TimestampMixin, Base):
     # Điều kiện hoàn cọc (BR-20): NULL = chưa cài.
     refund_notice_days: Mapped[int | None] = mapped_column(SmallInteger)
     refund_min_stay_months: Mapped[int | None] = mapped_column(SmallInteger)
+    # Phí vệ sinh khi trả phòng (đồng), miễn nếu trả phòng sạch như ban đầu. 0 = không thu.
+    move_out_cleaning_fee: Mapped[int] = mapped_column(BigInteger, server_default="0")
+    # Ở đủ tháng nhưng không báo trước đủ ngày: trừ % cọc, phần còn lại vẫn hoàn. NULL = mất hết cọc.
+    no_notice_penalty_percent: Mapped[int | None] = mapped_column(SmallInteger)
+    # Có lý do chính đáng (chủ nhà du di): chỉ thu phí này (vd phí môi giới tìm người mới).
+    justified_exit_fee: Mapped[int] = mapped_column(BigInteger, server_default="0")
     # Phần điện chênh lệch (BR-21): mặc định chủ nhà chịu.
     utility_variance_mode: Mapped[str] = mapped_column(String(20), server_default="owner_bears")
     # Tài khoản nhận tiền phòng.

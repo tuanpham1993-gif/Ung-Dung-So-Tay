@@ -1,7 +1,7 @@
 "use client";
 
 // Bước 3: bảng phí và loại xe, chọn từ mẫu có sẵn (mẫu chỉ có tên và cách tính, giá do chủ nhà nhập). FR-SET-03, 04, 06.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { FieldError, FieldLabel } from "@/components/FieldLabel";
 import { ApiError } from "@/lib/api";
@@ -11,6 +11,7 @@ import {
   createFee,
   createVehicleType,
   currentPeriodStart,
+  listRoomCategories,
   setRoomPrices,
   type FeePreset,
   type FeeTemplate,
@@ -48,6 +49,22 @@ export function StepFees({ presets, vehiclePresets, fees, vehicles, rooms, onSav
     vehiclePresets.filter((n) => !existingVehicles.has(n)).map((name) => ({ name, on: false, price: "" })),
   );
   const [roomPrices, setRoomPricesState] = useState<Record<number, string>>({});
+  // Giá gợi ý theo loại phòng (vd Phòng lớn 3.000.000đ) điền sẵn vào giá riêng của phòng, chủ nhà sửa được.
+  useEffect(() => {
+    listRoomCategories()
+      .then((cats) => {
+        const byId = new Map(cats.map((c) => [c.id, c.suggested_rent]));
+        setRoomPricesState((prev) => {
+          const next = { ...prev };
+          for (const room of rooms) {
+            const rent = room.category_id ? byId.get(room.category_id) : null;
+            if (rent && !next[room.id]) next[room.id] = String(rent);
+          }
+          return next;
+        });
+      })
+      .catch(() => undefined);
+  }, [rooms]);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [errors, setErrors] = useState<Errors>({});

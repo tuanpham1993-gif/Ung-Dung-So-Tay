@@ -93,3 +93,9 @@
   width: 100%;
   min-width: 0;
 }
+/* Nút chọn lầu ở màn Phòng. */
+.floorTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

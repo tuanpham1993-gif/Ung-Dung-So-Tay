@@ -41,6 +41,14 @@ Người làm tính năng tự tick trong PR của mình.
 - [x] Test sinh phòng và cấu trúc linh hoạt
 - [x] Test giá 3 cấp và lịch sử giá (đổi từ kỳ sau, hóa đơn trước không đổi)
 
+### Loại phòng (thêm 16/12/2026, theo yêu cầu anh Tuấn)
+- [x] Bảng `room_categories` (tên, số người tối đa, giá gợi ý), `rooms.category_id` (migration 0007); API `/households/current/room-categories` có test quyền
+- [x] Nhận người thuê hoặc sửa số người: vượt số người tối đa của loại phòng thì báo 422 tại chỗ
+- [x] Màn Cấu trúc: thêm, sửa, xóa loại phòng; chọn loại cho từng phòng; bước Bảng phí điền sẵn giá gợi ý vào giá riêng của phòng
+
+### Nạp nhà từ file (thêm 16/12/2026)
+- [x] `python -m scripts.nap_nha nha.json --phone ...`: tạo chủ nhà, cài đặt thu tiền và hoàn cọc, lầu (kể cả lầu trống), loại phòng, phòng đặt tên theo người ở, giá riêng, bảng phí, đồng hồ điện nước từng phòng. Kiểm tra file trước khi ghi; ô null để chủ nhà nhập; in danh sách việc còn lại (ngày vào, cọc). File dữ liệu của nhà không commit.
+
 ## Điểm nối với tính năng khác
 Cung cấp cho tính năng khác: model và repository households, rooms, fee_templates, meters, billing_periods.
 

@@ -7,7 +7,7 @@ Quyền do dependency ở router kiểm tra; ở đây household_id luôn là c�
 from datetime import UTC, datetime
 
 from app.core.errors import AppError, not_found
-from app.models import Building, Floor, Household, Room, VehicleType
+from app.models import Building, Floor, Household, Room, RoomCategory, VehicleType
 from app.repositories.households_repository import HouseholdsRepository
 from app.schemas.households import (
     BuildingIn,
@@ -15,6 +15,8 @@ from app.schemas.households import (
     FloorUpdate,
     HouseholdOut,
     HouseholdUpdate,
+    RoomCategoryIn,
+    RoomCategoryUpdate,
     RoomIn,
     RoomUpdate,
     StructureBulkIn,
@@ -33,6 +35,9 @@ SETTING_FIELDS = (
     "rounding",
     "refund_notice_days",
     "refund_min_stay_months",
+    "move_out_cleaning_fee",
+    "no_notice_penalty_percent",
+    "justified_exit_fee",
     "utility_variance_mode",
     "bank_code",
     "bank_account_no",
@@ -198,6 +203,8 @@ class HouseholdsService:
             raise AppError(409, f"Mã phòng '{code}' đã tồn tại")
         building_id, floor_id = self._placement(hid, data.building_id, data.floor_id)
         room = self.repo.add_room(hid, code, data.type, building_id, floor_id)
+        if data.category_id is not None:
+            room.category_id = self._category(hid, data.category_id).id
         self.repo.commit()
         return room
 
@@ -223,6 +230,9 @@ class HouseholdsService:
             room.type = changes["type"]
         if changes.get("sort_order") is not None:
             room.sort_order = changes["sort_order"]
+        if "category_id" in changes:
+            cat_id = changes["category_id"]
+            room.category_id = None if cat_id is None else self._category(hid, cat_id).id
         if before["type"] != room.type or before["code"] != room.code:
             self.repo.add_audit_log(
                 hid,
@@ -242,6 +252,67 @@ class HouseholdsService:
             raise not_found()
         self.repo.delete_room(hid, room)
         self.repo.add_audit_log(hid, user_id, "delete_room", "rooms", room_id, before={"code": room.code})
+        self.repo.commit()
+
+    # --- loại phòng (vd Phòng lớn tối đa 5 người, Phòng nhỏ 2 người) ---
+    def _category(self, hid: int, cat_id: int) -> RoomCategory:
+        cat = self.repo.get_room_category(hid, cat_id)
+        if cat is None:
+            raise AppError(422, "Loại phòng không tồn tại")
+        return cat
+
+    def list_room_categories(self, hid: int) -> list[RoomCategory]:
+        return self.repo.list_room_categories(hid)
+
+    def create_room_category(self, hid: int, user_id: int, data: RoomCategoryIn) -> RoomCategory:
+        name = data.name.strip()
+        if not name:
+            raise AppError(422, "Tên loại phòng không được để trống")
+        if self.repo.room_category_name_taken(hid, name):
+            raise AppError(409, f"Loại phòng '{name}' đã có")
+        cat = self.repo.add_room_category(
+            hid, name=name, max_people=data.max_people, suggested_rent=data.suggested_rent
+        )
+        self.repo.add_audit_log(
+            hid, user_id, "create_room_category", "room_categories", cat.id, after=data.model_dump()
+        )
+        self.repo.commit()
+        return cat
+
+    def update_room_category(self, hid: int, user_id: int, cat_id: int, data: RoomCategoryUpdate) -> RoomCategory:
+        cat = self.repo.get_room_category(hid, cat_id)
+        if cat is None:
+            raise not_found()
+        changes = data.model_dump(exclude_unset=True)
+        for key in ("name", "sort_order"):
+            if key in changes and changes[key] is None:
+                changes.pop(key)
+        if "name" in changes:
+            changes["name"] = changes["name"].strip()
+            if not changes["name"]:
+                raise AppError(422, "Tên loại phòng không được để trống")
+            if self.repo.room_category_name_taken(hid, changes["name"], except_id=cat_id):
+                raise AppError(409, f"Loại phòng '{changes['name']}' đã có")
+        before = {k: getattr(cat, k) for k in changes}
+        for key, value in changes.items():
+            setattr(cat, key, value)
+        if changes:
+            self.repo.add_audit_log(
+                hid, user_id, "update_room_category", "room_categories", cat.id, before=before, after=changes
+            )
+        self.repo.commit()
+        return cat
+
+    def delete_room_category(self, hid: int, user_id: int, cat_id: int) -> None:
+        cat = self.repo.get_room_category(hid, cat_id)
+        if cat is None:
+            raise not_found()
+        if self.repo.room_category_in_use(hid, cat_id):
+            raise AppError(409, "Còn phòng thuộc loại này; hãy đổi loại cho các phòng đó trước")
+        self.repo.add_audit_log(
+            hid, user_id, "delete_room_category", "room_categories", cat_id, before={"name": cat.name}
+        )
+        self.repo.delete_room_category(cat)
         self.repo.commit()
 
     # --- loại xe (FR-SET-06, BR-16) ---

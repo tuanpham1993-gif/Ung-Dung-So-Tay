@@ -1,6 +1,14 @@
-// Hóa đơn tháng (FR-ROOM-04..06). Chưa có API thật nên trả 404 (AGENTS.md mục Giao diện); làm thật ở F07.
-import { notFound } from "next/navigation";
+// Lập, xem trước, gửi hóa đơn tháng (FR-ROOM-04, BR-03, BR-14, BR-21) – Tuấn, F07.
+import { InvoicesScreen } from "@/features/billing/components/InvoicesScreen";
 
-export default function Page() {
-  notFound();
+// Đã kiểm tra đăng nhập ở trình duyệt (RoleGuard trong layout) nên được phép chặn khi điều hướng.
+export const instant = false;
+
+export default function ChuNhaHoaDonPage() {
+  return (
+    <main className="container-narrow stack">
+      <h1 className="page-title">Hóa đơn tháng</h1>
+      <InvoicesScreen />
+    </main>
+  );
 }

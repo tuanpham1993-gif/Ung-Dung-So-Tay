@@ -19,6 +19,7 @@ import {
   type VehicleType,
 } from "../api";
 import styles from "../styles/Setup.module.css";
+import { MoneyField } from "./MoneyField";
 
 type Props = { household: Household; rooms: Room[]; vehicles: VehicleType[]; onBack: () => void; onDone: () => void };
 
@@ -39,6 +40,9 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
     utility_bill_reminder_day: String(household.utility_bill_reminder_day ?? ""),
     refund_notice_days: String(household.refund_notice_days ?? ""),
     refund_min_stay_months: String(household.refund_min_stay_months ?? ""),
+    move_out_cleaning_fee: household.move_out_cleaning_fee ? String(household.move_out_cleaning_fee) : "",
+    no_notice_penalty_percent: String(household.no_notice_penalty_percent ?? ""),
+    justified_exit_fee: household.justified_exit_fee ? String(household.justified_exit_fee) : "",
     collect_mode: household.collect_mode,
     rounding: household.rounding,
     utility_variance_mode: household.utility_variance_mode,
@@ -77,6 +81,9 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
         utility_bill_reminder_day: toNum(form.utility_bill_reminder_day),
         refund_notice_days: toNum(form.refund_notice_days),
         refund_min_stay_months: toNum(form.refund_min_stay_months),
+        move_out_cleaning_fee: Number(form.move_out_cleaning_fee || 0),
+        no_notice_penalty_percent: toNum(form.no_notice_penalty_percent),
+        justified_exit_fee: Number(form.justified_exit_fee || 0),
         collect_mode: form.collect_mode,
         rounding: form.rounding,
         utility_variance_mode: form.utility_variance_mode,
@@ -146,14 +153,15 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
           onChange={(e) => set("collect_mode", e.target.value)}
         >
           <option value="postpaid">Thu tất cả cuối kỳ</option>
-          <option value="prepaid">Tiền phòng thu trước, điện nước thu sau</option>
+          <option value="prepaid">Tiền phòng thu trước; điện nước, wifi, rác, xe thu sau</option>
         </select>
       </label>
       <label className="field">
-        <span className="field-label">Làm tròn tổng hóa đơn</span>
+        <span className="field-label">Làm tròn</span>
         <select className={styles.select} value={form.rounding} onChange={(e) => set("rounding", e.target.value)}>
           <option value="none">Không làm tròn</option>
-          <option value="thousand">Làm tròn đến 1.000đ</option>
+          <option value="thousand">Làm tròn tổng hóa đơn đến 1.000đ</option>
+          <option value="line_thousand">Làm tròn từng dòng đến 1.000đ (vd 52.500 → 53.000)</option>
         </select>
       </label>
       <label className="field">
@@ -174,6 +182,25 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
           {numField("refund_notice_days", "Báo trước tối thiểu (ngày)")}
           {numField("refund_min_stay_months", "Ở tối thiểu (tháng)")}
         </div>
+        {numField(
+          "no_notice_penalty_percent",
+          "Ở đủ tháng nhưng báo trước chưa đủ ngày: trừ bao nhiêu % cọc",
+          "Phần còn lại vẫn hoàn. Để trống: mất hết cọc.",
+        )}
+        <MoneyField
+          label="Có lý do chính đáng: chỉ trừ (đồng)"
+          value={form.justified_exit_fee}
+          onChange={(v) => set("justified_exit_fee", v)}
+          hint="Ví dụ phí môi giới tìm người mới. Chủ nhà chọn khi chốt trả phòng, phải ghi lý do."
+          optional
+        />
+        <MoneyField
+          label="Phí vệ sinh khi trả phòng (đồng)"
+          value={form.move_out_cleaning_fee}
+          onChange={(v) => set("move_out_cleaning_fee", v)}
+          hint="Cộng vào hóa đơn cuối kỳ; miễn khi người thuê trả phòng sạch như ban đầu. Để trống nếu không thu."
+          optional
+        />
       </div>
 
       <div className={styles.group}>

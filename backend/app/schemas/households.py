@@ -21,9 +21,12 @@ class HouseholdOut(BaseModel):
     reminder_day: int | None
     utility_bill_reminder_day: int | None
     collect_mode: Literal["prepaid", "postpaid"]
-    rounding: Literal["none", "thousand"]
+    rounding: Literal["none", "thousand", "line_thousand"]
     refund_notice_days: int | None
     refund_min_stay_months: int | None
+    move_out_cleaning_fee: int
+    no_notice_penalty_percent: int | None
+    justified_exit_fee: int
     utility_variance_mode: Literal["owner_bears", "split_by_usage"]
     bank_code: str | None
     bank_account_no: str | None
@@ -41,9 +44,12 @@ class HouseholdUpdate(BaseModel):
     reminder_day: int | None = Day
     utility_bill_reminder_day: int | None = Day
     collect_mode: Literal["prepaid", "postpaid"] | None = None
-    rounding: Literal["none", "thousand"] | None = None
+    rounding: Literal["none", "thousand", "line_thousand"] | None = None
     refund_notice_days: int | None = Field(default=None, ge=0, le=365)
     refund_min_stay_months: int | None = Field(default=None, ge=0, le=120)
+    move_out_cleaning_fee: int | None = Field(default=None, ge=0, le=100_000_000)
+    no_notice_penalty_percent: int | None = Field(default=None, ge=0, le=100)
+    justified_exit_fee: int | None = Field(default=None, ge=0, le=100_000_000)
     utility_variance_mode: Literal["owner_bears", "split_by_usage"] | None = None
     bank_code: str | None = Field(default=None, max_length=20)
     bank_account_no: str | None = Field(default=None, max_length=30)
@@ -52,7 +58,14 @@ class HouseholdUpdate(BaseModel):
 
     @model_validator(mode="after")
     def _not_null_for_required(self):
-        for field in ("name", "collect_mode", "rounding", "utility_variance_mode"):
+        for field in (
+            "name",
+            "collect_mode",
+            "rounding",
+            "utility_variance_mode",
+            "move_out_cleaning_fee",
+            "justified_exit_fee",
+        ):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} không được để trống")
         return self
@@ -94,11 +107,37 @@ class FloorOut(BaseModel):
     sort_order: int
 
 
+class RoomCategoryIn(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+    max_people: int | None = Field(default=None, ge=1, le=50)
+    suggested_rent: int | None = Field(default=None, ge=0, le=1_000_000_000)
+
+
+class RoomCategoryUpdate(BaseModel):
+    """Chỉ trường được gửi mới đổi; gửi null cho max_people/suggested_rent để bỏ giới hạn/giá gợi ý."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=50)
+    max_people: int | None = Field(default=None, ge=1, le=50)
+    suggested_rent: int | None = Field(default=None, ge=0, le=1_000_000_000)
+    sort_order: int | None = None
+
+
+class RoomCategoryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    max_people: int | None
+    suggested_rent: int | None
+    sort_order: int
+
+
 class RoomIn(BaseModel):
     code: str = Field(min_length=1, max_length=50)
     type: RoomType = "rental"
     building_id: int | None = None
     floor_id: int | None = None
+    category_id: int | None = None
 
 
 class RoomUpdate(BaseModel):
@@ -107,6 +146,7 @@ class RoomUpdate(BaseModel):
     floor_id: int | None = None
     building_id: int | None = None
     sort_order: int | None = None
+    category_id: int | None = None  # gửi null để bỏ loại phòng
 
 
 class RoomOut(BaseModel):
@@ -118,6 +158,7 @@ class RoomOut(BaseModel):
     code: str
     type: RoomType
     sort_order: int
+    category_id: int | None = None
 
 
 class StructureOut(BaseModel):
