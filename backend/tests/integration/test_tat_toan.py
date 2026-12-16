@@ -108,3 +108,12 @@ def test_thieu_chi_so_thi_khong_chot_va_khong_doi_gi(pg_client, session_factory)
     # sửa lại đủ thì chốt được, bấm lần hai báo 409
     assert move_out(pg_client, h, tid, readings=readings(pg_client, h, tid)).status_code == 200
     assert move_out(pg_client, h, tid, readings=readings(pg_client, h, tid)).status_code == 409
+
+
+def test_ho_khac_khong_xem_duoc_dong_ho_tra_phong(pg_client, session_factory, new_owner):
+    h, _, tid = prepare(pg_client, session_factory)
+    other, _ = new_owner("Khác")
+    url = f"{B}/tenancies/{tid}/final-meters"
+    assert pg_client.get(url, headers=other, params={"end_date": "2026-12-15"}).status_code == 404
+    assert pg_client.get(url, params={"end_date": "2026-12-15"}).status_code == 401
+    assert pg_client.get(url, headers=h, params={"end_date": "khong-phai-ngay"}).status_code == 422
