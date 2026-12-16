@@ -1,7 +1,7 @@
 # Ứng dụng Sổ tay tài chính gia đình
 
 Web App (PWA) giúp hộ gia đình có phòng cho thuê quản lý **tiền phòng trọ** và **chi tiêu gia đình** ở cùng một chỗ.
-Yêu cầu chi tiết: `docs/BA - Ung dung So tay tai chinh gia dinh.docx`, `docs/SRS - Ung dung So tay tai chinh gia dinh.docx`. Phân công nhóm: `docs/PHAN-CONG.md`.
+Yêu cầu chi tiết: `docs/BA.md`, `docs/SRS.md` (bản Word gốc: `docs/goc/`). Phân công nhóm: `docs/PHAN-CONG.md`.
 
 ## Công nghệ
 | Phần | Công nghệ |
