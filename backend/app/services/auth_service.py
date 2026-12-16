@@ -23,6 +23,8 @@ from app.schemas.auth import (
     CreatedAccountOut,
     CreateFamilyAccountRequest,
     LoginRequest,
+    ProfileOut,
+    ProfileUpdate,
     RegisterRequest,
     TokenPair,
 )
@@ -57,6 +59,10 @@ def login_candidates(value: str) -> list[str]:
     return [raw]
 
 
+def _plain(value):
+    return value.isoformat() if hasattr(value, "isoformat") else value
+
+
 def _tokens(user: User) -> TokenPair:
     return TokenPair(
         access_token=create_access_token(user.id),
@@ -65,9 +71,52 @@ def _tokens(user: User) -> TokenPair:
     )
 
 
+_VN_PHONE = re.compile(r"^0\d{9,10}$")  # di động 10 số, máy bàn 11 số (02x)
+
+
+def valid_vn_phone(phone: str) -> bool:
+    return bool(_VN_PHONE.match(phone))
+
+
 class AuthService:
     def __init__(self, repo: AuthRepository):
         self.repo = repo
+
+    # --- hồ sơ của chính mình (F02, đăng ký nhà bước 1) ---
+    def get_profile(self, user: User) -> ProfileOut:
+        return ProfileOut(
+            display_name=user.display_name, birth_date=user.birth_date, gender=user.gender, phone=user.phone
+        )
+
+    def update_profile(self, user: User, data: ProfileUpdate) -> ProfileOut:
+        changes = data.model_dump(exclude_unset=True)
+        if "display_name" in changes and changes["display_name"] is None:
+            raise AppError(422, "Cần nhập họ tên")
+        if "phone" in changes:
+            if changes["phone"] is None:
+                raise AppError(422, "Cần nhập số điện thoại")
+            phone = normalize_phone(changes["phone"])
+            if not valid_vn_phone(phone):
+                raise AppError(422, "Số điện thoại chưa đúng")
+            if phone != user.phone and self.repo.find_user_by_login(phone):
+                raise AppError(409, "Số này đã có tài khoản khác")
+            changes["phone"] = phone
+        before = {k: _plain(getattr(user, k)) for k in changes}
+        for key, value in changes.items():
+            setattr(user, key, value)
+        # Ngày sinh, giới tính không ghi giá trị vào nhật ký (dữ liệu cá nhân), chỉ ghi là đã đổi.
+        private = {"birth_date", "gender"}
+        self.repo.add_audit_log(
+            None,
+            user.id,
+            "update_profile",
+            "users",
+            user.id,
+            before={k: ("…" if k in private else v) for k, v in before.items()},
+            after={k: ("…" if k in private else _plain(v)) for k, v in changes.items()},
+        )
+        self.repo.commit()
+        return self.get_profile(user)
 
     def register(self, data: RegisterRequest) -> TokenPair:
         """FR-AUTH-01: tạo hộ, tài khoản chủ nhà và membership owner.

@@ -3,7 +3,10 @@
 Yêu cầu: FR-AUTH-01..05. Phụ trách: Tuấn.
 """
 
-from pydantic import BaseModel, ConfigDict, Field, model_validator
+from datetime import date
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 MIN_PASSWORD_LENGTH = 8
 
@@ -72,3 +75,38 @@ class CreatedAccountOut(BaseModel):
     user_id: int
     username: str
     temporary_password: str  # chỉ hiện một lần
+
+
+class ProfileOut(BaseModel):
+    """Hồ sơ của chính người đăng nhập (F02). Ngày sinh, giới tính chỉ người đó xem."""
+
+    display_name: str
+    birth_date: date | None
+    gender: Literal["male", "female", "other"] | None
+    phone: str | None
+
+
+class ProfileUpdate(BaseModel):
+    """Chỉ trường được gửi mới đổi; gửi null cho ngày sinh, giới tính để xóa."""
+
+    display_name: str | None = Field(default=None, min_length=1, max_length=100)
+    birth_date: date | None = None
+    gender: Literal["male", "female", "other"] | None = None
+    phone: str | None = Field(default=None, min_length=1, max_length=20)
+
+    @field_validator("display_name")
+    @classmethod
+    def _name(cls, v: str | None) -> str | None:
+        if v is None:
+            return v
+        v = " ".join(v.split())
+        if not v or not any(c.isalpha() for c in v):
+            raise ValueError("Họ tên chưa hợp lệ")
+        return v
+
+    @field_validator("birth_date")
+    @classmethod
+    def _birth(cls, v: date | None) -> date | None:
+        if v is not None and not (date(1900, 1, 1) <= v <= date.today()):
+            raise ValueError("Ngày sinh chưa đúng")
+        return v

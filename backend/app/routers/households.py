@@ -7,7 +7,7 @@ Yêu cầu: FR-SET-01..09, BR-02, BR-13, BR-16, BR-17, BR-19. Phụ trách: Tu�
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
-from app.api.deps import HouseholdContext, require_can_edit, require_household_member
+from app.api.deps import HouseholdContext, require_can_edit, require_household_member, require_owner
 from app.core.database import get_db
 from app.repositories.households_repository import HouseholdsRepository
 from app.schemas.households import (
@@ -18,6 +18,8 @@ from app.schemas.households import (
     FloorUpdate,
     HouseholdOut,
     HouseholdUpdate,
+    HouseRegistrationIn,
+    HouseRegistrationOut,
     RoomCategoryIn,
     RoomCategoryOut,
     RoomCategoryUpdate,
@@ -53,6 +55,16 @@ def update_settings(
     svc: HouseholdsService = Depends(get_service),
 ):
     return svc.update_settings(ctx.household_id, ctx.user.id, data)
+
+
+@router.put("/registration", response_model=HouseRegistrationOut)
+def register_house(
+    data: HouseRegistrationIn,
+    ctx: HouseholdContext = Depends(require_owner),
+    svc: HouseholdsService = Depends(get_service),
+):
+    """Đăng ký nhà (F02): kiểu nhà và địa chỉ nhà cho thuê. Chỉ chủ nhà."""
+    return svc.register_house(ctx.household_id, ctx.user.id, data)
 
 
 @router.post("/complete-setup", response_model=HouseholdOut)

@@ -1,6 +1,7 @@
 from fastapi import APIRouter
 
 from app.routers import (
+    admin_units,
     auth,
     billing,
     expenses,
@@ -19,6 +20,7 @@ from app.routers import (
 
 api_router = APIRouter()
 api_router.include_router(auth.router)
+api_router.include_router(admin_units.router)
 api_router.include_router(households.router)
 api_router.include_router(fees.router)
 api_router.include_router(meters.router)

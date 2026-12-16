@@ -1,0 +1,12 @@
+{
+  "nguon": "Một phần nhỏ danh mục thật, dùng cho test",
+  "provinces": [
+    {"code": "79", "name": "Thành phố Hồ Chí Minh", "wards": [
+      {"code": "26740", "name": "Phường Sài Gòn"},
+      {"code": "26743", "name": "Phường Bến Thành"}
+    ]},
+    {"code": "01", "name": "Thành phố Hà Nội", "wards": [
+      {"code": "00004", "name": "Phường Ba Đình"}
+    ]}
+  ]
+}

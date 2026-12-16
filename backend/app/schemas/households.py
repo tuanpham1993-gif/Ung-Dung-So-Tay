@@ -33,6 +33,12 @@ class HouseholdOut(BaseModel):
     bank_account_name: str | None
     electricity_max_unit_price: int | None
     setup_completed: bool
+    house_kind: Literal["multi_floor", "row_house", "whole_house", "mini_apartment"] | None = None
+    address_line: str | None = None
+    province_code: str | None = None
+    province_name: str | None = None
+    ward_code: str | None = None
+    ward_name: str | None = None
 
 
 class HouseholdUpdate(BaseModel):
@@ -170,22 +176,23 @@ class StructureOut(BaseModel):
 class RoomBulk(BaseModel):
     code: str = Field(min_length=1, max_length=50)
     type: RoomType = "rental"
+    category_id: int | None = None  # vd loại "Mặt bằng" cho tầng trệt
 
 
 class FloorBulk(BaseModel):
     name: str | None = Field(default=None, max_length=100)  # None: không có cấp lầu
-    rooms: list[RoomBulk] = Field(min_length=1)
+    rooms: list[RoomBulk] = Field(min_length=1, max_length=50)
 
 
 class BuildingBulk(BaseModel):
     name: str | None = Field(default=None, max_length=100)  # None: không có cấp dãy
-    floors: list[FloorBulk] = Field(min_length=1)
+    floors: list[FloorBulk] = Field(min_length=1, max_length=31)  # 30 lầu + tầng trệt
 
 
 class StructureBulkIn(BaseModel):
-    """Bước 2 của trình thiết lập: app sinh sẵn tên, chủ nhà sửa, rồi gửi cả cây một lần."""
+    """Bước dựng nhà: app sinh sẵn tên, chủ nhà sửa, rồi gửi cả cây một lần."""
 
-    buildings: list[BuildingBulk] = Field(min_length=1)
+    buildings: list[BuildingBulk] = Field(min_length=1, max_length=20)
 
 
 class VehicleTypeIn(BaseModel):
@@ -208,3 +215,33 @@ class VehicleTypeOut(BaseModel):
     monthly_price: int
     sort_order: int
     active: bool
+
+
+class HouseRegistrationIn(BaseModel):
+    """Đăng ký nhà (F02, 16/12/2026): kiểu nhà và địa chỉ nhà cho thuê. Tên tỉnh, phường lấy từ danh mục theo mã.
+
+    house_kind bỏ trống = giữ kiểu đang có (bước 1 lưu địa chỉ trước, bước 2 mới chọn kiểu nhà).
+    """
+
+    house_kind: Literal["multi_floor", "row_house", "whole_house", "mini_apartment"] | None = None
+    address_line: str = Field(min_length=1, max_length=200)
+    province_code: str = Field(min_length=1, max_length=10)
+    ward_code: str = Field(min_length=1, max_length=10)
+
+    @field_validator("address_line")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        v = " ".join(v.split())
+        if not v:
+            raise ValueError("Cần nhập số nhà, tên đường")
+        return v
+
+
+class HouseRegistrationOut(BaseModel):
+    household: HouseholdOut
+    warnings: list[str] = []
+
+
+class AdminUnitOut(BaseModel):
+    code: str
+    name: str

@@ -29,7 +29,23 @@ export type Household = {
   bank_account_name: string | null;
   electricity_max_unit_price: number | null;
   setup_completed: boolean;
+  house_kind?: HouseKind | null;
+  address_line?: string | null;
+  province_code?: string | null;
+  province_name?: string | null;
+  ward_code?: string | null;
+  ward_name?: string | null;
 };
+
+/** Kiểu nhà khi đăng ký (F02, 16/12/2026). Chỉ hai kiểu đầu đang làm; hai kiểu sau bấm vào ra 404. */
+export type HouseKind = "multi_floor" | "row_house" | "whole_house" | "mini_apartment";
+export type Profile = {
+  display_name: string;
+  birth_date: string | null;
+  gender: "male" | "female" | "other" | null;
+  phone: string | null;
+};
+export type AdminUnit = { code: string; name: string };
 export type HouseholdPatch = Partial<Omit<Household, "id" | "setup_completed">>;
 
 export type Building = { id: number; name: string; sort_order: number };
@@ -54,7 +70,10 @@ export type RoomCategoryInput = { name?: string; max_people?: number | null; sug
 export type Structure = { buildings: Building[]; floors: Floor[]; rooms: Room[] };
 
 export type BulkStructure = {
-  buildings: { name: string | null; floors: { name: string | null; rooms: { code: string; type: RoomType }[] }[] }[];
+  buildings: {
+    name: string | null;
+    floors: { name: string | null; rooms: { code: string; type: RoomType; category_id?: number | null }[] }[];
+  }[];
 };
 
 export type CalcMethod =
@@ -141,6 +160,16 @@ const put = <T>(path: string, body: unknown) => api<T>(path, { method: "PUT", bo
 export const getHousehold = () => api<Household>(BASE);
 export const updateHousehold = (data: HouseholdPatch) => patch<Household>(BASE, data);
 export const completeSetup = () => post<Household>(`${BASE}/complete-setup`, {});
+export const getProfile = () => api<Profile>("/auth/me/profile");
+export const updateProfile = (data: Partial<Profile>) => patch<Profile>("/auth/me/profile", data);
+export const registerHouse = (data: {
+  house_kind?: HouseKind;
+  address_line: string;
+  province_code: string;
+  ward_code: string;
+}) => put<{ household: Household; warnings: string[] }>(`${BASE}/registration`, data);
+export const listProvinces = () => api<AdminUnit[]>("/admin-units/provinces");
+export const listWards = (provinceCode: string) => api<AdminUnit[]>(`/admin-units/provinces/${provinceCode}/wards`);
 export const getStructure = () => api<Structure>(`${BASE}/structure`);
 export const bulkStructure = (data: BulkStructure) => post<Structure>(`${BASE}/structure/bulk`, data);
 export const updateRoom = (id: number, data: { code?: string; type?: RoomType; category_id?: number | null }) =>

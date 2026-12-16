@@ -9,6 +9,7 @@ from app.api.deps import (
     HouseholdContext,
     get_auth_repository,
     get_auth_service,
+    get_current_user,
     get_user_allow_password_change,
     require_owner,
 )
@@ -21,6 +22,8 @@ from app.schemas.auth import (
     LoginRequest,
     MembershipOut,
     MeOut,
+    ProfileOut,
+    ProfileUpdate,
     RefreshRequest,
     RegisterRequest,
     TokenPair,
@@ -71,6 +74,18 @@ def me(user: User = Depends(get_user_allow_password_change), repo: AuthRepositor
         must_change_password=user.must_change_password,
         memberships=[MembershipOut.model_validate(m) for m in repo.list_memberships(user.id)],
     )
+
+
+@router.get("/me/profile", response_model=ProfileOut)
+def get_profile(user: User = Depends(get_current_user), service: AuthService = Depends(get_auth_service)):
+    return service.get_profile(user)
+
+
+@router.patch("/me/profile", response_model=ProfileOut)
+def update_profile(
+    data: ProfileUpdate, user: User = Depends(get_current_user), service: AuthService = Depends(get_auth_service)
+):
+    return service.update_profile(user, data)
 
 
 @router.post("/members", response_model=CreatedAccountOut, status_code=status.HTTP_201_CREATED)

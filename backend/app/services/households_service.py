@@ -15,6 +15,8 @@ from app.schemas.households import (
     FloorUpdate,
     HouseholdOut,
     HouseholdUpdate,
+    HouseRegistrationIn,
+    HouseRegistrationOut,
     RoomCategoryIn,
     RoomCategoryUpdate,
     RoomIn,
@@ -24,6 +26,7 @@ from app.schemas.households import (
     VehicleTypeIn,
     VehicleTypeUpdate,
 )
+from app.services import dia_gioi
 
 SETTING_FIELDS = (
     "name",
@@ -44,6 +47,10 @@ SETTING_FIELDS = (
     "bank_account_name",
     "electricity_max_unit_price",
 )
+
+
+OPEN_HOUSE_KINDS = ("multi_floor", "row_house")  # nguyên căn, chung cư mini: làm sau
+REGISTRATION_FIELDS = ("house_kind", "address_line", "province_code", "ward_code")
 
 
 def household_out(h: Household) -> HouseholdOut:
@@ -85,6 +92,38 @@ class HouseholdsService:
         self.repo.commit()
         return household_out(household)
 
+    # --- đăng ký nhà (F02, 16/12/2026): kiểu nhà + địa chỉ nhà cho thuê ---
+    def register_house(self, hid: int, user_id: int, data: HouseRegistrationIn) -> HouseRegistrationOut:
+        if data.house_kind is not None and data.house_kind not in OPEN_HOUSE_KINDS:
+            raise AppError(422, "Kiểu nhà này sắp có, hiện chỉ đăng ký được nhà nhiều lầu hoặc dãy trọ")
+        names = dia_gioi.lookup(data.province_code, data.ward_code)
+        if names is None:
+            raise AppError(422, "Tỉnh/thành hoặc phường/xã không có trong danh mục")
+        household = self._household(hid)
+        kind = data.house_kind or household.house_kind
+        if household.house_kind and household.house_kind != kind and self.repo.list_rooms(hid):
+            raise AppError(409, "Nhà đã có phòng; muốn đổi kiểu nhà hãy sửa lầu, dãy trong Thiết lập nhà")
+        key = dia_gioi.address_key(data.address_line, data.province_code, data.ward_code)
+        self.repo.lock_user(user_id)
+        others = self.repo.owned_households(user_id, hid)
+        if any(h.address_key == key for h in others):
+            raise AppError(409, "Anh/chị đã đăng ký nhà ở địa chỉ này")
+        warnings = []
+        if any(h.name.strip().casefold() == household.name.strip().casefold() for h in others):
+            warnings.append("Tên nhà này đã dùng cho nhà khác của bạn, nên đặt tên khác để dễ phân biệt")
+        before = {f: getattr(household, f) for f in REGISTRATION_FIELDS}
+        household.house_kind = kind
+        household.address_line = data.address_line
+        household.province_code, household.province_name = data.province_code, names[0]
+        household.ward_code, household.ward_name = data.ward_code, names[1]
+        household.address_key = key
+        after = {f: getattr(household, f) for f in REGISTRATION_FIELDS}
+        if self.repo.other_owner_has_address(user_id, key):
+            after["duplicate_address_other_owner"] = True  # trang quản trị lọc theo cờ này
+        self.repo.add_audit_log(hid, user_id, "register_house", "households", hid, before=before, after=after)
+        self.repo.commit()
+        return HouseRegistrationOut(household=household_out(household), warnings=warnings)
+
     # --- cấu trúc nhà (FR-SET-02) ---
     def get_structure(self, hid: int) -> StructureOut:
         return StructureOut.model_validate(
@@ -108,8 +147,15 @@ class HouseholdsService:
             for f in b.floors:
                 floor = self._new_floor(hid, f.name.strip(), building.id if building else None) if f.name else None
                 for r in f.rooms:
+                    if r.category_id is not None:
+                        self._category(hid, r.category_id)
                     self.repo.add_room(
-                        hid, r.code.strip(), r.type, building.id if building else None, floor.id if floor else None
+                        hid,
+                        r.code.strip(),
+                        r.type,
+                        building.id if building else None,
+                        floor.id if floor else None,
+                        r.category_id,
                     )
         self.repo.add_audit_log(hid, user_id, "bulk_structure", "rooms", None, after={"rooms": len(codes)})
         self.repo.commit()
