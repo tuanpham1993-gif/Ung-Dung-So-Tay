@@ -23,3 +23,11 @@
   --color-zalo-dark: var(--zalo-dark);
   --color-zalo-soft: var(--zalo-soft);
 }
+
+/* Trang đăng nhập (src/styles/auth.css): cùng tông xanh của app. */
+:root {
+  --auth-panel-from: #2f8cff;
+  --auth-panel-to: #003c9e;
+  --auth-glow: rgb(0 104 255 / 0.28);
+  --auth-line: #b8c6da;
+}
