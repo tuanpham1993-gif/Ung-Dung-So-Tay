@@ -4,6 +4,7 @@ Mọi hàm nhận/trả int (đồng). Nhân trước, chia sau, làm tròn mộ
 Các test nghiệm thu nằm ở tests/unit/test_billing_calculator.py.
 """
 
+import calendar
 from datetime import date
 
 from app.core.money import round_half_up_div
@@ -15,6 +16,33 @@ def days_stayed(move_in: date, move_out: date) -> int:
     if days < 0:
         raise ValueError("Ngày trả phòng phải sau hoặc bằng ngày vào ở")
     return days
+
+
+def add_months(start: date, months: int) -> date:
+    """Cộng tháng lịch; ngày không có ở tháng đích thì lấy ngày cuối tháng (31/1 + 1 tháng = 28 hoặc 29/2)."""
+    index = start.month - 1 + months
+    year, month = start.year + index // 12, index % 12 + 1
+    return date(year, month, min(start.day, calendar.monthrange(year, month)[1]))
+
+
+def months_stayed(move_in: date, move_out: date) -> int:
+    """BR-20: số tháng ở tròn theo lịch, tính từ ngày vào ở đến ngày trả phòng.
+
+    Vào 10/1 thì đủ 6 tháng khi trả từ 10/7; trả 9/7 mới được 5 tháng.
+    """
+    if move_out < move_in:
+        raise ValueError("Ngày trả phòng phải sau hoặc bằng ngày vào ở")
+    months = (move_out.year - move_in.year) * 12 + move_out.month - move_in.month
+    if add_months(move_in, months) > move_out:
+        months -= 1
+    return months
+
+
+def notice_days(notice_date: date, move_out: date) -> int:
+    """BR-20: số ngày báo trước = ngày trả phòng − ngày báo."""
+    if move_out < notice_date:
+        raise ValueError("Ngày trả phòng phải sau hoặc bằng ngày báo trả phòng")
+    return (move_out - notice_date).days
 
 
 def prorate(monthly_amount: int, days: int, days_in_period: int) -> int:
