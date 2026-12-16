@@ -1,11 +1,12 @@
 """Bảng: households, users, memberships. Căn cứ SRS mục 5, FR-AUTH, FR-SET-07, NFR-04."""
 
-from datetime import datetime
+from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger,
     Boolean,
     CheckConstraint,
+    Date,
     DateTime,
     ForeignKey,
     Index,
@@ -40,10 +41,23 @@ class Household(TimestampMixin, Base):
         CheckConstraint("move_out_cleaning_fee >= 0", name="ck_households_cleaning_fee"),
         CheckConstraint("no_notice_penalty_percent BETWEEN 0 AND 100", name="ck_households_no_notice_penalty"),
         CheckConstraint("justified_exit_fee >= 0", name="ck_households_justified_exit_fee"),
+        CheckConstraint(
+            "house_kind IS NULL OR house_kind IN ('multi_floor', 'row_house', 'whole_house', 'mini_apartment')",
+            name="ck_households_house_kind",
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
     name: Mapped[str] = mapped_column(String(200))
+    # Đăng ký nhà (F02, 16/12/2026): kiểu nhà và địa chỉ nhà cho thuê theo danh mục hành chính từ 1/7/2025.
+    house_kind: Mapped[str | None] = mapped_column(String(20))
+    address_line: Mapped[str | None] = mapped_column(String(200))
+    province_code: Mapped[str | None] = mapped_column(String(10))
+    province_name: Mapped[str | None] = mapped_column(String(100))
+    ward_code: Mapped[str | None] = mapped_column(String(10))
+    ward_name: Mapped[str | None] = mapped_column(String(100))
+    # Địa chỉ đã chuẩn hóa (bỏ dấu, chữ "số", dấu câu) + mã phường + mã tỉnh, để phát hiện nhà trùng.
+    address_key: Mapped[str | None] = mapped_column(String(300), index=True)
     # Chu kỳ thu tiền (FR-SET-07, BR-11): NULL = chưa cài.
     closing_day: Mapped[int | None] = mapped_column(SmallInteger)
     due_day: Mapped[int | None] = mapped_column(SmallInteger)
@@ -80,6 +94,7 @@ class User(TimestampMixin, Base):
         CheckConstraint("status IN ('active', 'locked')", name="ck_users_status"),
         CheckConstraint("username IS NOT NULL OR phone IS NOT NULL OR email IS NOT NULL", name="ck_users_login_id"),
         CheckConstraint("failed_login_count >= 0", name="ck_users_failed_login_count"),
+        CheckConstraint("gender IS NULL OR gender IN ('male', 'female', 'other')", name="ck_users_gender"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -87,6 +102,9 @@ class User(TimestampMixin, Base):
     phone: Mapped[str | None] = mapped_column(String(20), unique=True)
     email: Mapped[str | None] = mapped_column(String(255), unique=True)
     display_name: Mapped[str] = mapped_column(String(200))
+    # Hồ sơ chủ nhà (F02): không bắt buộc, chỉ chính người đó xem.
+    birth_date: Mapped[date | None] = mapped_column(Date)
+    gender: Mapped[str | None] = mapped_column(String(10))
     password_hash: Mapped[str] = mapped_column(String(255))
     status: Mapped[str] = mapped_column(String(20), server_default="active")
     is_system_admin: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))

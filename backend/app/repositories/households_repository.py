@@ -13,10 +13,12 @@ from app.models import (
     FeePriceHistory,
     Floor,
     Household,
+    Membership,
     MeterRoom,
     Room,
     RoomCategory,
     RoomFee,
+    User,
     VehicleType,
 )
 from app.repositories.base import BaseRepository
@@ -94,13 +96,22 @@ class HouseholdsRepository(BaseRepository):
             stmt = stmt.where(Room.id != except_id)
         return self.db.scalars(stmt).first() is not None
 
-    def add_room(self, hid: int, code: str, type_: str, building_id: int | None, floor_id: int | None) -> Room:
+    def add_room(
+        self,
+        hid: int,
+        code: str,
+        type_: str,
+        building_id: int | None,
+        floor_id: int | None,
+        category_id: int | None = None,
+    ) -> Room:
         obj = Room(
             household_id=hid,
             code=code,
             type=type_,
             building_id=building_id,
             floor_id=floor_id,
+            category_id=category_id,
             sort_order=self._next_order(Room, hid),
         )
         self.db.add(obj)
@@ -182,3 +193,26 @@ class HouseholdsRepository(BaseRepository):
     def _next_order(self, model, hid: int) -> int:
         current = self.db.scalar(select(func.max(model.sort_order)).where(model.household_id == hid))
         return 0 if current is None else current + 1
+
+    # --- đăng ký nhà (F02): chống trùng địa chỉ giữa các nhà ---
+    def lock_user(self, user_id: int) -> None:
+        """Khóa dòng người dùng tới hết giao dịch: hai tab đăng ký cùng lúc phải xếp hàng."""
+        self.db.execute(select(User.id).where(User.id == user_id).with_for_update())
+
+    def owned_households(self, user_id: int, except_hid: int) -> list[Household]:
+        stmt = (
+            select(Household)
+            .join(Membership, Membership.household_id == Household.id)
+            .where(Membership.user_id == user_id, Membership.role == "owner", Household.id != except_hid)
+        )
+        return list(self.db.scalars(stmt))
+
+    def other_owner_has_address(self, user_id: int, key: str) -> bool:
+        """Có nhà của chủ KHÁC cùng địa chỉ (chỉ để ghi nhật ký cho quản trị, không chặn)."""
+        stmt = (
+            select(Household.id)
+            .join(Membership, Membership.household_id == Household.id)
+            .where(Household.address_key == key, Membership.role == "owner", Membership.user_id != user_id)
+            .limit(1)
+        )
+        return self.db.scalars(stmt).first() is not None

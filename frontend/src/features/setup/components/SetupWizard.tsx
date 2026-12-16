@@ -1,6 +1,7 @@
 "use client";
 
-// Trình thiết lập nhà 5 bước (FR-SET-01). Mỗi bước lưu ngay lên máy chủ nên thoát giữa chừng rồi quay lại vẫn còn.
+// Trình thiết lập nhà (FR-SET-01). Mỗi bước lưu ngay lên máy chủ nên thoát giữa chừng rồi quay lại vẫn còn.
+// Ba bước đầu là "đăng ký nhà" theo ảnh anh Tuấn duyệt 16/12/2026: chủ nhà, kiểu nhà, dựng nhà; sau đó là thu tiền.
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
@@ -21,11 +22,14 @@ import {
   type Structure,
   type VehicleType,
 } from "../api";
+import reg from "../styles/Register.module.css";
 import styles from "../styles/Setup.module.css";
 import { StepCycle } from "./StepCycle";
 import { StepFees } from "./StepFees";
-import { StepHouseType } from "./StepHouseType";
+import { StepBuild } from "./StepBuild";
+import { StepHouseKind } from "./StepHouseKind";
 import { StepMeters } from "./StepMeters";
+import { StepOwnerProfile } from "./StepOwnerProfile";
 import { StepStructure } from "./StepStructure";
 
 type Data = {
@@ -37,7 +41,23 @@ type Data = {
   presets: Presets;
 };
 
-const STEP_NAMES = ["Kiểu nhà", "Cấu trúc", "Bảng phí", "Đồng hồ", "Chu kỳ"];
+const STEP_NAMES = ["Chủ nhà", "Kiểu nhà", "Dựng nhà", "Bảng phí", "Đồng hồ", "Chu kỳ"];
+
+/** Bước còn dở đầu tiên: nhà đã có phòng (vd nạp từ file) thì vào thẳng phần dựng nhà để xem, sửa. */
+function firstOpenStep(d: Data): number {
+  if (d.structure.rooms.length > 0) return 2;
+  if (d.household.house_kind) return 2;
+  if (d.household.address_line) return 1;
+  return 0;
+}
+
+/** Kiểu nhà cũ (preset của màn sửa cấu trúc) đoán từ dữ liệu đang có. */
+function presetKey(d: Data): string {
+  const s = d.structure;
+  if (s.buildings.length > 0) return s.floors.length > 0 ? "multi_building_floors" : "multi_building";
+  if (s.floors.length > 0 || d.household.house_kind === "multi_floor") return "multi_floor";
+  return "single_row";
+}
 
 async function load(): Promise<Data> {
   const [household, structure, fees, vehicles, meters, presets] = await Promise.all([
@@ -56,27 +76,18 @@ export function SetupWizard() {
   const [data, setData] = useState<Data | null>(null);
   const [error, setError] = useState("");
   const [step, setStep] = useState(0);
-  const [houseTypeKey, setHouseTypeKey] = useState<string | null>(null);
-
   const reload = useCallback(async () => setData(await load()), []);
+  const advance = useCallback(async () => {
+    const d = await load();
+    setData(d);
+    setStep((s) => Math.max(s + 1, firstOpenStep(d)));
+  }, []);
 
   useEffect(() => {
     load()
       .then((d) => {
         setData(d);
-        // Đã có phòng thì nhảy qua bước chọn kiểu nhà, đoán kiểu từ dữ liệu hiện có.
-        if (d.structure.rooms.length > 0) {
-          const key =
-            d.structure.buildings.length > 0
-              ? d.structure.floors.length > 0
-                ? "multi_building_floors"
-                : "multi_building"
-              : d.structure.floors.length > 0
-                ? "multi_floor"
-                : "single_row";
-          setHouseTypeKey(key);
-          setStep(1);
-        }
+        setStep(firstOpenStep(d));
       })
       .catch((e) => setError(e instanceof ApiError ? e.message : "Không tải được dữ liệu, vui lòng thử lại"));
   }, []);
@@ -89,7 +100,8 @@ export function SetupWizard() {
     );
   if (!data) return <p className="text-muted">Đang tải...</p>;
 
-  const houseType = data.presets.house_types.find((t) => t.key === houseTypeKey) ?? null;
+  const houseType = data.presets.house_types.find((t) => t.key === presetKey(data)) ?? null;
+  const hasRooms = data.structure.rooms.length > 0;
   const back = () => setStep((s) => Math.max(0, s - 1));
   const next = () => setStep((s) => Math.min(STEP_NAMES.length - 1, s + 1));
 
@@ -104,29 +116,32 @@ export function SetupWizard() {
           </Link>
         </p>
       )}
-      <ol className={styles.steps} aria-label="Các bước thiết lập">
-        {STEP_NAMES.map((name, i) => (
-          <li
-            key={name}
-            aria-current={i === step ? "step" : undefined}
-            className={`${styles.step} ${i === step ? styles.stepActive : ""} ${i < step ? styles.stepDone : ""}`}
-          >
-            {i + 1}. {name}
-          </li>
-        ))}
-      </ol>
-      {step === 0 && (
-        <StepHouseType
-          types={data.presets.house_types}
-          selected={houseTypeKey}
-          onSelect={setHouseTypeKey}
-          onNext={next}
-        />
-      )}
-      {step === 1 && houseType && (
+      <nav aria-label="Các bước thiết lập" className="stack" style={{ gap: "0.5rem" }}>
+        <div className={reg.progress}>
+          {STEP_NAMES.map((name, i) => (
+            <span key={name} className={i <= step ? reg.on : ""} />
+          ))}
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <p className={reg.stepLabel} aria-current="step">
+            Bước {step + 1}/{STEP_NAMES.length} · {STEP_NAMES[step]}
+          </p>
+          {step > 0 ? (
+            <button type="button" className="brand-label min-h-11" onClick={() => setStep(step - 1)}>
+              Quay lại bước {step}
+            </button>
+          ) : null}
+        </div>
+      </nav>
+      {step === 0 && <StepOwnerProfile household={data.household} onDone={advance} />}
+      {step === 1 && <StepHouseKind household={data.household} locked={hasRooms} onDone={advance} />}
+      {step === 2 && hasRooms && houseType && (
         <StepStructure houseType={houseType} structure={data.structure} onSaved={reload} onBack={back} onNext={next} />
       )}
-      {step === 2 && (
+      {step === 2 && !hasRooms && data.household.house_kind && (
+        <StepBuild kind={data.household.house_kind} onDone={advance} />
+      )}
+      {step === 3 && (
         <StepFees
           presets={data.presets.fees}
           vehiclePresets={data.presets.vehicle_types}
@@ -138,7 +153,7 @@ export function SetupWizard() {
           onNext={next}
         />
       )}
-      {step === 3 && (
+      {step === 4 && (
         <StepMeters
           household={data.household}
           rooms={data.structure.rooms}
@@ -149,7 +164,7 @@ export function SetupWizard() {
           onNext={next}
         />
       )}
-      {step === 4 && (
+      {step === 5 && (
         <StepCycle
           household={data.household}
           rooms={data.structure.rooms}

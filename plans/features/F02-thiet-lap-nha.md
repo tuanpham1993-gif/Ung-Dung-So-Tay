@@ -49,6 +49,14 @@ Người làm tính năng tự tick trong PR của mình.
 ### Nạp nhà từ file (thêm 16/12/2026)
 - [x] `python -m scripts.nap_nha nha.json --phone ...`: tạo chủ nhà, cài đặt thu tiền và hoàn cọc, lầu (kể cả lầu trống), loại phòng, phòng đặt tên theo người ở, giá riêng, bảng phí, đồng hồ điện nước từng phòng. Kiểm tra file trước khi ghi; ô null để chủ nhà nhập; in danh sách việc còn lại (ngày vào, cọc). File dữ liệu của nhà không commit.
 
+### Đăng ký nhà 3 bước (thêm 16/12/2026, anh Tuấn duyệt tạm; kế hoạch ở thư mục dự án `thiet-ke-dang-ky-nha/ke-hoach.md`)
+- [x] Migration 0008: `users.birth_date`, `users.gender`; `households.house_kind`, địa chỉ (số nhà, mã và tên tỉnh, phường/xã), `address_key`
+- [x] Danh mục 34 tỉnh, 3.321 phường/xã từ 1/7/2025 (`app/data/dia_gioi_2025.json`, tạo bằng `python -m scripts.tao_dia_gioi`); API `/admin-units/provinces`, `/admin-units/provinces/{code}/wards`
+- [x] `GET/PATCH /auth/me/profile`: họ tên, ngày sinh, giới tính, SĐT (SĐT trùng tài khoản khác → 409); nhật ký che ngày sinh, giới tính
+- [x] `PUT /households/current/registration`: cùng chủ trùng địa chỉ (đã chuẩn hóa) → 409; khác phường → cho; chủ khác cùng địa chỉ → cho, ghi cờ nhật ký; trùng tên nhà cùng chủ → nhắc; đổi kiểu nhà khi đã có phòng → 409
+- [x] Màn B1 Chủ nhà, B2 Kiểu nhà (chỉ mở Nhà nhiều lầu, Dãy nhà trọ; Nguyên căn, Chung cư mini → 404), B3 Dựng nhà (tầng trệt: mặt bằng / phòng thuê / chủ ở; dãy A1 hoặc 101); sau đó là Bảng phí, Đồng hồ, Chu kỳ cũ
+- [x] Test: 8 unit, 33 tích hợp; `build-plan.test.ts`, `fold.test.ts`
+
 ## Điểm nối với tính năng khác
 Cung cấp cho tính năng khác: model và repository households, rooms, fee_templates, meters, billing_periods.
 
