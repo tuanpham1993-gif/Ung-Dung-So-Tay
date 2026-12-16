@@ -8,7 +8,7 @@ from datetime import date
 
 from sqlalchemy import or_, select
 
-from app.models import Tenancy, TenancyVehicle, VehicleType
+from app.models import Tenancy, TenancyVehicle, User, VehicleType
 from app.repositories.base import BaseRepository
 
 
@@ -73,3 +73,25 @@ class TenanciesRepository(BaseRepository):
         return list(
             self.db.scalars(select(VehicleType).where(VehicleType.household_id == hid, VehicleType.id.in_(ids)))
         )
+
+    def get_for_update(self, hid: int, tenancy_id: int) -> Tenancy | None:
+        """Khóa dòng lượt thuê đến hết transaction: chống hai yêu cầu trả phòng chạy cùng lúc."""
+        stmt = select(Tenancy).where(Tenancy.household_id == hid, Tenancy.id == tenancy_id).with_for_update()
+        return self.db.scalars(stmt).first()
+
+    def end_vehicles(self, hid: int, tenancy_id: int, end_date: date) -> None:
+        for v in self.list_vehicles(hid, [tenancy_id]):
+            v.end_date = max(end_date, v.start_date)
+
+    def get_tenant_user(self, hid: int, tenancy: Tenancy) -> User | None:
+        """Tài khoản người thuê gắn với lượt thuê (đã thuộc hộ hid vì lượt thuê lọc theo hộ)."""
+        if tenancy.user_id is None or tenancy.household_id != hid:
+            return None
+        return self.db.get(User, tenancy.user_id)
+
+    def user_has_other_active_tenancy(self, user_id: int, except_tenancy_id: int) -> bool:
+        """Người thuê còn ở phòng khác (kể cả hộ khác) thì không khóa tài khoản."""
+        stmt = select(Tenancy.id).where(
+            Tenancy.user_id == user_id, Tenancy.end_date.is_(None), Tenancy.id != except_tenancy_id
+        )
+        return self.db.scalars(stmt).first() is not None

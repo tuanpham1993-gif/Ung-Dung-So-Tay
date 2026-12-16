@@ -51,4 +51,35 @@ class TenancyOut(BaseModel):
     notice_date: date | None
     end_date: date | None
     deposit: int
+    refund_decision: str | None = None
+    refund_waived: bool = False
+    refund_note: str | None = None
     vehicles: list[TenancyVehicleOut] = []
+
+
+# --- trả phòng, hoàn cọc (FR-ROOM-09, BR-20, BR-22) ---
+class MoveOutNoticeIn(BaseModel):
+    notice_date: date
+
+
+class RefundProposalOut(BaseModel):
+    """Đề xuất của app; chủ nhà xác nhận hoặc du di khi chốt trả phòng.
+
+    Nợ hóa đơn cuối kỳ và số tiền hoàn cụ thể tính ở bước tất toán (làm cùng F07).
+    """
+
+    eligible: bool
+    reasons: list[str]
+    notice_date: date
+    end_date: date
+    notice_days: int
+    months_stayed: int
+    min_notice_days: int
+    min_stay_months: int
+    deposit: int
+
+
+class MoveOutIn(BaseModel):
+    end_date: date
+    waived: bool = False  # chủ nhà du di: hoàn cọc dù chưa đủ điều kiện (BR-22)
+    note: str | None = Field(default=None, max_length=1000)

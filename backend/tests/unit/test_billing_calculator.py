@@ -108,3 +108,32 @@ def test_chi_so_nho_hon_ma_khong_khai_thay_dong_ho_bi_tu_choi():
 def test_don_gia_binh_quan():
     assert calc.average_unit_price(1_000_000, 400) == 2_500
     assert calc.electricity_by_utility_bill(92, 1_000_000, 400) == 230_000
+
+
+def test_so_thang_o_tinh_theo_thang_lich_tron():
+    assert calc.months_stayed(date(2026, 1, 10), date(2026, 7, 10)) == 6
+    assert calc.months_stayed(date(2026, 1, 10), date(2026, 7, 9)) == 5
+    assert calc.months_stayed(date(2026, 1, 10), date(2026, 1, 25)) == 0
+    assert calc.months_stayed(date(2026, 5, 1), date(2027, 1, 1)) == 8  # qua năm
+
+
+def test_so_thang_o_vao_ngay_cuoi_thang():
+    # 31/1 + 1 tháng = 28/2 (năm thường), 29/2 (năm nhuận)
+    assert calc.months_stayed(date(2027, 1, 31), date(2027, 2, 28)) == 1
+    assert calc.months_stayed(date(2028, 1, 31), date(2028, 2, 28)) == 0
+    assert calc.months_stayed(date(2028, 1, 31), date(2028, 2, 29)) == 1
+    assert calc.months_stayed(date(2026, 8, 31), date(2027, 2, 28)) == 6
+
+
+def test_so_ngay_bao_truoc():
+    assert calc.notice_days(date(2026, 6, 1), date(2026, 7, 1)) == 30
+    assert calc.notice_days(date(2026, 7, 1), date(2026, 7, 1)) == 0
+
+
+def test_ngay_sai_thu_tu_bi_tu_choi():
+    import pytest
+
+    with pytest.raises(ValueError):
+        calc.months_stayed(date(2026, 7, 1), date(2026, 6, 30))
+    with pytest.raises(ValueError):
+        calc.notice_days(date(2026, 7, 2), date(2026, 7, 1))

@@ -16,6 +16,7 @@ import {
 import { listTenancies, type Tenancy } from "../api";
 import styles from "../styles/Tenancy.module.css";
 import { CheckInForm } from "./CheckInForm";
+import { MoveOutPanel } from "./MoveOutPanel";
 import { TenantEditor } from "./TenantEditor";
 
 export function RoomList() {
@@ -41,6 +42,10 @@ export function RoomList() {
   }, [load]);
 
   const replaceTenancy = (t: Tenancy) => setTenancies((list) => [...list.filter((x) => x.id !== t.id), t]);
+  const removeTenancy = (t: Tenancy) => {
+    setTenancies((list) => list.filter((x) => x.id !== t.id));
+    setOpen(null);
+  };
 
   if (error) {
     return (
@@ -60,8 +65,14 @@ export function RoomList() {
     const rooms = structure.rooms.filter((r) => r.floor_id === floor.id);
     if (rooms.length) groups.push({ title: floor.name, rooms });
   }
-  const loose = structure.rooms.filter((r) => r.floor_id === null || !structure.floors.some((f) => f.id === r.floor_id));
-  if (loose.length) groups.push({ title: groups.length ? "Các phòng khác" : "Các phòng", rooms: loose });
+  const loose = structure.rooms.filter(
+    (r) => r.floor_id === null || !structure.floors.some((f) => f.id === r.floor_id),
+  );
+  if (loose.length)
+    groups.push({
+      title: groups.length ? "Các phòng khác" : "Các phòng",
+      rooms: loose,
+    });
 
   return (
     <div className="stack">
@@ -103,7 +114,15 @@ export function RoomList() {
                   />
                 )}
                 {open === room.id && tenancy && (
-                  <TenantEditor key={tenancy.id} tenancy={tenancy} types={types} onChanged={replaceTenancy} />
+                  <>
+                    <TenantEditor key={tenancy.id} tenancy={tenancy} types={types} onChanged={replaceTenancy} />
+                    <MoveOutPanel
+                      key={`tra-${tenancy.id}`}
+                      tenancy={tenancy}
+                      onNoticed={replaceTenancy}
+                      onMovedOut={removeTenancy}
+                    />
+                  </>
                 )}
               </div>
             );
