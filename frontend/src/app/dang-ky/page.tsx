@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { BackButton } from "@/components/BackButton";
 import { FormField } from "@/components/FormField";
 import { PasswordField } from "@/components/PasswordField";
 import { SubmitButton } from "@/components/SubmitButton";
@@ -47,6 +48,9 @@ export default function DangKyPage() {
   return (
     <main className="page-bg flex flex-1 items-center px-4 py-10">
       <div className="card mx-auto w-full max-w-md">
+      <div className="-ml-2 mb-2">
+        <BackButton href="/dang-nhap" />
+      </div>
       <p className="brand-label">📒 Sổ tay tài chính gia đình</p>
       <h1 className="page-title mt-1">Đăng ký cho chủ nhà</h1>
       <form onSubmit={onSubmit} className="stack mt-6">
