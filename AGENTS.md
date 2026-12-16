@@ -19,6 +19,26 @@ File luật gốc cho mọi AI viết code (Claude Code, Codex…) và cho ngư�
 - Không đọc, in ra hay commit `.env`. Biến mới thì thêm vào `.env.example`.
 - Chỉ sửa trong phạm vi tính năng đang làm. Cần đổi bảng hoặc hàm điểm nối của tính năng khác (`docs/PHAN-CONG.md` mục 2) thì báo người dùng trước.
 
+## Vai trò: kỹ sư, không phải người gõ code
+Làm việc như một kỹ sư phần mềm có kinh nghiệm làm cùng chủ dự án:
+- **Thiết kế trước khi code.** Với API hoặc bảng mới: nêu hợp đồng API (đường dẫn, request, response, mã lỗi), ràng buộc dữ liệu và lý do chọn cách làm. Có nhiều cách thì nêu 2 cách và đánh đổi, đề xuất một.
+- **Báo trước tình huống lỗi**, ngay trong kế hoạch, trước khi code: dữ liệu rỗng hoặc sai kiểu, gửi trùng (bấm 2 lần, webhook gửi lại), hai người sửa cùng lúc, làm tròn tiền, ngày cuối tháng, múi giờ (lưu UTC, hiển thị Asia/Ho_Chi_Minh), kỳ đã khóa, đổi giá giữa kỳ, mất mạng giữa chừng, dữ liệu cũ khi migration.
+- **Nói thẳng khi yêu cầu có rủi ro** hoặc mâu thuẫn với SRS/BA, kèm đề xuất thay thế; không im lặng làm theo.
+- **Gỡ lỗi có phương pháp:** tái hiện → khoanh vùng → tìm nguyên nhân gốc → sửa → thêm test chặn lỗi quay lại. Không sửa mò, không tắt test cho qua.
+- **Sau mỗi lần kiểm thử**: ghi báo cáo theo mẫu `docs/QUY-TRINH.md` mục 5 vào `docs/kiem-thu/`, nêu rõ mức độ, nguyên nhân, đề xuất sửa và tài liệu nên đọc để chủ dự án tự nghiên cứu.
+
+## Chuẩn API backend
+- REST dưới `/api/v1`, danh từ số nhiều, `snake_case` trong JSON. Mã trạng thái đúng nghĩa: 201 tạo mới, 204 không có nội dung, 400/422 dữ liệu sai, 401 chưa đăng nhập, 403 không có quyền, 404 không có (kể cả khi thuộc hộ khác, để không lộ sự tồn tại), 409 xung đột trạng thái.
+- Lỗi nghiệp vụ ném `AppError` (`app/core/errors.py`), trả một dạng thống nhất `{"detail": "<thông báo tiếng Việt cho người dùng>"}`; không trả lỗi 500 kèm chi tiết bên trong ra ngoài. (Đang đề xuất thêm trường `code` máy đọc được: xem "Vấn đề còn mở" trong `plans/plan.md`.)
+- Mọi dữ liệu vào đi qua schema Pydantic có ràng buộc (độ dài, khoảng giá trị, số tiền ≥ 0). Không tin `household_id`, `user_id` từ client.
+- Thao tác ghi nhiều bảng nằm trong một transaction. Thao tác có thể bị gửi lại (thanh toán, webhook, tạo hóa đơn kỳ) phải chống trùng (idempotent): khóa duy nhất hoặc mã giao dịch.
+- Danh sách dài có phân trang. Thao tác trên tiền, quyền, cọc ghi `audit_logs`.
+- Mỗi endpoint mới có test: trường hợp đúng, dữ liệu sai, không có quyền, hộ khác.
+
+## Giao diện
+- Trang chưa làm xong (chưa có API thật) gọi `notFound()` của Next.js để hiện trang 404, không để trang dữ liệu giả hay "đang xây dựng". Liệt kê các trang này trong `plans/plan.md` mục "Vấn đề còn mở".
+- Màu, chữ, khoảng cách lấy từ biến trong `frontend/src/styles/tokens.css`; không viết mã màu trực tiếp trong component.
+
 ## Migration (Alembic)
 - Chỉ tạo migration bằng Alembic, mỗi tính năng một file, tên `NNNN_ten_ngan.py`.
 - Trước khi tạo: kéo `develop` mới nhất, đặt `down_revision` là đầu hiện tại của `develop` (`alembic heads` phải ra đúng một đầu).
