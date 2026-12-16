@@ -49,22 +49,24 @@ export default function DoiMatKhauPage() {
 
   return (
     <AuthShell
+      formTitle="Đổi mật khẩu"
       eyebrow="Bước bảo mật"
       title="Tạo mật khẩu của bạn"
       description="Hãy đặt mật khẩu riêng trước khi tiếp tục sử dụng ứng dụng."
     >
-      <form onSubmit={onSubmit} noValidate className="stack mt-6">
+      <form onSubmit={onSubmit} noValidate className="stack mt-4">
         <p className="form-legend">Ô có dấu <span className="req">*</span> là bắt buộc.</p>
-        <PasswordField label="Mật khẩu hiện tại (mật khẩu tạm)" name="current" autoComplete="current-password" required error={errors.current} />
+        <PasswordField label="Mật khẩu hiện tại (mật khẩu tạm)" name="current" autoComplete="current-password" icon="key" required error={errors.current} />
         <PasswordField
           label="Mật khẩu mới"
           name="next"
           autoComplete="new-password"
+          icon="lock"
           hint={`Ít nhất ${MIN_LENGTH} ký tự`}
           required
           error={errors.next}
         />
-        <PasswordField label="Nhập lại mật khẩu mới" name="confirm" autoComplete="new-password" required error={errors.confirm} />
+        <PasswordField label="Nhập lại mật khẩu mới" name="confirm" autoComplete="new-password" icon="lock" required error={errors.confirm} />
         {error ? (
           <p role="alert" className="alert-error">
             {error}

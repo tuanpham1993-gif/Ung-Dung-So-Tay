@@ -4,12 +4,23 @@
 import type { InputHTMLAttributes } from "react";
 
 import { FieldError, FieldLabel } from "@/components/FieldLabel";
+import { Icon, type IconName } from "@/components/ui/icons";
 
-type Props = { label: string; hint?: string; error?: string; optional?: boolean } & InputHTMLAttributes<HTMLInputElement>;
+type Props = { label: string; hint?: string; error?: string; optional?: boolean; icon?: IconName } & InputHTMLAttributes<HTMLInputElement>;
 
-export function FormField({ label, hint, error, optional, required, id, ...rest }: Props) {
+export function FormField({ label, hint, error, optional, required, id, icon, ...rest }: Props) {
   const inputId = id ?? rest.name;
   const errorId = `${inputId}-loi`;
+  const input = (
+    <input
+      id={inputId}
+      className="input"
+      aria-required={required || undefined}
+      aria-invalid={error ? true : undefined}
+      aria-describedby={error ? errorId : undefined}
+      {...rest}
+    />
+  );
   return (
     <div className="field">
       <label htmlFor={inputId} className="field-label">
@@ -17,14 +28,14 @@ export function FormField({ label, hint, error, optional, required, id, ...rest 
           {label}
         </FieldLabel>
       </label>
-      <input
-        id={inputId}
-        className="input"
-        aria-required={required || undefined}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={error ? errorId : undefined}
-        {...rest}
-      />
+      {icon ? (
+        <div className="input-group has-icon">
+          <Icon name={icon} className="input-icon" />
+          {input}
+        </div>
+      ) : (
+        input
+      )}
       <FieldError id={errorId}>{error}</FieldError>
       {hint ? <p className="field-hint">{hint}</p> : null}
     </div>
