@@ -4,6 +4,8 @@ Yêu cầu: FR-ROOM-01, 03, 04, 11, BR-01, BR-03, BR-04, BR-08, BR-14, BR-15, BR
 Đọc: mọi thành viên của hộ. Ghi: chủ nhà hoặc người nhà có quyền sửa.
 """
 
+from datetime import date
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
@@ -148,3 +150,14 @@ def final_invoice(
 ):
     """Hóa đơn cuối kỳ khi trả phòng: điện nước theo chỉ số ngày trả, phí cố định tính đến ngày trả (BR-15)."""
     return svc.create_final_invoice(ctx.household_id, ctx.user.id, tenancy_id, data, today_vn())
+
+
+@router.get("/tenancies/{tenancy_id}/final-meters", response_model=list[MeterReadingRow])
+def final_meters(
+    tenancy_id: int,
+    end_date: date,
+    ctx: HouseholdContext = Depends(require_household_member),
+    svc=Depends(get_service),
+):
+    """Đồng hồ riêng của phòng kèm chỉ số cũ, để ghi chỉ số ngày trả phòng."""
+    return svc.final_meters(ctx.household_id, tenancy_id, end_date)

@@ -482,6 +482,54 @@ class BillingService:
     def create_final_invoice(
         self, hid: int, user_id: int, tenancy_id: int, data: FinalInvoiceIn, today: date
     ) -> InvoiceOut:
+        """Lập (Nháp) hóa đơn cuối kỳ và lưu ngay.
+
+        Chốt trả phòng (F03) dùng build_final_invoice trong cùng transaction.
+        """
+        inv = self.build_final_invoice(hid, user_id, tenancy_id, data, today)
+        self.repo.commit()
+        return self._outs(hid, [inv], today)[0]
+
+    def _private_meters(self, ctx: dict, room_id: int):
+        return [
+            ctx["meters"][mr.meter_id]
+            for mr in ctx["meter_rooms"]
+            if mr.room_id == room_id and ctx["meters"][mr.meter_id].kind == "private"
+        ]
+
+    def _move_out_previous(self, hid: int, meter, period: BillingPeriod, end: date) -> int:
+        """Chỉ số cũ khi trả phòng: chỉ số cuối kỳ trước, hoặc chỉ số trả phòng của người ở trước trong cùng kỳ."""
+        last = self.repo.last_reading_before(hid, meter.id, period)
+        previous = last.reading if last else meter.initial_reading
+        for r in self.repo.move_out_readings_of_period(hid, period.id):
+            if r.meter_id == meter.id and r.read_on < end:
+                previous = max(previous, r.reading)
+        return previous
+
+    def _last_billed_day(self, hid: int, tenancy, end: date) -> date:
+        """Ngày cuối tính tiền khi trả phòng: tính hết ngày dọn đi. Riêng dọn đi đúng ngày chốt (ngày đầu kỳ mới)
+        thì coi như ở hết kỳ trước, không tính thêm ngày nào của kỳ mới."""
+        if end > tenancy.start_date and self._period_of_day(hid, end).start_date == end:
+            return end - ONE
+        return end
+
+    def final_meters(self, hid: int, tenancy_id: int, end_date: date) -> list[MeterReadingRow]:
+        """Đồng hồ riêng của phòng kèm chỉ số cũ, để nhập chỉ số ngày trả phòng."""
+        tenancy = self.repo.get_tenancy(hid, tenancy_id)
+        if tenancy is None:
+            raise not_found("Không tìm thấy lượt thuê")
+        period = self._period_of_day(hid, self._last_billed_day(hid, tenancy, end_date))
+        ctx = self._context(hid, None, {})
+        rows = [
+            self._row(m, self._move_out_previous(hid, m, period, end_date), None)
+            for m in self._private_meters(ctx, tenancy.room_id)
+        ]
+        self.repo.commit()
+        return rows
+
+    def build_final_invoice(
+        self, hid: int, user_id: int, tenancy_id: int, data: FinalInvoiceIn, today: date, credit_unused: bool = True
+    ):
         """Hóa đơn cuối kỳ: điện nước từ chỉ số kỳ trước đến chỉ số ghi ngày trả phòng, phí cố định
         tính đến ngày trả phòng trừ phần đã thu trước của kỳ đó (kiểu thu trước có thể ra số âm = trả lại).
 
@@ -499,7 +547,7 @@ class BillingService:
         if existing is not None and existing.status != "draft":
             raise AppError(409, "Hóa đơn cuối kỳ đã gửi; muốn sửa hãy lập bản điều chỉnh")
         house = self.repo.get_household(hid)
-        last_day = max(tenancy.start_date, end - ONE)
+        last_day = self._last_billed_day(hid, tenancy, end)
         period = self._period_of_day(hid, last_day)
         if period.status != "open":
             raise AppError(409, "Kỳ chứa ngày trả phòng đã khóa")
@@ -508,20 +556,12 @@ class BillingService:
         # 1. chỉ số ngày trả phòng của các đồng hồ riêng của phòng
         ctx = self._context(hid, None, {room.id: tenancy.people_count})
         given = {r.meter_id: r.reading for r in data.readings}
-        private = [
-            ctx["meters"][mr.meter_id]
-            for mr in ctx["meter_rooms"]
-            if mr.room_id == room.id and ctx["meters"][mr.meter_id].kind == "private"
-        ]
+        private = self._private_meters(ctx, room.id)
         if set(given) - {m.id for m in private}:
             raise AppError(422, "Chỉ nhập chỉ số cho đồng hồ riêng của phòng này")
         shares = []
-        earlier = {r.meter_id: r for r in self.repo.move_out_readings_of_period(hid, period.id) if r.read_on < end}
         for meter in private:
-            last = self.repo.last_reading_before(hid, meter.id, period)
-            previous = last.reading if last else meter.initial_reading
-            if meter.id in earlier:
-                previous = max(previous, earlier[meter.id].reading)
+            previous = self._move_out_previous(hid, meter, period, end)
             reading = given.get(meter.id)
             if reading is not None and reading < previous:
                 raise AppError(422, f"Chỉ số {meter.name} ({reading}) nhỏ hơn chỉ số cũ ({previous})")
@@ -552,7 +592,7 @@ class BillingService:
 
         # 2. phí cố định đến ngày trả phòng, trừ phần đã thu cho kỳ này
         period_days = (period.end_date - period.start_date).days + 1
-        span = ib.Span(max(tenancy.start_date, period.start_date), end)
+        span = ib.Span(max(tenancy.start_date, period.start_date), last_day + ONE)
         vehicles = self.repo.vehicles_of(hid, [tenancy.id])
         due = ib.fixed_fee_lines(
             self._fees_for_room(ctx, room, period.start_date),
@@ -575,10 +615,16 @@ class BillingService:
             if diff != 0:
                 ln.amount = diff
                 if diff < 0:
+                    if not credit_unused:  # mất cọc: không trả lại tiền đã thu trước cho ngày chưa ở
+                        continue
                     ln.label = f"{ln.label} (trả lại ngày chưa ở)"
                 lines.append(ln)
         for label, amount in billed.items():  # khoản đã thu trước mà nay không còn (vd đã gỡ xe)
-            lines.append(ib.Line(None, f"{label} (trả lại)", 1, -amount, -amount))
+            if credit_unused:
+                lines.append(ib.Line(None, f"{label} (trả lại)", 1, -amount, -amount))
+        fee = house.move_out_cleaning_fee or 0
+        if fee > 0 and not data.cleaning_waived:  # phí vệ sinh khi trả phòng, cài theo hộ
+            lines.append(ib.Line(None, CLEANING_LABEL, 1, fee, fee, sort_order=900))
         built = ib.Built(lines=lines + meters_part.lines, warnings=due.warnings + meters_part.warnings)
         inv = self._save_draft(
             hid,
@@ -599,8 +645,14 @@ class BillingService:
             inv.id,
             after={"end_date": end.isoformat(), "total": inv.total, "readings": {str(k): v for k, v in given.items()}},
         )
-        self.repo.commit()
-        return self._outs(hid, [inv], today)[0]
+        return inv
+
+    def send_final_invoice(self, hid: int, user_id: int, inv) -> None:
+        """Gửi hóa đơn cuối kỳ trong transaction chốt trả phòng; còn cảnh báo thì không gửi được."""
+        if inv.warnings:
+            raise AppError(409, "Chưa lập được hóa đơn cuối kỳ: " + "; ".join(inv.warnings))
+        if inv.status == "draft":
+            self._send(hid, user_id, inv, datetime.now(UTC))
 
     # --- xem, gửi, điều chỉnh ---
     def _outs(self, hid: int, invoices, today: date) -> list[InvoiceOut]:
@@ -765,6 +817,7 @@ class BillingService:
 
 
 ONE = timedelta(days=1)
+CLEANING_LABEL = "Phí vệ sinh trả phòng"
 
 
 def price_rows_by_template(rows) -> dict[int, list[PriceRow]]:

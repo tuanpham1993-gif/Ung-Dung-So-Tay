@@ -2,7 +2,7 @@
 
 Yêu cầu: FR-ROOM-02, FR-ROOM-09, BR-06, BR-08, BR-16, BR-20, BR-22. Phụ trách: Tuấn.
 Có: vào ở, sửa thông tin/xe, báo trả phòng, đề xuất hoàn cọc, chốt trả phòng (du di, khóa tài khoản).
-Chưa có: tất toán số tiền hoàn = cọc − nợ hóa đơn cuối kỳ − hư hỏng (làm sau F07, create_final_invoice).
+Chốt trả phòng lập và gửi hóa đơn cuối kỳ (F07) trong cùng transaction, rồi tính tiền hoàn (BR-06).
 """
 
 from datetime import date
@@ -11,9 +11,11 @@ from app.core.errors import AppError, not_found
 from app.models import Tenancy
 from app.repositories.households_repository import HouseholdsRepository
 from app.repositories.tenancies_repository import TenanciesRepository
+from app.schemas.billing import FinalInvoiceIn
 from app.schemas.tenancies import (
     MoveOutIn,
     MoveOutNoticeIn,
+    MoveOutResult,
     RefundProposalOut,
     TenancyIn,
     TenancyOut,
@@ -25,9 +27,10 @@ from app.services import billing_calculator as calc
 
 
 class TenanciesService:
-    def __init__(self, tenancies: TenanciesRepository, houses: HouseholdsRepository):
+    def __init__(self, tenancies: TenanciesRepository, houses: HouseholdsRepository, billing=None):
         self.tenancies = tenancies
         self.houses = houses
+        self.billing = billing  # BillingService dùng chung phiên DB; cần cho chốt trả phòng
 
     # --- điểm nối cho hóa đơn (Lợi) ---
     def get_active_tenancy(self, hid: int, room_id: int) -> Tenancy | None:
@@ -198,12 +201,26 @@ class TenanciesService:
         days = calc.notice_days(tenancy.notice_date, end_date)
         months = calc.months_stayed(tenancy.start_date, end_date)
         reasons = []
-        if days < house.refund_notice_days:
+        notice_ok = days >= house.refund_notice_days
+        months_ok = months >= house.refund_min_stay_months
+        if not notice_ok:
             reasons.append(f"Báo trước {days} ngày, cần ít nhất {house.refund_notice_days} ngày")
-        if months < house.refund_min_stay_months:
+        if not months_ok:
             reasons.append(f"Ở {months} tháng, cần ít nhất {house.refund_min_stay_months} tháng")
+        penalty = 0
+        if notice_ok and months_ok:
+            outcome = "full"
+        elif months_ok and house.no_notice_penalty_percent is not None:
+            outcome = "late_notice"
+            penalty = calc.deposit_penalty(tenancy.deposit, house.no_notice_penalty_percent)
+        else:
+            outcome = "forfeit"
+            penalty = tenancy.deposit
         return RefundProposalOut(
             eligible=not reasons,
+            outcome=outcome,
+            penalty=penalty,
+            justified_fee=house.justified_exit_fee or 0,
             reasons=reasons,
             notice_date=tenancy.notice_date,
             end_date=end_date,
@@ -221,8 +238,13 @@ class TenanciesService:
             raise AppError(409, "Lượt thuê này đã trả phòng")
         return self._proposal(hid, tenancy, end_date)
 
-    def move_out(self, hid: int, user_id: int, tenancy_id: int, data: MoveOutIn, today: date) -> TenancyOut:
-        """Chốt trả phòng: kết thúc lượt thuê và xe, ghi quyết định hoàn cọc, khóa tài khoản người thuê.
+    def move_out(self, hid: int, user_id: int, tenancy_id: int, data: MoveOutIn, today: date) -> MoveOutResult:
+        """Chốt trả phòng (tất toán), một transaction:
+        1. lập và gửi hóa đơn cuối kỳ với chỉ số ngày trả phòng (F07);
+        2. ghi quyết định hoàn cọc theo đề xuất hoặc du di (BR-20, BR-22);
+        3. tiền trả lại = cọc − phần cọc bị trừ (báo trễ) hoặc phí khi có lý do − hư hỏng − hóa đơn cuối kỳ (BR-06);
+           mất cọc thì nhà giữ cọc, hóa đơn cuối kỳ thu riêng, không trả lại ngày đã thu trước mà chưa ở;
+        4. kết thúc xe, khóa tài khoản người thuê (FR-AUTH-05).
 
         Khóa dòng lượt thuê nên bấm 2 lần hoặc hai người cùng chốt thì yêu cầu sau nhận 409.
         """
@@ -241,11 +263,41 @@ class TenanciesService:
             raise AppError(422, "Người thuê đủ điều kiện hoàn cọc, không cần du di")
         if data.waived and note is None:
             raise AppError(422, "Du di hoàn cọc phải ghi lý do")
+        damage_note = (data.damage_note or "").strip() or None
+        if data.damage_deduction > 0 and damage_note is None:
+            raise AppError(422, "Khấu trừ hư hỏng phải ghi lý do")
+        refund = proposal.outcome != "forfeit" or data.waived
+        if data.damage_deduction > 0 and not refund:
+            raise AppError(422, "Không hoàn cọc thì không khấu trừ hư hỏng vào cọc")
+        # có lý do chính đáng: chỉ trừ phí (vd môi giới); không thì trừ theo đề xuất (một phần cọc khi báo trễ)
+        penalty = 0 if not refund else (proposal.justified_fee if data.waived else proposal.penalty)
+
+        final = self.billing.build_final_invoice(
+            hid,
+            user_id,
+            tenancy.id,
+            FinalInvoiceIn(
+                end_date=data.end_date,
+                readings=[{"meter_id": r.meter_id, "reading": r.reading} for r in data.readings],
+                cleaning_waived=data.cleaning_waived,
+            ),
+            today,
+            credit_unused=refund,  # mất cọc thì không trả lại tiền đã thu trước cho ngày chưa ở
+        )
+        self.billing.send_final_invoice(hid, user_id, final)
+        # Nợ = hóa đơn cuối kỳ (BA BR-06). Hóa đơn tháng chưa trả sẽ tính thêm khi có ghi nhận thanh toán (F08).
+        # Không hoàn cọc thì nhà giữ cọc, nhưng hóa đơn cuối kỳ âm (thu trước dư) vẫn phải trả lại người thuê.
+        deductions = penalty + (data.damage_deduction if refund else 0)
+        refund_amount, still_owed = calc.settle_deposit(tenancy.deposit, final.total, deductions, refund)
 
         tenancy.end_date = data.end_date
-        tenancy.refund_decision = "refund" if proposal.eligible or data.waived else "no_refund"
+        tenancy.refund_decision = "refund" if refund else "no_refund"
         tenancy.refund_waived = data.waived
         tenancy.refund_note = note
+        tenancy.refund_amount = refund_amount
+        tenancy.penalty_amount = penalty
+        tenancy.damage_deduction = data.damage_deduction if refund else 0
+        tenancy.damage_note = damage_note if refund else None
         self.tenancies.end_vehicles(hid, tenancy.id, data.end_date)
 
         locked_user_id = None
@@ -270,8 +322,24 @@ class TenanciesService:
                 "refund_decision": tenancy.refund_decision,
                 "refund_waived": data.waived,
                 "refund_note": note,
+                "final_invoice_id": final.id,
+                "final_invoice_total": final.total,
+                "outcome": proposal.outcome,
+                "penalty_amount": penalty,
+                "damage_deduction": tenancy.damage_deduction,
+                "refund_amount": refund_amount,
+                "still_owed": still_owed,
                 "locked_user_id": locked_user_id,
             },
         )
         self.tenancies.commit()
-        return self.get(hid, tenancy.id)
+        return MoveOutResult(
+            tenancy=self.get(hid, tenancy.id),
+            final_invoice_id=final.id,
+            final_invoice_total=final.total,
+            deposit=tenancy.deposit,
+            penalty_amount=penalty,
+            damage_deduction=tenancy.damage_deduction,
+            refund_amount=refund_amount,
+            still_owed=still_owed,
+        )

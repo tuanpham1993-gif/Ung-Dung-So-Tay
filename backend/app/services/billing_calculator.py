@@ -113,3 +113,23 @@ def deposit_refund(
     if notice_days < min_notice_days or months_stayed < min_months:
         return None
     return deposit - debt - damages
+
+
+def deposit_penalty(deposit: int, percent: int) -> int:
+    """Phần cọc bị trừ khi ở đủ tháng nhưng không báo trước đủ ngày (vd 50% cọc), làm tròn xuống đồng."""
+    if deposit < 0 or not 0 <= percent <= 100:
+        raise ValueError("Tiền cọc không âm, tỉ lệ từ 0 đến 100")
+    return deposit * percent // 100
+
+
+def settle_deposit(deposit: int, final_total: int, deductions: int, refund: bool) -> tuple[int, int]:
+    """Tất toán khi trả phòng (BR-06): trả về (tiền trả lại người thuê, tiền người thuê còn nợ).
+
+    Hoàn cọc: cọc − khấu trừ (phần cọc bị trừ, phí môi giới, hư hỏng) − hóa đơn cuối kỳ.
+    Mất cọc: nhà giữ cọc, hóa đơn cuối kỳ thu riêng. Luôn có ít nhất một trong hai số bằng 0.
+    """
+    if deposit < 0 or deductions < 0:
+        raise ValueError("Tiền cọc và khấu trừ không được âm")
+    kept = deposit - deductions if refund else 0
+    balance = kept - final_total
+    return max(balance, 0), max(-balance, 0)

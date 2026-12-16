@@ -20,6 +20,9 @@ export type Household = {
   rounding: "none" | "thousand";
   refund_notice_days: number | null;
   refund_min_stay_months: number | null;
+  move_out_cleaning_fee: number;
+  no_notice_penalty_percent: number | null;
+  justified_exit_fee: number;
   utility_variance_mode: "owner_bears" | "split_by_usage";
   bank_code: string | null;
   bank_account_no: string | null;

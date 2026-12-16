@@ -1,6 +1,7 @@
 """Hóa đơn cuối kỳ khi trả phòng (FR-ROOM-09, BR-15): chỉ số ghi ngày trả phòng, tính tiền đến ngày đó.
 
-Nhà anh Tuấn: chốt ngày 3, thu trước. Kỳ 12/2026 = 03/12 → 02/01 (31 ngày). P3 trả phòng ngày 15/12: ở 12 ngày.
+Nhà anh Tuấn: chốt ngày 3, thu trước. Kỳ 12/2026 = 03/12 → 02/01 (31 ngày). P3 trả phòng ngày 15/12: tính hết
+ngày dọn đi, ở 13 ngày (03/12 → 15/12).
 """
 
 from datetime import date
@@ -46,8 +47,8 @@ def test_thu_truoc_tra_phong_giua_ky_tra_lai_ngay_chua_o(pg_client, session_fact
     assert inv["kind"] == "final" and inv["warnings"] == []
     a = amounts(inv)
     assert a["Điện"] == 40 * 3_500 and a["Nước"] == 2 * 20_000
-    assert a["Tiền phòng (trả lại ngày chưa ở)"] == 1_083_871 - 2_800_000  # 2.800.000 × 12 ÷ 31 − đã thu
-    assert a["Giữ xe – Xe máy (trả lại ngày chưa ở)"] == 154_839 - 400_000
+    assert a["Tiền phòng (trả lại ngày chưa ở)"] == 1_174_194 - 2_800_000  # 2.800.000 × 13 ÷ 31 − đã thu
+    assert a["Giữ xe – Xe máy (trả lại ngày chưa ở)"] == 167_742 - 400_000
     assert inv["total"] == sum(a.values()) < 0  # nhà trả lại tiền cho người thuê
 
     # gọi lại khi còn Nháp: lập lại, không sinh trùng
@@ -77,7 +78,7 @@ def test_thu_cuoi_ky_tra_phong_tinh_den_ngay_tra(pg_client, session_factory):
         [{"meter_id": m["Điện P3"]["meter_id"], "reading": 132}, {"meter_id": m["Nước P3"]["meter_id"], "reading": 7}],
     )
     a = amounts(res.json())
-    assert a["Tiền phòng"] == 1_083_871 and a["Wifi"] == 19_355 and a["Điện"] == 140_000
+    assert a["Tiền phòng"] == 1_174_194 and a["Wifi"] == 20_968 and a["Điện"] == 140_000
 
 
 def test_loi_chi_so_va_ngay(pg_client, session_factory, new_owner):

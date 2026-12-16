@@ -2,7 +2,7 @@
 
 Phụ trách: Tuấn. Vẽ bằng Mermaid (`erDiagram`) theo SRS mục 5, cập nhật mỗi khi thêm migration.
 
-Đã có đến migration `0004` (0003: tenancies, tenancy_vehicles; 0004: meter_readings, utility_bills, invoices, invoice_lines, billing_periods thêm start_date/end_date). Chưa có (đợt sau): payments, bank_transactions, expense_books, categories, transactions, subscriptions, subscription_payments, notifications.
+Đã có đến migration `0005` (0003: tenancies, tenancy_vehicles; 0005: tenancies thêm damage_deduction, damage_note, penalty_amount; households thêm move_out_cleaning_fee, no_notice_penalty_percent, justified_exit_fee; 0004: meter_readings, utility_bills, invoices, invoice_lines, billing_periods thêm start_date/end_date). Chưa có (đợt sau): payments, bank_transactions, expense_books, categories, transactions, subscriptions, subscription_payments, notifications.
 
 ```mermaid
 erDiagram
@@ -48,6 +48,9 @@ erDiagram
         string rounding "none | thousand (BR-18)"
         smallint refund_notice_days "BR-20"
         smallint refund_min_stay_months "BR-20"
+        bigint move_out_cleaning_fee "phí vệ sinh khi trả phòng"
+        smallint no_notice_penalty_percent "trừ % cọc khi báo trễ"
+        bigint justified_exit_fee "phí khi có lý do chính đáng"
         string utility_variance_mode "owner_bears | split_by_usage (BR-21)"
         bigint electricity_max_unit_price "BR-09"
         timestamptz setup_completed_at

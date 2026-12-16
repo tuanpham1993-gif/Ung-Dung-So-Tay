@@ -145,3 +145,4 @@ class FinalInvoiceIn(BaseModel):
 
     end_date: date
     readings: list[MoveOutReadingIn] = Field(default_factory=list, max_length=20)
+    cleaning_waived: bool = False  # trả phòng sạch như ban đầu: miễn phí vệ sinh
