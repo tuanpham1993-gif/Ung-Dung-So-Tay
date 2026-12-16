@@ -13,5 +13,10 @@ Bảng theo SRS mục 5 – mỗi file một nhóm:
 - system.py       : notifications, audit_logs
 """
 from app.models.base import Base  # noqa: F401
+from app.models.billing import BillingPeriod  # noqa: F401
+from app.models.fee import FeePriceHistory, FeeTemplate, RoomFee  # noqa: F401
 from app.models.household import Household, Membership, User  # noqa: F401
+from app.models.meter import Meter, MeterRoom  # noqa: F401
+from app.models.structure import Building, Floor, Room  # noqa: F401
 from app.models.system import AuditLog  # noqa: F401
+from app.models.tenancy import VehicleType  # noqa: F401

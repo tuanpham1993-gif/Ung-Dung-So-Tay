@@ -2,4 +2,167 @@
 
 Yêu cầu: FR-SET-01..09, BR-02, BR-13, BR-16, BR-17, BR-19. Phụ trách: Tuấn.
 """
-from pydantic import BaseModel  # noqa: F401
+from typing import Literal
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+Day = Field(default=None, ge=1, le=31)
+RoomType = Literal["rental", "family", "vacant", "inactive"]
+
+
+class HouseholdOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    closing_day: int | None
+    due_day: int | None
+    reminder_day: int | None
+    utility_bill_reminder_day: int | None
+    collect_mode: Literal["prepaid", "postpaid"]
+    rounding: Literal["none", "thousand"]
+    refund_notice_days: int | None
+    refund_min_stay_months: int | None
+    utility_variance_mode: Literal["owner_bears", "split_by_usage"]
+    bank_code: str | None
+    bank_account_no: str | None
+    bank_account_name: str | None
+    electricity_max_unit_price: int | None
+    setup_completed: bool
+
+
+class HouseholdUpdate(BaseModel):
+    """Chỉ các trường được gửi mới đổi; gửi null để xóa giá trị (với trường cho phép trống)."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    closing_day: int | None = Day
+    due_day: int | None = Day
+    reminder_day: int | None = Day
+    utility_bill_reminder_day: int | None = Day
+    collect_mode: Literal["prepaid", "postpaid"] | None = None
+    rounding: Literal["none", "thousand"] | None = None
+    refund_notice_days: int | None = Field(default=None, ge=0, le=365)
+    refund_min_stay_months: int | None = Field(default=None, ge=0, le=120)
+    utility_variance_mode: Literal["owner_bears", "split_by_usage"] | None = None
+    bank_code: str | None = Field(default=None, max_length=20)
+    bank_account_no: str | None = Field(default=None, max_length=30)
+    bank_account_name: str | None = Field(default=None, max_length=200)
+    electricity_max_unit_price: int | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def _not_null_for_required(self):
+        for field in ("name", "collect_mode", "rounding", "utility_variance_mode"):
+            if field in self.model_fields_set and getattr(self, field) is None:
+                raise ValueError(f"{field} không được để trống")
+        return self
+
+
+class BuildingIn(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+
+    @field_validator("name")
+    @classmethod
+    def _strip(cls, v: str) -> str:
+        return v.strip()
+
+
+class BuildingOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    sort_order: int
+
+
+class FloorIn(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    building_id: int | None = None
+
+
+class FloorUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    sort_order: int | None = None
+
+
+class FloorOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    building_id: int | None
+    name: str
+    sort_order: int
+
+
+class RoomIn(BaseModel):
+    code: str = Field(min_length=1, max_length=50)
+    type: RoomType = "rental"
+    building_id: int | None = None
+    floor_id: int | None = None
+
+
+class RoomUpdate(BaseModel):
+    code: str | None = Field(default=None, min_length=1, max_length=50)
+    type: RoomType | None = None
+    floor_id: int | None = None
+    building_id: int | None = None
+    sort_order: int | None = None
+
+
+class RoomOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    building_id: int | None
+    floor_id: int | None
+    code: str
+    type: RoomType
+    sort_order: int
+
+
+class StructureOut(BaseModel):
+    buildings: list[BuildingOut]
+    floors: list[FloorOut]
+    rooms: list[RoomOut]
+
+
+class RoomBulk(BaseModel):
+    code: str = Field(min_length=1, max_length=50)
+    type: RoomType = "rental"
+
+
+class FloorBulk(BaseModel):
+    name: str | None = Field(default=None, max_length=100)  # None: không có cấp lầu
+    rooms: list[RoomBulk] = Field(min_length=1)
+
+
+class BuildingBulk(BaseModel):
+    name: str | None = Field(default=None, max_length=100)  # None: không có cấp dãy
+    floors: list[FloorBulk] = Field(min_length=1)
+
+
+class StructureBulkIn(BaseModel):
+    """Bước 2 của trình thiết lập: app sinh sẵn tên, chủ nhà sửa, rồi gửi cả cây một lần."""
+
+    buildings: list[BuildingBulk] = Field(min_length=1)
+
+
+class VehicleTypeIn(BaseModel):
+    name: str = Field(min_length=1, max_length=100)
+    monthly_price: int = Field(ge=0)
+
+
+class VehicleTypeUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=100)
+    monthly_price: int | None = Field(default=None, ge=0)
+    active: bool | None = None
+    sort_order: int | None = None
+
+
+class VehicleTypeOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    monthly_price: int
+    sort_order: int
+    active: bool
