@@ -20,7 +20,7 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 | [F04](features/F04-so-chi-tieu.md) | Sổ chi tiêu (hộ và người thuê) | Tuấn | 4 | Chưa bắt đầu | 0/10 | `feature/f04-so-chi-tieu` |
 | [F05](features/F05-bao-cao-xuat-excel.md) | Báo cáo, xuất Excel | Tuấn | 6 | Chưa bắt đầu | 0/4 | `feature/f05-bao-cao-xuat-excel` |
 | [F06](features/F06-du-lieu-nha-mau.md) | Dữ liệu nhà mẫu (seed) | Tuấn | 2 | Đang làm | 2/4 | `feature/f06-du-lieu-nha-mau` |
-| [F07](features/F07-hoa-don-thang.md) | Hóa đơn tháng | Tuấn | 3 | Đang làm | 11/15 | `feature/f07-hoa-don-thang` |
+| [F07](features/F07-hoa-don-thang.md) | Hóa đơn tháng | Tuấn | 3 | Đang làm | 13/15 | `feature/f07-hoa-don-thang` |
 | [F08](features/F08-thanh-toan.md) | Thanh toán, VietQR, webhook | Tuấn | 4 | Chưa bắt đầu | 0/10 | `feature/f08-thanh-toan` |
 | [F09](features/F09-trang-nguoi-thue.md) | Trang người thuê | Tuấn | 5 | Chưa bắt đầu | 0/7 | `feature/f09-trang-nguoi-thue` |
 | [F10](features/F10-thong-bao-nhac-no.md) | Thông báo, nhắc nợ | Tuấn | 5 | Chưa bắt đầu | 0/7 | `feature/f10-thong-bao-nhac-no` |

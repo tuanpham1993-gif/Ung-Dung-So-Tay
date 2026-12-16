@@ -30,8 +30,8 @@ Người làm tính năng tự tick trong PR của mình.
 - [x] Hóa đơn lưu ảnh chụp giá tại thời điểm lập
 
 ### Frontend
-- [ ] Màn nhập chỉ số /chu-nha/chi-so
-- [ ] Màn tạo, xem trước, gửi hóa đơn /chu-nha/hoa-don
+- [x] Màn nhập chỉ số /chu-nha/chi-so
+- [x] Màn tạo, xem trước, gửi hóa đơn /chu-nha/hoa-don
 
 ### Test
 - [x] Unit test công thức: P3 ra 3.692.000đ
