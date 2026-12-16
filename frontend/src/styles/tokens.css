@@ -67,3 +67,11 @@
   --color-line: var(--line);
   --font-sans: var(--font-body);
 }
+
+/* Trang đăng nhập (src/styles/auth.css). Chữ trắng trên --mint-700 5.3:1, trên --mint-900 cao hơn. */
+:root {
+  --auth-panel-from: var(--mint-700);
+  --auth-panel-to: var(--mint-900);
+  --auth-glow: rgb(15 122 87 / 0.26);
+  --auth-line: var(--input-border);
+}

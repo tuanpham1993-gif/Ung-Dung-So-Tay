@@ -46,6 +46,24 @@
     font-size: 1rem;
     font-weight: 500;
   }
+  /* Biểu tượng bên trái ô (prop icon của FormField/PasswordField). */
+  .input-icon {
+    position: absolute;
+    top: 50%;
+    left: 0.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    transform: translateY(-50%);
+    color: var(--muted);
+    pointer-events: none;
+  }
+  .input-group.has-icon .input {
+    flex: 1;
+    padding-left: 2.25rem;
+  }
+  .input-group.has-icon:not(:has(.input-toggle)) .input {
+    padding-right: 0.75rem;
+  }
   .field-warn {
     font-size: 0.875rem;
     color: var(--warn-text);

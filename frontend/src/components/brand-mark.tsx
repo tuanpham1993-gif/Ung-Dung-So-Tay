@@ -23,13 +23,18 @@ export function LogoHouse({ className = "" }: { className?: string }) {
   );
 }
 
-export function BrandMark({ compact = false }: { compact?: boolean }) {
+export function BrandMark({ compact = false, light = false }: { compact?: boolean; light?: boolean }) {
+  // light: đặt trên nền màu thương hiệu (trang đăng nhập), logo có viền trắng, chữ trắng.
   return (
     <span className="inline-flex items-center gap-3">
-      <LogoHouse className={compact ? "h-11 w-11" : "h-14 w-14"} />
+      <LogoHouse className={`${compact ? "h-11 w-11" : "h-14 w-14"} ${light ? "rounded-[26%] ring-2 ring-white/85" : ""}`} />
       <span className="flex flex-col leading-tight">
-        <span className={`${compact ? "text-sm" : "text-base"} font-medium text-muted`}>Sổ tay</span>
-        <span className={`${compact ? "text-lg" : "text-xl"} font-bold tracking-tight text-brand-dark`}>Nhà mình</span>
+        <span className={`${compact ? "text-sm" : "text-base"} font-medium ${light ? "text-white/85" : "text-muted"}`}>
+          Sổ tay
+        </span>
+        <span className={`${compact ? "text-lg" : "text-xl"} font-bold tracking-tight ${light ? "text-white" : "text-brand-dark"}`}>
+          Nhà mình
+        </span>
       </span>
     </span>
   );
