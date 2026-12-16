@@ -1,12 +1,6 @@
-// Sổ chi tiêu của hộ (FR-EXP-01..04) – Lợi
-import { BackButton } from "@/components/BackButton";
+// Sổ chi tiêu của hộ (FR-EXP-01..04). Chưa có API thật nên trả 404 (AGENTS.md mục Giao diện); làm thật ở F04.
+import { notFound } from "next/navigation";
 
-export default function ChuNhaChiTieuPage() {
-  return (
-    <main className="mx-auto w-full max-w-md p-6">
-      <BackButton href="/chu-nha" />
-      <h1 className="text-xl font-bold">Sổ chi tiêu của hộ</h1>
-      <p className="mt-2 text-gray-600">Đang xây dựng.</p>
-    </main>
-  );
+export default function Page() {
+  notFound();
 }

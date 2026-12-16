@@ -1,57 +1,33 @@
 import type { ReactNode } from "react";
+
+import { EffectsToggle } from "@/features/effects/components/EffectsToggle";
+
 import { BackButton } from "../BackButton";
 import { BrandMark } from "../brand-mark";
-import { Icon } from "../ui/icons";
 
-// Khung trang đăng nhập/đổi mật khẩu: thẻ chia đôi, bên trái lời chào nền xanh cắt chéo, bên phải biểu mẫu.
-// Điện thoại: lời chào thành dải trên cùng, cạnh dưới chéo. CSS: src/styles/auth.css.
-export function AuthShell({
-  children,
-  eyebrow,
-  title,
-  description,
-  backHref,
-  formTitle,
-}: {
-  children: ReactNode;
-  eyebrow: string;
-  title: string;
-  description: string;
-  backHref?: string;
-  formTitle?: string;
-}) {
+export function AuthShell({ children, eyebrow, title, description, backHref }: { children: ReactNode; eyebrow: string; title: string; description: string; backHref?: string }) {
   return (
-    <main className="auth-page">
-      <div className="auth-wrap">
+    <main className="page-bg flex min-h-dvh w-full justify-center px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-[max(16px,env(safe-area-inset-top))]">
+      <div className="flex w-full min-w-0 max-w-[440px] flex-col">
         {backHref ? (
-          <div className="-ml-2 mb-3">
+          <div className="-ml-2 mb-2">
             <BackButton href={backHref} />
           </div>
         ) : null}
+        <header className="mb-8 flex items-center justify-between">
+          <BrandMark compact />
+          <EffectsToggle />
+        </header>
 
-        <div className="auth-card">
-          <section className="auth-welcome">
-            <div className="auth-brand">
-              <BrandMark compact light />
-            </div>
-            <div className="auth-welcome-text">
-              <p className="auth-eyebrow">{eyebrow}</p>
-              <h1 className="auth-title">{title}</h1>
-              <p className="auth-desc">{description}</p>
-            </div>
-            <span className="auth-badge">
-              <Icon name="shield" className="h-4 w-4" />
-              Bảo mật
-            </span>
-          </section>
+        <section className="mb-6">
+          <p className="eyebrow mb-2">{eyebrow}</p>
+          <h1 className="text-[1.875rem] font-bold leading-tight tracking-tight">{title}</h1>
+          <p className="mt-3 text-muted">{description}</p>
+        </section>
 
-          <section className="auth-form">
-            {formTitle ? <h2 className="auth-form-title">{formTitle}</h2> : null}
-            {children}
-          </section>
-        </div>
+        <section className="card min-w-0 p-5 shadow-[var(--shadow-md)] sm:p-6">{children}</section>
 
-        <footer className="auth-footer">Dữ liệu được bảo vệ và chỉ hiển thị đúng vai trò của bạn.</footer>
+        <footer className="mt-auto pt-8 text-center text-muted">Dữ liệu được bảo vệ và chỉ hiển thị đúng vai trò của bạn.</footer>
       </div>
     </main>
   );

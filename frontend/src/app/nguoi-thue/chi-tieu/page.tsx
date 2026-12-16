@@ -1,12 +1,6 @@
-// Sổ chi tiêu riêng (FR-TEN-01) – Lợi
-import { BackButton } from "@/components/BackButton";
+// Sổ chi tiêu riêng của người thuê (FR-TEN-01). Chưa có API thật nên trả 404 (AGENTS.md mục Giao diện); làm thật ở F04.
+import { notFound } from "next/navigation";
 
-export default function NguoiThueChiTieuPage() {
-  return (
-    <main className="mx-auto w-full max-w-md p-6">
-      <BackButton href="/nguoi-thue" />
-      <h1 className="text-xl font-bold">Sổ chi tiêu riêng</h1>
-      <p className="mt-2 text-gray-600">Đang xây dựng.</p>
-    </main>
-  );
+export default function Page() {
+  notFound();
 }

@@ -1,0 +1,36 @@
+/* CSS riêng của hiệu ứng theo ngày (F13). */
+.canvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1; /* nằm giữa nền trang (html) và nội dung: thẻ trắng che hạt, chữ luôn dễ đọc */
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.greeting {
+  display: inline-flex;
+  min-height: 2.25rem;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent-text);
+  padding: 0.25rem 0.875rem;
+  font-size: 1rem;
+  font-weight: 600;
+}
+.greetingNoel {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+.animal {
+  font-size: 1.25rem;
+  line-height: 1;
+}
+
+.animalImage {
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-block: -0.5rem;
+  flex: none;
+}

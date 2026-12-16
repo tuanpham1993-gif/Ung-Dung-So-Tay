@@ -1,15 +1,36 @@
-import { Icon } from "./ui/icons";
-
-export function BrandMark({ compact = false, light = false }: { compact?: boolean; light?: boolean }) {
+// Logo chữ kèm biểu tượng ngôi nhà (F13). Màu lấy từ tokens.css; hình chốt 16/12/2026 (ngôi nhà ôm cuốn sổ).
+export function LogoHouse({ className = "" }: { className?: string }) {
+  // Cùng hình với public/app-icon.svg (biểu tượng PWA); sửa một chỗ thì sửa cả hai.
   return (
-    <div className="flex items-center gap-3">
-      <span className={`${compact ? "h-11 w-11 rounded-2xl" : "h-14 w-14 rounded-[20px]"} grid shrink-0 place-items-center ${light ? "bg-white text-zalo" : "bg-zalo text-white"} shadow-[0_10px_28px_rgba(0,104,255,0.25)]`}>
-        <Icon name="house" className={compact ? "h-6 w-6" : "h-7 w-7"} />
-      </span>
+    <svg viewBox="0 0 512 512" aria-hidden="true" className={className}>
+      <rect width="512" height="512" rx="116" fill="var(--brand)" />
+      {/* Đồng xu, cũng là ống khói, màu nhấn */}
+      <circle cx="352" cy="138" r="34" fill="var(--accent)" />
+      {/* Thân nhà và mái */}
+      <path d="M148 236 256 146l108 90v150a26 26 0 0 1-26 26H174a26 26 0 0 1-26-26Z" fill="var(--on-brand)" />
+      <path d="M104 262 256 134l152 128" fill="none" stroke="var(--on-brand)" strokeWidth="40" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Cuốn sổ mở trong nhà */}
+      <path
+        d="M256 300c-22-14-48-20-76-20v96c28 0 54 6 76 20 22-14 48-20 76-20v-96c-28 0-54 6-76 20Z"
+        fill="var(--brand-soft)"
+        stroke="var(--brand)"
+        strokeWidth="14"
+        strokeLinejoin="round"
+      />
+      <path d="M256 300v96" stroke="var(--brand)" strokeWidth="12" strokeLinecap="round" />
+      <path d="M200 318h30M200 344h30M282 318h30M282 344h22" stroke="var(--brand)" strokeWidth="10" strokeLinecap="round" />
+    </svg>
+  );
+}
+
+export function BrandMark({ compact = false }: { compact?: boolean }) {
+  return (
+    <span className="inline-flex items-center gap-3">
+      <LogoHouse className={compact ? "h-11 w-11" : "h-14 w-14"} />
       <span className="flex flex-col leading-tight">
-        <strong className={`${compact ? "text-sm" : "text-base"} font-semibold ${light ? "text-white/85" : "text-slate-700"}`}>Sổ tay</strong>
-        <strong className={`${compact ? "text-lg" : "text-xl"} font-bold tracking-tight ${light ? "text-white" : "text-zalo"}`}>Nhà mình</strong>
+        <span className={`${compact ? "text-sm" : "text-base"} font-medium text-muted`}>Sổ tay</span>
+        <span className={`${compact ? "text-lg" : "text-xl"} font-bold tracking-tight text-brand-dark`}>Nhà mình</span>
       </span>
-    </div>
+    </span>
   );
 }

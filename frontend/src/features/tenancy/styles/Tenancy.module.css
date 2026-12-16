@@ -14,7 +14,7 @@
   gap: 0.75rem;
   border: 1px solid var(--brand-border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--surface);
   padding: 1rem;
 }
 .roomHead {
@@ -34,7 +34,7 @@
   font-size: 0.875rem;
 }
 .badgeFree {
-  background: #fff;
+  background: var(--surface);
   border: 1px solid var(--brand-border);
 }
 .panel {
@@ -65,16 +65,16 @@
 .select {
   min-height: 2.75rem;
   width: 100%;
-  border: 1px solid #9ca3af;
+  border: 1px solid var(--input-border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--surface);
   padding: 0 0.5rem;
   font-size: 1rem;
 }
 .secondary {
   border: 2px solid var(--brand);
   color: var(--brand);
-  background: #fff;
+  background: var(--surface);
 }
 .ok {
   border-radius: var(--radius);

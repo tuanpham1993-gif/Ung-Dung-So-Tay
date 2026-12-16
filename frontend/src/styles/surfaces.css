@@ -1,32 +1,55 @@
-/* Thẻ, thông báo, nền chuyển màu. */
+/* Thẻ, thông báo, tiêu đề trang. */
 @layer components {
   .page-bg {
-    background: linear-gradient(to bottom, var(--brand-soft), #fff 40%);
+    background: linear-gradient(to bottom, var(--brand-soft), transparent 22rem);
   }
   .card {
     border: 1px solid var(--brand-border);
-    border-radius: 1rem;
-    background: #fff;
-    padding: 1.5rem;
-    box-shadow: 0 4px 6px -1px rgb(0 0 0 / 0.08);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    padding: 1.25rem;
+    box-shadow: var(--shadow-sm);
   }
   .alert-error {
     border-radius: var(--radius);
     background: var(--danger-bg);
     color: var(--danger-text);
-    padding: 0.75rem;
+    padding: 0.75rem 1rem;
     font-size: 1rem;
   }
   .brand-label {
-    font-weight: 500;
-    color: var(--brand);
-  }
-  .page-title {
-    font-size: 1.5rem;
-    font-weight: 700;
+    font-weight: 600;
     color: var(--brand-dark);
   }
-  .text-muted {
-    color: var(--muted);
+  .eyebrow {
+    font-size: 0.875rem;
+    font-weight: 700;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--brand-dark);
+  }
+  .page-title {
+    font-size: 1.625rem;
+    font-weight: 700;
+    color: var(--foreground);
+  }
+  /* Ô biểu tượng tròn góc dùng trong thẻ lối vào, danh sách. */
+  .icon-tile {
+    display: grid;
+    width: 3rem;
+    height: 3rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: var(--radius);
+    background: var(--brand-soft);
+    color: var(--brand-dark);
+  }
+  .icon-tile svg {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  .icon-tile-accent {
+    background: var(--accent-soft);
+    color: var(--accent-text);
   }
 }

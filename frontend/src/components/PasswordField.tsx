@@ -5,11 +5,10 @@
 import { useState, type InputHTMLAttributes } from "react";
 
 import { FieldError, FieldLabel } from "@/components/FieldLabel";
-import { Icon, type IconName } from "@/components/ui/icons";
 
-type Props = { label: string; hint?: string; error?: string; optional?: boolean; icon?: IconName } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
+type Props = { label: string; hint?: string; error?: string; optional?: boolean } & Omit<InputHTMLAttributes<HTMLInputElement>, "type">;
 
-export function PasswordField({ label, hint, error, optional, required, id, icon, onKeyDown, onKeyUp, ...rest }: Props) {
+export function PasswordField({ label, hint, error, optional, required, id, onKeyDown, onKeyUp, ...rest }: Props) {
   const [visible, setVisible] = useState(false);
   const [capsLock, setCapsLock] = useState(false);
   const inputId = id ?? rest.name;
@@ -26,8 +25,7 @@ export function PasswordField({ label, hint, error, optional, required, id, icon
           {label}
         </FieldLabel>
       </label>
-      <div className={icon ? "input-group has-icon" : "input-group"}>
-        {icon ? <Icon name={icon} className="input-icon" /> : null}
+      <div className="input-group">
         <input
           id={inputId}
           className="input"

@@ -1,4 +1,4 @@
-/* CSS riêng của trang chủ. CSS dùng chung nằm ở src/styles/. */
+/* CSS riêng của trang đầu. CSS dùng chung nằm ở src/styles/. */
 .hero {
   display: flex;
   flex-direction: column;
@@ -7,25 +7,22 @@
   text-align: center;
 }
 .logo {
-  display: flex;
-  width: 5rem;
-  height: 5rem;
-  align-items: center;
-  justify-content: center;
-  border-radius: 1.5rem;
-  background: var(--brand);
-  font-size: 2.25rem;
-  box-shadow: 0 10px 15px -3px rgb(15 118 110 / 0.25);
+  width: 5.5rem;
+  height: 5.5rem;
+  filter: drop-shadow(var(--shadow-brand));
 }
 .title {
-  font-size: 1.875rem;
+  font-size: 2rem;
   font-weight: 700;
-  line-height: 1.25;
-  color: var(--brand-dark);
+  line-height: 1.2;
+  color: var(--foreground);
+}
+.titleBrand {
+  color: var(--brand);
 }
 .lead {
   font-size: 1.125rem;
-  color: #374151;
+  color: var(--muted);
 }
 .features {
   display: flex;
@@ -38,22 +35,11 @@
   display: flex;
   gap: 1rem;
   border: 1px solid var(--brand-border);
-  border-radius: 1rem;
-  background: #fff;
+  border-radius: var(--radius-lg);
+  background: var(--surface);
   padding: 1rem;
-  box-shadow: 0 1px 2px rgb(0 0 0 / 0.06);
-}
-.featureIcon {
-  display: flex;
-  width: 3rem;
-  height: 3rem;
-  flex-shrink: 0;
-  align-items: center;
-  justify-content: center;
-  border-radius: var(--radius);
-  background: var(--brand-soft);
-  font-size: 1.5rem;
+  box-shadow: var(--shadow-sm);
 }
 .featureTitle {
-  font-weight: 600;
+  font-weight: 700;
 }
