@@ -1,0 +1,95 @@
+/* CSS riêng của màn phòng và người thuê. Màu và bo góc lấy từ src/styles/tokens.css. */
+.floor {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.floorTitle {
+  font-weight: 700;
+  color: var(--brand-dark);
+}
+.room {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius);
+  background: #fff;
+  padding: 1rem;
+}
+.roomHead {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.roomCode {
+  font-weight: 700;
+}
+.badge {
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  padding: 0.125rem 0.5rem;
+  font-size: 0.875rem;
+}
+.badgeFree {
+  background: #fff;
+  border: 1px solid var(--brand-border);
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border-top: 1px solid var(--brand-border);
+  padding-top: 0.75rem;
+}
+.row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.75rem;
+}
+.vehicle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-bottom: 1px solid var(--brand-border);
+  padding: 0.5rem 0;
+}
+.vehicleForm {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+.select {
+  min-height: 2.75rem;
+  width: 100%;
+  border: 1px solid #9ca3af;
+  border-radius: var(--radius);
+  background: #fff;
+  padding: 0 0.5rem;
+  font-size: 1rem;
+}
+.secondary {
+  border: 2px solid var(--brand);
+  color: var(--brand);
+  background: #fff;
+}
+.ok {
+  border-radius: var(--radius);
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  padding: 0.75rem;
+}
+/* Nhãn nằm trên, ô nhập rộng hết dòng. */
+.panel label:has(> :global(.input)),
+.panel label:has(> select) {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.panel :global(.input) {
+  width: 100%;
+  min-width: 0;
+}
