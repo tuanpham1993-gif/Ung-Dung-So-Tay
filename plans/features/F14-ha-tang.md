@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Người làm | Lợi |
+| Người làm | Tuấn |
 | Nhánh | `feature/f14-ha-tang` (tách từ `develop`, PR vào `develop`) |
 | Đợt | 1-5 (xem `docs/PHAN-CONG.md` mục 3) |
 | Trạng thái | Chưa bắt đầu |
@@ -31,7 +31,7 @@ Người làm tính năng tự tick trong PR của mình.
 ### Test
 - [ ] Thử khôi phục bản sao lưu
 
-## Điểm nối với người còn lại
+## Điểm nối với tính năng khác
 Mọi tính năng phụ thuộc CI xanh trước khi gộp.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Người làm | Lợi |
+| Người làm | Tuấn |
 | Nhánh | `feature/f09-trang-nguoi-thue` (tách từ `develop`, PR vào `develop`) |
 | Đợt | 4 (xem `docs/PHAN-CONG.md` mục 3) |
 | Trạng thái | Chưa bắt đầu |
@@ -32,7 +32,7 @@ _Không có việc ở nhóm này._
 ### Test
 - [ ] Test người thuê gọi API phòng khác bị từ chối
 
-## Điểm nối với người còn lại
+## Điểm nối với tính năng khác
 Dùng quyền từ F01, hóa đơn từ F07, QR từ F08, sổ riêng từ F04.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)

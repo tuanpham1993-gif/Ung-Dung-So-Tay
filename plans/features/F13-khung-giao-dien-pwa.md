@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Người làm | Lợi |
+| Người làm | Tuấn |
 | Nhánh | `feature/f13-khung-giao-dien-pwa` (tách từ `develop`, PR vào `develop`) |
 | Đợt | 1 (xem `docs/PHAN-CONG.md` mục 3) |
 | Trạng thái | Đang làm |
@@ -33,7 +33,7 @@ _Không có việc ở nhóm này._
 ### Test
 - [ ] Kiểm tra thủ công: việc chính xong trong tối đa 3 thao tác
 
-## Điểm nối với người còn lại
+## Điểm nối với tính năng khác
 Mọi tính năng frontend dùng lại bộ này.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)

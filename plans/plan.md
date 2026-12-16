@@ -1,6 +1,6 @@
 # Kế hoạch – Sổ tay tài chính gia đình
 
-Kế hoạch theo từng tính năng. Phân công người và đợt: `docs/PHAN-CONG.md`. Yêu cầu: SRS và BA trong `docs/`.
+Kế hoạch theo từng tính năng. Thứ tự làm và điểm nối: `docs/PHAN-CONG.md`. Dự án do một người làm (Tuấn). Yêu cầu: SRS và BA trong `docs/`.
 
 ## Cách dùng
 1. Trước khi làm một tính năng, đọc file `features/Fxx-*.md` tương ứng và các FR/BR trong đó.
@@ -20,14 +20,14 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 | [F04](features/F04-so-chi-tieu.md) | Sổ chi tiêu (hộ và người thuê) | Tuấn | 3 | Chưa bắt đầu | 0/10 | `feature/f04-so-chi-tieu` |
 | [F05](features/F05-bao-cao-xuat-excel.md) | Báo cáo, xuất Excel | Tuấn | 4 | Chưa bắt đầu | 0/4 | `feature/f05-bao-cao-xuat-excel` |
 | [F06](features/F06-du-lieu-nha-mau.md) | Dữ liệu nhà mẫu (seed) | Tuấn | 2 | Chưa bắt đầu | 0/4 | `feature/f06-du-lieu-nha-mau` |
-| [F07](features/F07-hoa-don-thang.md) | Hóa đơn tháng | Lợi | 3 | Chưa bắt đầu | 0/13 | `feature/f07-hoa-don-thang` |
-| [F08](features/F08-thanh-toan.md) | Thanh toán, VietQR, webhook | Lợi | 4 | Chưa bắt đầu | 0/10 | `feature/f08-thanh-toan` |
-| [F09](features/F09-trang-nguoi-thue.md) | Trang người thuê | Lợi | 4 | Chưa bắt đầu | 0/7 | `feature/f09-trang-nguoi-thue` |
-| [F10](features/F10-thong-bao-nhac-no.md) | Thông báo, nhắc nợ | Lợi | 4 | Chưa bắt đầu | 0/7 | `feature/f10-thong-bao-nhac-no` |
-| [F11](features/F11-goi-dung-thu.md) | Gói, dùng thử | Lợi | 2 | Chưa bắt đầu | 0/9 | `feature/f11-goi-dung-thu` |
-| [F12](features/F12-trang-quan-tri.md) | Trang quản trị hệ thống | Lợi | 5 | Chưa bắt đầu | 0/11 | `feature/f12-trang-quan-tri` |
-| [F13](features/F13-khung-giao-dien-pwa.md) | Khung giao diện dùng chung, PWA | Lợi | 1 | Đang làm | 3/7 | `feature/f13-khung-giao-dien-pwa` |
-| [F14](features/F14-ha-tang.md) | Hạ tầng: Docker, CI, sao lưu, triển khai | Lợi | 1-5 | Chưa bắt đầu | 0/7 | `feature/f14-ha-tang` |
+| [F07](features/F07-hoa-don-thang.md) | Hóa đơn tháng | Tuấn | 3 | Chưa bắt đầu | 0/13 | `feature/f07-hoa-don-thang` |
+| [F08](features/F08-thanh-toan.md) | Thanh toán, VietQR, webhook | Tuấn | 4 | Chưa bắt đầu | 0/10 | `feature/f08-thanh-toan` |
+| [F09](features/F09-trang-nguoi-thue.md) | Trang người thuê | Tuấn | 4 | Chưa bắt đầu | 0/7 | `feature/f09-trang-nguoi-thue` |
+| [F10](features/F10-thong-bao-nhac-no.md) | Thông báo, nhắc nợ | Tuấn | 4 | Chưa bắt đầu | 0/7 | `feature/f10-thong-bao-nhac-no` |
+| [F11](features/F11-goi-dung-thu.md) | Gói, dùng thử | Tuấn | 2 | Chưa bắt đầu | 0/9 | `feature/f11-goi-dung-thu` |
+| [F12](features/F12-trang-quan-tri.md) | Trang quản trị hệ thống | Tuấn | 5 | Chưa bắt đầu | 0/11 | `feature/f12-trang-quan-tri` |
+| [F13](features/F13-khung-giao-dien-pwa.md) | Khung giao diện dùng chung, PWA | Tuấn | 1 | Đang làm | 3/7 | `feature/f13-khung-giao-dien-pwa` |
+| [F14](features/F14-ha-tang.md) | Hạ tầng: Docker, CI, sao lưu, triển khai | Tuấn | 1-5 | Chưa bắt đầu | 0/7 | `feature/f14-ha-tang` |
 
 "Việc xong" đếm các ô tick trong file tính năng, tính lúc tạo file; cập nhật khi tick.
 

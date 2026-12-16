@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Người làm | Lợi |
+| Người làm | Tuấn |
 | Nhánh | `feature/f08-thanh-toan` (tách từ `develop`, PR vào `develop`) |
 | Đợt | 4 (xem `docs/PHAN-CONG.md` mục 3) |
 | Trạng thái | Chưa bắt đầu |
@@ -34,7 +34,7 @@ Người làm tính năng tự tick trong PR của mình.
 - [ ] Test webhook đúng và sai chữ ký, giao dịch trùng
 - [ ] Test khớp chuyển khoản sai số tiền hoặc sai nội dung
 
-## Điểm nối với người còn lại
+## Điểm nối với tính năng khác
 Gọi F04 để ghi thu vào sổ; hóa đơn từ F07.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)

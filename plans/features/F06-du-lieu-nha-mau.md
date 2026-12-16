@@ -30,7 +30,7 @@ _Không có việc ở nhóm này._
 ### Test
 - [ ] Test seed chạy lặp lại không lỗi
 
-## Điểm nối với người còn lại
+## Điểm nối với tính năng khác
 Dùng bởi mọi tính năng khi nghiệm thu.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)

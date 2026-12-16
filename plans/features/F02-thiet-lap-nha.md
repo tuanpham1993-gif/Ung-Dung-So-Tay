@@ -41,8 +41,8 @@ Người làm tính năng tự tick trong PR của mình.
 - [ ] Test sinh phòng và cấu trúc linh hoạt
 - [ ] Test giá 3 cấp và lịch sử giá (đổi từ kỳ sau, hóa đơn trước không đổi)
 
-## Điểm nối với người còn lại
-Cung cấp cho Lợi: model và repository households, rooms, fee_templates, meters, billing_periods.
+## Điểm nối với tính năng khác
+Cung cấp cho tính năng khác: model và repository households, rooms, fee_templates, meters, billing_periods.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)
 - [ ] Tạo hộ 4 lầu, 10 phòng (8 cho thuê, P8 và P10 là người nhà) trong tối đa 15 phút

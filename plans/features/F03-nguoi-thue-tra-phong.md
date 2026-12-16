@@ -21,7 +21,7 @@ Người làm tính năng tự tick trong PR của mình.
 
 ### Backend
 - [ ] FR-ROOM-02 người thuê: tên, số điện thoại, số người, xe theo loại, ngày vào, tiền cọc
-- [ ] `tenancy_service.get_active_tenancy(room_id)`, `get_tenancy_for_period(room_id, period)` (điểm nối cho Lợi)
+- [ ] `tenancy_service.get_active_tenancy(room_id)`, `get_tenancy_for_period(room_id, period)` (điểm nối cho tính năng khác)
 - [ ] FR-ROOM-09 ghi ngày báo trả phòng, tạo hóa đơn cuối kỳ (gọi `billing_service.create_final_invoice`)
 - [ ] Kiểm tra điều kiện hoàn cọc theo cài đặt của hộ (BR-20), đề xuất hoàn hoặc không hoàn
 - [ ] Du di: bắt buộc ghi chú, ghi audit log
@@ -37,8 +37,8 @@ Người làm tính năng tự tick trong PR của mình.
 - [ ] Test không hoàn: báo trước 10 ngày; ở 4 tháng; du di có ghi chú và audit log
 - [ ] Test số ngày ở: vào ngày 10, trả ngày 25 cùng tháng là 15 ngày
 
-## Điểm nối với người còn lại
-Dùng của Lợi: `billing_service.create_final_invoice(tenancy_id)`, `get_outstanding_by_tenancy(tenancy_id)`.
+## Điểm nối với tính năng khác
+Dùng từ tính năng khác: `billing_service.create_final_invoice(tenancy_id)`, `get_outstanding_by_tenancy(tenancy_id)`.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)
 - [ ] Ở 8 tháng, báo trước 30 ngày, cọc 2.800.000đ, hóa đơn cuối kỳ còn nợ 422.000đ: app đề xuất hoàn 2.378.000đ
