@@ -65,3 +65,71 @@ class UtilityBillOut(BaseModel):
     total_kwh: int
     image_url: str | None
     average_unit_price: int  # BR-14, làm tròn về đồng để hiển thị
+
+
+class UtilityVarianceOut(BaseModel):
+    """BR-21: chênh lệch = tiền hóa đơn điện lực chung − tổng tiền điện thu từ hóa đơn phòng của kỳ."""
+
+    bill_total: int
+    collected_from_rooms: int
+    variance: int
+
+
+class InvoiceLineOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    fee_template_id: int | None
+    label: str
+    quantity: int
+    unit_price: int
+    days: int | None
+    period_days: int | None
+    amount: int
+    meta: dict | None
+
+
+class InvoiceOut(BaseModel):
+    id: int
+    period_id: int
+    room_id: int
+    room_code: str
+    tenancy_id: int
+    tenant_name: str
+    kind: str
+    adjusts_invoice_id: int | None
+    status: str
+    display_status: str  # như status, thêm "overdue" khi quá hạn mà chưa trả đủ (BR-04)
+    subtotal: int
+    rounding_adjustment: int
+    total: int
+    paid_amount: int
+    due_date: date | None
+    sent_at: str | None
+    warnings: list[str]
+    note: str | None
+    lines: list[InvoiceLineOut]
+
+
+class SkippedRoom(BaseModel):
+    room_id: int
+    room_code: str
+    reason: str
+
+
+class GenerateResult(BaseModel):
+    invoices: list[InvoiceOut]
+    skipped: list[SkippedRoom]
+
+
+class SendAllResult(BaseModel):
+    sent: list[InvoiceOut]
+    not_ready: list[InvoiceOut]
+
+
+class AdjustmentIn(BaseModel):
+    """Bản điều chỉnh của hóa đơn đã gửi (BR-03): số tiền âm là giảm, dương là thu thêm."""
+
+    label: str = Field(min_length=1, max_length=200)
+    amount: int = Field(ge=-(10**10), le=10**10)
+    note: str = Field(min_length=1, max_length=1000)

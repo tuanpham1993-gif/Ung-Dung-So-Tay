@@ -75,6 +75,7 @@ def upgrade() -> None:
     sa.Column('transfer_code', sa.String(length=40), nullable=True),
     sa.Column('sent_at', sa.DateTime(timezone=True), nullable=True),
     sa.Column('note', sa.Text(), nullable=True),
+    sa.Column('warnings', postgresql.JSONB(astext_type=sa.Text()), nullable=True),
     sa.Column('created_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.Column('updated_at', sa.DateTime(timezone=True), server_default=sa.text('now()'), nullable=False),
     sa.CheckConstraint("(kind = 'adjustment') = (adjusts_invoice_id IS NOT NULL)", name='ck_invoices_adjustment'),

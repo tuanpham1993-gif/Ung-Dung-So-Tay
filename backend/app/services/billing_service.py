@@ -1,17 +1,33 @@
 """Kỳ, chỉ số, hóa đơn điện lực, tạo và gửi hóa đơn.
 
 Yêu cầu: FR-ROOM-01, 03, 04, 11, BR-01, BR-03, BR-04, BR-08, BR-14, BR-15, BR-21. Phụ trách: Tuấn.
-Phần này (F07 PR 1): kỳ theo ngày chốt của hộ, nhập chỉ số (BR-01), hóa đơn điện lực (BR-14).
-Tạo, xem trước, gửi hóa đơn làm ở PR 2.
+Gồm: kỳ theo ngày chốt của hộ, nhập chỉ số (BR-01), hóa đơn điện lực (BR-14), lập/xem/gửi hóa đơn,
+bản điều chỉnh (BR-03), nợ theo lượt thuê. Hóa đơn cuối kỳ khi trả phòng: làm cùng F03 phần 2.
 """
 
-from datetime import date
+from calendar import monthrange
+from datetime import UTC, date, datetime, timedelta
 
 from app.core.errors import AppError, not_found
 from app.models import BillingPeriod, Meter, MeterReading, UtilityBill
 from app.repositories.billing_repository import BillingRepository
-from app.schemas.billing import MeterReadingIn, MeterReadingRow, PeriodOut, UtilityBillIn, UtilityBillOut
+from app.schemas.billing import (
+    AdjustmentIn,
+    GenerateResult,
+    InvoiceLineOut,
+    InvoiceOut,
+    MeterReadingIn,
+    MeterReadingRow,
+    PeriodOut,
+    SendAllResult,
+    SkippedRoom,
+    UtilityBillIn,
+    UtilityBillOut,
+    UtilityVarianceOut,
+)
 from app.services import billing_calculator as calc
+from app.services import invoice_builder as ib
+from app.services.pricing import FeeScope, PriceRow, RoomRef, fee_applies, resolve_unit_price
 
 
 class BillingService:
@@ -186,3 +202,441 @@ class BillingService:
         )
         self.repo.commit()
         return self._bill_out(bill)
+
+    # =====================================================================
+    # Lập hóa đơn (FR-ROOM-04, BR-03, BR-04, BR-08, BR-13..BR-18)
+    # =====================================================================
+    def _period_of_day(self, hid: int, day: date) -> BillingPeriod:
+        """Kỳ chứa một ngày, theo ngày chốt của hộ."""
+        house = self.repo.get_household(hid)
+        if house is None or house.closing_day is None:
+            raise AppError(409, "Hộ chưa cài ngày chốt số, hãy cài trong phần chu kỳ thu tiền")
+        start, _ = calc.period_bounds(day.year, day.month, house.closing_day)
+        year, month = (day.year, day.month)
+        if day < start:
+            year, month = (year - 1, 12) if month == 1 else (year, month - 1)
+        return self.get_or_create_period(hid, year, month)
+
+    def _next_period(self, hid: int, period: BillingPeriod) -> BillingPeriod:
+        year, month = (period.year + 1, 1) if period.month == 12 else (period.year, period.month + 1)
+        return self.get_or_create_period(hid, year, month)
+
+    def _context(self, hid: int, meter_period: BillingPeriod | None, people: dict[int, int]) -> dict:
+        """Nạp một lần mọi thứ cần để lập hóa đơn cho cả kỳ (tránh truy vấn lặp theo từng phòng, NFR-01)."""
+        house = self.repo.get_household(hid)
+        meters = {m.id: m for m in self.repo.list_active_meters(hid)}
+        readings = {}
+        bills = {}
+        if meter_period is not None:
+            readings = {r.meter_id: r for r in self.repo.readings_of_period(hid, meter_period.id)}
+            bills = {b.meter_id: b for b in self.repo.utility_bills_of_period(hid, meter_period.id)}
+        meter_rooms = [mr for mr in self.repo.meter_rooms(hid) if mr.meter_id in meters]
+        rooms = {r.id: r for r in self.repo.all_rooms(hid)}
+        return {
+            "house": house,
+            "fees": self.repo.fee_templates(hid),
+            "prices": price_rows_by_template(self.repo.fee_prices(hid)),
+            "room_fees": {(rf.room_id, rf.fee_template_id): rf.enabled for rf in self.repo.room_fees(hid)},
+            "meters": meters,
+            "meter_rooms": meter_rooms,
+            "readings": readings,
+            "bills": bills,
+            "rooms": rooms,
+            "people": people,
+            "vehicle_types": {v.id: v for v in self.repo.vehicle_types(hid)},
+        }
+
+    @staticmethod
+    def _fees_for_room(ctx: dict, room, price_day: date) -> list[ib.FeeInput]:
+        ref = RoomRef(room.id, room.building_id, room.floor_id, room.type)
+        out = []
+        for f in ctx["fees"]:
+            scope = FeeScope(f.scope_type, f.building_id, f.floor_id)
+            if not fee_applies(scope, ref, ctx["room_fees"].get((room.id, f.id))):
+                continue
+            price = resolve_unit_price(ctx["prices"].get(f.id, []), ref, price_day)
+            out.append(ib.FeeInput(f.id, f.name, f.calc_method, f.meter_type, f.prorate, price, f.sort_order))
+        return out
+
+    @staticmethod
+    def _meter_shares(ctx: dict, room_id: int) -> list[ib.MeterShare]:
+        shares = []
+        for mr in [x for x in ctx["meter_rooms"] if x.room_id == room_id]:
+            meter = ctx["meters"][mr.meter_id]
+            members = [x for x in ctx["meter_rooms"] if x.meter_id == meter.id]
+
+            def weight(x, meter=meter):
+                room = ctx["rooms"].get(x.room_id)
+                people = ctx["people"].get(x.room_id, 1 if room is not None and room.type == "family" else 0)
+                return ib.split_weight(meter.split_method, people, x.ratio_bp)
+
+            total = sum(weight(x) for x in members) if meter.kind == "shared" else 1
+            mine = weight(mr) if meter.kind == "shared" else 1
+            r = ctx["readings"].get(meter.id)
+            usage = None
+            if r is not None:
+                usage = calc.meter_usage(r.previous_reading, r.reading, r.old_meter_end, r.new_meter_start)
+            if total <= 0 or mine <= 0:
+                continue
+            shares.append(
+                ib.MeterShare(
+                    meter.id,
+                    meter.name,
+                    meter.meter_type,
+                    meter.pricing_mode,
+                    usage,
+                    mine,
+                    total,
+                    r.previous_reading if r else None,
+                    r.reading if r else None,
+                )
+            )
+        return shares
+
+    def _vehicles(self, ctx: dict, vehicles, span: ib.Span) -> list[ib.VehicleInput]:
+        counts: dict[int, int] = {}
+        for v in vehicles:
+            if v.start_date < span.end and (v.end_date is None or v.end_date > span.start):
+                counts[v.vehicle_type_id] = counts.get(v.vehicle_type_id, 0) + 1
+        out = []
+        for type_id, count in sorted(counts.items()):
+            vt = ctx["vehicle_types"].get(type_id)
+            if vt is not None:
+                out.append(ib.VehicleInput(vt.name, vt.monthly_price, count))
+        return out
+
+    def _build(
+        self,
+        ctx: dict,
+        room,
+        tenancy,
+        vehicles,
+        rent_period: BillingPeriod | None,
+        rent_span: ib.Span | None,
+        meter_period: BillingPeriod | None,
+    ) -> ib.Built:
+        built = ib.Built()
+        if rent_period is not None and rent_span is not None:
+            period_days = (rent_period.end_date - rent_period.start_date).days + 1
+            fees = self._fees_for_room(ctx, room, rent_period.start_date)
+            part = ib.fixed_fee_lines(
+                fees, rent_span, period_days, tenancy.people_count, self._vehicles(ctx, vehicles, rent_span)
+            )
+            built.lines += part.lines
+            built.warnings += part.warnings
+        if meter_period is not None:
+            fees = self._fees_for_room(ctx, room, meter_period.start_date)
+            shares = self._meter_shares(ctx, room.id)
+            house_bill = ctx["bills"].get(None)
+            # hóa đơn điện lực riêng của đồng hồ (nếu có) ưu tiên hơn hóa đơn chung cả nhà
+            per_meter = [ctx["bills"].get(s.meter_id) for s in shares if s.pricing_mode == "utility_bill"]
+            bill = next((b for b in per_meter if b is not None), house_bill)
+            bill_in = ib.UtilityBillInput(bill.total_amount, bill.total_kwh) if bill else None
+            part = ib.meter_fee_lines(fees, shares, bill_in)
+            built.lines += part.lines
+            built.warnings += part.warnings
+        return built
+
+    def _due_date(self, house, issue_day: date) -> date | None:
+        if house.due_day is None:
+            return None
+        due = date(issue_day.year, issue_day.month, min(house.due_day, monthrange(issue_day.year, issue_day.month)[1]))
+        if due < issue_day:
+            ny, nm = (issue_day.year + 1, 1) if issue_day.month == 12 else (issue_day.year, issue_day.month + 1)
+            due = date(ny, nm, min(house.due_day, monthrange(ny, nm)[1]))
+        return due
+
+    def _save_draft(self, hid: int, invoice, built: ib.Built, rounding: str, **create_fields):
+        subtotal, adjust, total = ib.totals(built.lines, rounding)
+        fields = {"subtotal": subtotal, "rounding_adjustment": adjust, "total": total, "warnings": built.warnings}
+        if invoice is None:
+            invoice = self.repo.add_invoice(hid, status="draft", **create_fields, **fields)
+        else:
+            for key, value in {**create_fields, **fields}.items():
+                setattr(invoice, key, value)
+        lines = [
+            {
+                "fee_template_id": ln.fee_template_id,
+                "label": ln.label,
+                "quantity": ln.quantity,
+                "unit_price": ln.unit_price,
+                "days": ln.days,
+                "period_days": ln.period_days,
+                "amount": ln.amount,
+                "meta": ln.meta,
+                "sort_order": ln.sort_order,
+            }
+            for ln in built.lines
+        ]
+        self.repo.replace_lines(hid, invoice, lines)
+        return invoice
+
+    def generate(self, hid: int, user_id: int, year: int, month: int, today: date) -> GenerateResult:
+        """Tạo/cập nhật hóa đơn Nháp cho mọi phòng cho thuê của kỳ (BR-08). Bấm lại không sinh trùng.
+
+        Hóa đơn kỳ P lập vào ngày chốt kết thúc P, cho lượt thuê còn ở sau ngày cuối của P:
+        - thu cuối kỳ (postpaid): tiền phòng và phí cố định của P (tính theo ngày nếu vào giữa kỳ) + điện nước P;
+        - thu trước (prepaid): phí cố định của kỳ sau P (tính theo ngày nếu đã báo trả phòng) + điện nước P.
+        Lượt thuê kết thúc trong P dùng hóa đơn cuối kỳ khi trả phòng.
+        """
+        period = self.get_or_create_period(hid, year, month)
+        if period.status != "open":
+            raise AppError(409, "Kỳ này đã khóa")
+        issue_day = period.end_date + timedelta(days=1)
+        if issue_day > today + timedelta(days=31):
+            raise AppError(422, "Chưa tới kỳ này, chưa lập hóa đơn được")
+        house = self.repo.get_household(hid)
+        prepaid = house.collect_mode == "prepaid"
+        rent_period = self._next_period(hid, period) if prepaid else period
+
+        tenancies = [t for t in self.repo.tenancies_overlapping(hid, period.end_date, period.end_date)]
+        by_room = {t.room_id: t for t in tenancies}
+        vehicles = self.repo.vehicles_of(hid, [t.id for t in tenancies])
+        ctx = self._context(hid, period, {t.room_id: t.people_count for t in tenancies})
+
+        invoices, skipped = [], []
+        for room in self.repo.rental_rooms(hid):
+            tenancy = by_room.get(room.id)
+            if tenancy is None:
+                skipped.append(SkippedRoom(room_id=room.id, room_code=room.code, reason="Phòng trống trong kỳ"))
+                continue
+            existing = self.repo.get_monthly_invoice(hid, room.id, period.id)
+            if existing is not None and existing.status != "draft":
+                skipped.append(SkippedRoom(room_id=room.id, room_code=room.code, reason="Hóa đơn đã gửi"))
+                continue
+            end = tenancy.end_date or date.max
+            if prepaid:
+                span = ib.Span(max(tenancy.start_date, rent_period.start_date), min(end, rent_period.end_date + ONE))
+            else:
+                span = ib.Span(max(tenancy.start_date, period.start_date), period.end_date + ONE)
+            mine = [v for v in vehicles if v.tenancy_id == tenancy.id]
+            built = self._build(ctx, room, tenancy, mine, rent_period, span, period)
+            inv = self._save_draft(
+                hid,
+                existing,
+                built,
+                house.rounding,
+                period_id=period.id,
+                room_id=room.id,
+                tenancy_id=tenancy.id,
+                kind="monthly",
+                due_date=self._due_date(house, issue_day),
+            )
+            invoices.append(inv)
+        self.repo.add_audit_log(
+            hid,
+            user_id,
+            "generate_invoices",
+            "invoices",
+            None,
+            after={"period": f"{year}-{month:02d}", "count": len(invoices)},
+        )
+        self.repo.commit()
+        return GenerateResult(invoices=self._outs(hid, invoices, today), skipped=skipped)
+
+    def move_in_invoice(self, hid: int, user_id: int, tenancy_id: int, today: date) -> InvoiceOut:
+        """Kiểu thu trước: hóa đơn lúc vào ở, thu phí cố định từ ngày vào đến hết kỳ (tính theo ngày)."""
+        tenancy = self.repo.get_tenancy(hid, tenancy_id)
+        if tenancy is None:
+            raise not_found("Không tìm thấy lượt thuê")
+        house = self.repo.get_household(hid)
+        if house.collect_mode != "prepaid":
+            raise AppError(
+                409, "Hộ thu tiền cuối kỳ: tiền phòng tháng đầu nằm trong hóa đơn kỳ, không lập hóa đơn vào ở"
+            )
+        existing = self.repo.get_tenancy_invoice(hid, tenancy.id, "move_in")
+        if existing is not None and existing.status != "draft":
+            return self._outs(hid, [existing], today)[0]
+        period = self._period_of_day(hid, tenancy.start_date)
+        room = self.repo.get_room(hid, tenancy.room_id)
+        end = tenancy.end_date or date.max
+        span = ib.Span(tenancy.start_date, min(end, period.end_date + ONE))
+        ctx = self._context(hid, None, {room.id: tenancy.people_count})
+        built = self._build(ctx, room, tenancy, self.repo.vehicles_of(hid, [tenancy.id]), period, span, None)
+        inv = self._save_draft(
+            hid,
+            existing,
+            built,
+            house.rounding,
+            period_id=period.id,
+            room_id=room.id,
+            tenancy_id=tenancy.id,
+            kind="move_in",
+            due_date=tenancy.start_date,
+        )
+        self.repo.add_audit_log(hid, user_id, "move_in_invoice", "invoices", inv.id, after={"total": inv.total})
+        self.repo.commit()
+        return self._outs(hid, [inv], today)[0]
+
+    # --- xem, gửi, điều chỉnh ---
+    def _outs(self, hid: int, invoices, today: date) -> list[InvoiceOut]:
+        lines = self.repo.lines_of(hid, [i.id for i in invoices])
+        rooms = {r.id: r for r in self.repo.all_rooms(hid)} if invoices else {}
+        names = {}
+        out = []
+        for inv in invoices:
+            if inv.tenancy_id not in names:
+                t = self.repo.get_tenancy(hid, inv.tenancy_id)
+                names[inv.tenancy_id] = t.display_name if t else ""
+            overdue = (
+                inv.status in ("sent", "partially_paid")
+                and inv.due_date is not None
+                and inv.due_date < today
+                and inv.paid_amount < inv.total
+            )
+            out.append(
+                InvoiceOut(
+                    id=inv.id,
+                    period_id=inv.period_id,
+                    room_id=inv.room_id,
+                    room_code=rooms[inv.room_id].code if inv.room_id in rooms else "",
+                    tenancy_id=inv.tenancy_id,
+                    tenant_name=names[inv.tenancy_id],
+                    kind=inv.kind,
+                    adjusts_invoice_id=inv.adjusts_invoice_id,
+                    status=inv.status,
+                    display_status="overdue" if overdue else inv.status,
+                    subtotal=inv.subtotal,
+                    rounding_adjustment=inv.rounding_adjustment,
+                    total=inv.total,
+                    paid_amount=inv.paid_amount,
+                    due_date=inv.due_date,
+                    sent_at=inv.sent_at.isoformat() if inv.sent_at else None,
+                    warnings=list(inv.warnings or []),
+                    note=inv.note,
+                    lines=[InvoiceLineOut.model_validate(ln) for ln in lines if ln.invoice_id == inv.id],
+                )
+            )
+        return out
+
+    def list_invoices(self, hid: int, year: int, month: int, today: date) -> list[InvoiceOut]:
+        period = self.get_or_create_period(hid, year, month)
+        out = self._outs(hid, self.repo.invoices_of_period(hid, period.id), today)
+        self.repo.commit()
+        return out
+
+    def get_invoice(self, hid: int, invoice_id: int, today: date) -> InvoiceOut:
+        inv = self.repo.get_invoice(hid, invoice_id)
+        if inv is None:
+            raise not_found("Không tìm thấy hóa đơn")
+        return self._outs(hid, [inv], today)[0]
+
+    def _send(self, hid: int, user_id: int, inv, now: datetime) -> None:
+        inv.status = "sent"
+        inv.sent_at = now
+        self.repo.add_audit_log(
+            hid,
+            user_id,
+            "send_invoice",
+            "invoices",
+            inv.id,
+            before={"status": "draft"},
+            after={"status": "sent", "total": inv.total},
+        )
+
+    def send(self, hid: int, user_id: int, invoice_id: int, today: date) -> InvoiceOut:
+        inv = self.repo.get_invoice(hid, invoice_id, for_update=True)
+        if inv is None:
+            raise not_found("Không tìm thấy hóa đơn")
+        if inv.status != "draft":
+            raise AppError(409, "Hóa đơn đã gửi rồi")
+        if inv.warnings:
+            raise AppError(409, "Chưa gửi được: " + "; ".join(inv.warnings))
+        self._send(hid, user_id, inv, datetime.now(UTC))
+        self.repo.commit()
+        return self._outs(hid, [inv], today)[0]
+
+    def send_all(self, hid: int, user_id: int, year: int, month: int, today: date) -> SendAllResult:
+        """Gửi mọi hóa đơn Nháp đã đủ dữ liệu của kỳ; hóa đơn còn cảnh báo giữ ở Nháp (BR-14)."""
+        period = self.get_or_create_period(hid, year, month)
+        now = datetime.now(UTC)
+        sent, not_ready = [], []
+        for inv in self.repo.invoices_of_period(hid, period.id):
+            if inv.status != "draft":
+                continue
+            locked = self.repo.get_invoice(hid, inv.id, for_update=True)
+            if locked.warnings:
+                not_ready.append(locked)
+                continue
+            self._send(hid, user_id, locked, now)
+            sent.append(locked)
+        self.repo.commit()
+        return SendAllResult(sent=self._outs(hid, sent, today), not_ready=self._outs(hid, not_ready, today))
+
+    def add_adjustment(self, hid: int, user_id: int, invoice_id: int, data: AdjustmentIn, today: date) -> InvoiceOut:
+        """BR-03: hóa đơn đã gửi không sửa; tạo bản điều chỉnh (Nháp) trỏ về hóa đơn gốc, gửi như hóa đơn thường."""
+        original = self.repo.get_invoice(hid, invoice_id, for_update=True)
+        if original is None:
+            raise not_found("Không tìm thấy hóa đơn")
+        if original.status == "draft":
+            raise AppError(409, "Hóa đơn còn Nháp: lập lại hóa đơn thay vì điều chỉnh")
+        if original.kind == "adjustment":
+            raise AppError(409, "Hãy điều chỉnh trên hóa đơn gốc")
+        note = data.note.strip()
+        if not note:
+            raise AppError(422, "Điều chỉnh phải ghi lý do")
+        line = ib.Line(None, data.label.strip(), 1, data.amount, data.amount)
+        inv = self._save_draft(
+            hid,
+            None,
+            ib.Built(lines=[line]),
+            "none",
+            period_id=original.period_id,
+            room_id=original.room_id,
+            tenancy_id=original.tenancy_id,
+            kind="adjustment",
+            adjusts_invoice_id=original.id,
+            due_date=original.due_date,
+            note=note,
+        )
+        self.repo.add_audit_log(
+            hid,
+            user_id,
+            "adjust_invoice",
+            "invoices",
+            original.id,
+            after={"adjustment_id": inv.id, "amount": data.amount, "note": note},
+        )
+        self.repo.commit()
+        return self._outs(hid, [inv], today)[0]
+
+    # --- điểm nối cho tính năng khác ---
+    def get_outstanding_by_tenancy(self, hid: int, tenancy_id: int) -> int:
+        """Nợ còn lại của lượt thuê: Σ (tổng − đã trả) các hóa đơn đã gửi chưa trả đủ (gồm bản điều chỉnh)."""
+        return sum(
+            inv.total - inv.paid_amount
+            for inv in self.repo.invoices_of_tenancy(hid, tenancy_id)
+            if inv.status in ("sent", "partially_paid")
+        )
+
+    def utility_variance(self, hid: int, year: int, month: int) -> UtilityVarianceOut | None:
+        """BR-21: chênh lệch của hóa đơn điện lực chung so với tiền điện đã lập trên hóa đơn phòng của kỳ."""
+        period = self.get_or_create_period(hid, year, month)
+        bill = self.repo.get_utility_bill(hid, period.id, None)
+        if bill is None:
+            self.repo.commit()
+            return None
+        invoices = [i for i in self.repo.invoices_of_period(hid, period.id) if i.kind in ("monthly", "final")]
+        collected = sum(
+            ln.amount
+            for ln in self.repo.lines_of(hid, [i.id for i in invoices])
+            if ln.meta and ln.meta.get("meter_type") == "electric"
+        )
+        self.repo.commit()
+        return UtilityVarianceOut(
+            bill_total=bill.total_amount,
+            collected_from_rooms=collected,
+            variance=calc.electricity_difference(bill.total_amount, collected),
+        )
+
+
+ONE = timedelta(days=1)
+
+
+def price_rows_by_template(rows) -> dict[int, list[PriceRow]]:
+    out: dict[int, list[PriceRow]] = {}
+    for r in rows:
+        out.setdefault(r.fee_template_id, []).append(
+            PriceRow(r.unit_price, r.effective_from, r.building_id, r.floor_id, r.room_id)
+        )
+    return out

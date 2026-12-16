@@ -94,6 +94,8 @@ class Invoice(TimestampMixin, Base):
     transfer_code: Mapped[str | None] = mapped_column(String(40), unique=True)  # nội dung chuyển khoản (F08)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     note: Mapped[str | None] = mapped_column(Text)
+    # Lý do chưa gửi được (thiếu chỉ số, thiếu hóa đơn điện lực, chưa có giá...). Rỗng mới được gửi (BR-14).
+    warnings: Mapped[list | None] = mapped_column(JSONB)
 
 
 class InvoiceLine(TimestampMixin, Base):

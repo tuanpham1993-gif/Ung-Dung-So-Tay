@@ -4,10 +4,28 @@ Yêu cầu: FR-ROOM-01, 03, 04, 11, BR-01, BR-03, BR-04, BR-08, BR-14, BR-15, BR
 Mọi truy vấn PHẢI lọc theo household_id của người gọi.
 """
 
-from sqlalchemy import select
+from datetime import date
+
+from sqlalchemy import delete, or_, select
 from sqlalchemy.exc import IntegrityError
 
-from app.models import BillingPeriod, Household, Invoice, Meter, MeterReading, UtilityBill
+from app.models import (
+    BillingPeriod,
+    FeePriceHistory,
+    FeeTemplate,
+    Household,
+    Invoice,
+    InvoiceLine,
+    Meter,
+    MeterReading,
+    MeterRoom,
+    Room,
+    RoomFee,
+    Tenancy,
+    TenancyVehicle,
+    UtilityBill,
+    VehicleType,
+)
 from app.repositories.base import BaseRepository
 
 
@@ -113,3 +131,108 @@ class BillingRepository(BaseRepository):
         self.db.add(obj)
         self.db.flush()
         return obj
+
+    # --- dữ liệu để lập hóa đơn (nạp một lần cho cả kỳ) ---
+    def rental_rooms(self, hid: int) -> list[Room]:
+        stmt = select(Room).where(Room.household_id == hid, Room.type == "rental")
+        return list(self.db.scalars(stmt.order_by(Room.sort_order, Room.id)))
+
+    def all_rooms(self, hid: int) -> list[Room]:
+        return list(self.db.scalars(select(Room).where(Room.household_id == hid)))
+
+    def get_room(self, hid: int, room_id: int) -> Room | None:
+        return self.db.scalars(select(Room).where(Room.household_id == hid, Room.id == room_id)).first()
+
+    def tenancies_overlapping(self, hid: int, start: date, end_inclusive: date) -> list[Tenancy]:
+        """Lượt thuê có ở ít nhất một ngày trong [start, end_inclusive] (ngày trả phòng không tính là ngày ở)."""
+        stmt = select(Tenancy).where(
+            Tenancy.household_id == hid,
+            Tenancy.start_date <= end_inclusive,
+            or_(Tenancy.end_date.is_(None), Tenancy.end_date > start),
+        )
+        return list(self.db.scalars(stmt))
+
+    def get_tenancy(self, hid: int, tenancy_id: int) -> Tenancy | None:
+        return self.db.scalars(select(Tenancy).where(Tenancy.household_id == hid, Tenancy.id == tenancy_id)).first()
+
+    def vehicles_of(self, hid: int, tenancy_ids: list[int]) -> list[TenancyVehicle]:
+        if not tenancy_ids:
+            return []
+        stmt = select(TenancyVehicle).where(
+            TenancyVehicle.household_id == hid, TenancyVehicle.tenancy_id.in_(tenancy_ids)
+        )
+        return list(self.db.scalars(stmt))
+
+    def vehicle_types(self, hid: int) -> list[VehicleType]:
+        return list(self.db.scalars(select(VehicleType).where(VehicleType.household_id == hid)))
+
+    def fee_templates(self, hid: int) -> list[FeeTemplate]:
+        stmt = select(FeeTemplate).where(FeeTemplate.household_id == hid, FeeTemplate.active.is_(True))
+        return list(self.db.scalars(stmt.order_by(FeeTemplate.sort_order, FeeTemplate.id)))
+
+    def fee_prices(self, hid: int) -> list[FeePriceHistory]:
+        return list(self.db.scalars(select(FeePriceHistory).where(FeePriceHistory.household_id == hid)))
+
+    def room_fees(self, hid: int) -> list[RoomFee]:
+        return list(self.db.scalars(select(RoomFee).where(RoomFee.household_id == hid)))
+
+    def meter_rooms(self, hid: int) -> list[MeterRoom]:
+        return list(self.db.scalars(select(MeterRoom).where(MeterRoom.household_id == hid)))
+
+    # --- hóa đơn ---
+    def get_invoice(self, hid: int, invoice_id: int, for_update: bool = False) -> Invoice | None:
+        stmt = select(Invoice).where(Invoice.household_id == hid, Invoice.id == invoice_id)
+        if for_update:
+            stmt = stmt.with_for_update()
+        return self.db.scalars(stmt).first()
+
+    def get_monthly_invoice(self, hid: int, room_id: int, period_id: int) -> Invoice | None:
+        stmt = (
+            select(Invoice)
+            .where(
+                Invoice.household_id == hid,
+                Invoice.room_id == room_id,
+                Invoice.period_id == period_id,
+                Invoice.kind == "monthly",
+            )
+            .with_for_update()
+        )
+        return self.db.scalars(stmt).first()
+
+    def get_tenancy_invoice(self, hid: int, tenancy_id: int, kind: str) -> Invoice | None:
+        stmt = (
+            select(Invoice)
+            .where(Invoice.household_id == hid, Invoice.tenancy_id == tenancy_id, Invoice.kind == kind)
+            .with_for_update()
+        )
+        return self.db.scalars(stmt).first()
+
+    def invoices_of_period(self, hid: int, period_id: int) -> list[Invoice]:
+        stmt = select(Invoice).where(Invoice.household_id == hid, Invoice.period_id == period_id)
+        return list(self.db.scalars(stmt.order_by(Invoice.room_id, Invoice.id)))
+
+    def invoices_of_tenancy(self, hid: int, tenancy_id: int) -> list[Invoice]:
+        stmt = select(Invoice).where(Invoice.household_id == hid, Invoice.tenancy_id == tenancy_id)
+        return list(self.db.scalars(stmt.order_by(Invoice.id)))
+
+    def lines_of(self, hid: int, invoice_ids: list[int]) -> list[InvoiceLine]:
+        if not invoice_ids:
+            return []
+        stmt = select(InvoiceLine).where(InvoiceLine.household_id == hid, InvoiceLine.invoice_id.in_(invoice_ids))
+        return list(self.db.scalars(stmt.order_by(InvoiceLine.invoice_id, InvoiceLine.sort_order, InvoiceLine.id)))
+
+    def add_invoice(self, hid: int, **fields) -> Invoice:
+        obj = Invoice(household_id=hid, **fields)
+        self.db.add(obj)
+        self.db.flush()
+        return obj
+
+    def replace_lines(self, hid: int, invoice: Invoice, lines: list[dict]) -> None:
+        """Chỉ dùng cho hóa đơn Nháp: hóa đơn đã gửi không sửa (BR-03)."""
+        assert invoice.status == "draft"
+        self.db.execute(
+            delete(InvoiceLine).where(InvoiceLine.household_id == hid, InvoiceLine.invoice_id == invoice.id)
+        )
+        for fields in lines:
+            self.db.add(InvoiceLine(household_id=hid, invoice_id=invoice.id, **fields))
+        self.db.flush()
