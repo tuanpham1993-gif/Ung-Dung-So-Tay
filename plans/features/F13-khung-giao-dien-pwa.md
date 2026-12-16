@@ -55,5 +55,9 @@ Mọi tính năng frontend dùng lại bộ này.
   - Xem thử mùa khác: thêm `?hieu-ung=noel` (hoặc `tet-duong-lich`, `tet-nguyen-dan`, `binh-thuong`) vào địa chỉ.
 - **Tình huống lỗi đã tính:** máy đặt giảm chuyển động → mặc định tắt; Safari riêng tư chặn localStorage → không lỗi, chỉ không nhớ lựa chọn; giờ máy sai múi → vẫn lấy ngày Việt Nam; mở app qua nửa đêm → tính lại mỗi phút và khi quay lại tab; tab ẩn → dừng vẽ cho đỡ pin; dựng ở máy chủ chưa biết lựa chọn → không vẽ gì để tránh lệch khi hydrate; tháng Chạp nhuận → mốc 23 tính theo tháng ngay trước Tết; service worker còn giữ CSS cũ → đổi tên bộ nhớ đệm sang `v3`.
 
+## Trang chủ hai sổ tay (thêm 16/12/2026, anh Tuấn duyệt ảnh demo)
+- [x] `/chu-nha` là trang chủ: thẻ lớn "Sổ tay cho thuê" và "Sổ tay chi tiêu". Chủ nhà chưa thiết lập nhà → nút "Bắt đầu" vào đăng ký nhà; đã thiết lập (hoặc là người nhà) → vào `/chu-nha/cho-thue` (lối vào phòng, thiết lập cũ). Sổ tay chi tiêu dẫn tới `/chu-nha/chi-tieu` (404 tới F04).
+- [x] Test chọn đường dẫn và tên gọi (`book-status.test.ts`)
+
 ## Ghi chú
 Quy tắc CSS: frontend/src/styles/README.md.

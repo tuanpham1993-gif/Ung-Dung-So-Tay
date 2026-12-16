@@ -1,0 +1,147 @@
+.books {
+  display: grid;
+  gap: 1rem;
+}
+@media (min-width: 768px) {
+  .books {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+}
+.book {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  overflow: hidden;
+  border-radius: var(--radius-lg);
+  padding: 1.5rem;
+  text-decoration: none;
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+}
+.book:hover {
+  transform: translateY(-2px);
+}
+.book:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.rental {
+  background: linear-gradient(150deg, var(--brand) 0%, var(--brand-dark) 100%);
+  color: var(--on-brand);
+  box-shadow: var(--shadow-brand);
+}
+.spending {
+  background: var(--surface);
+  color: var(--foreground);
+  border: 1px solid var(--brand-border);
+  box-shadow: var(--shadow-md);
+}
+.watermark {
+  position: absolute;
+  top: 0.5rem;
+  right: -1.5rem;
+  width: 9rem;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  opacity: 0.12;
+  pointer-events: none;
+}
+.tile {
+  display: grid;
+  width: 3.25rem;
+  height: 3.25rem;
+  place-items: center;
+  border-radius: var(--radius);
+  background: color-mix(in srgb, var(--on-brand) 16%, transparent);
+}
+.tile svg {
+  width: 1.6rem;
+  height: 1.6rem;
+}
+.tileAccent {
+  background: var(--accent-soft);
+  color: var(--accent-text);
+}
+.name {
+  font-size: 1.5rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+.desc {
+  font-size: 1rem;
+  line-height: 1.5;
+  opacity: 0.9;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.chip {
+  border-radius: 999px;
+  padding: 0.25rem 0.875rem;
+  font-size: 0.9375rem;
+}
+.rental .chip {
+  background: color-mix(in srgb, var(--on-brand) 14%, transparent);
+}
+.spending .chip {
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+  border: 1px solid var(--brand-border);
+}
+.foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  margin-top: auto;
+  padding-top: 0.5rem;
+}
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 700;
+}
+.dotPending,
+.dotOk {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.dotOk {
+  background: var(--brand-soft);
+}
+.cta {
+  display: inline-flex;
+  min-height: 2.75rem;
+  align-items: center;
+  gap: 0.375rem;
+  border-radius: 999px;
+  padding: 0 1.25rem;
+  font-size: 1.0625rem;
+  font-weight: 700;
+  background: var(--brand);
+  color: var(--on-brand);
+  white-space: nowrap;
+}
+.cta svg {
+  width: 1.25rem;
+  height: 1.25rem;
+}
+.ctaLight {
+  background: var(--surface);
+  color: var(--brand-dark);
+}
+/* Máy tính: hai thẻ nằm ngang, khung rộng bằng thanh đầu trang. */
+@media (min-width: 768px) {
+  .page {
+    max-width: 48rem;
+  }
+}
