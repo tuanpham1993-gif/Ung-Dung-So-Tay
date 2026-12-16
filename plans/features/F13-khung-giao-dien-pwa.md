@@ -26,7 +26,7 @@ _Không có việc ở nhóm này._
 - [x] CSS dùng chung tách riêng trong src/styles (tokens, base, buttons, forms, surfaces, layout)
 - [x] Thành phần dùng chung: FormField, SubmitButton, PasswordField
 - [x] Trang chủ theo CSS Module riêng của tính năng
-- [ ] manifest.webmanifest và service worker để cài lên màn hình chính (PWA)
+- [x] manifest.webmanifest và service worker để cài lên màn hình chính (PWA)
 - [ ] Bộ thành phần còn thiếu: bảng, hộp thoại, thanh điều hướng theo vai trò
 - [ ] Kiểm tra trên Chrome Android và Safari iPhone
 

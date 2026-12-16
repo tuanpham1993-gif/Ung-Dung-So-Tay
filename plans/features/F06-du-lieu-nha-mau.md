@@ -20,8 +20,8 @@ Người làm tính năng tự tick trong PR của mình.
 _Không có việc ở nhóm này._
 
 ### Backend
-- [ ] Script seed nhà mẫu: 4 lầu, 10 phòng, P8 và P10 là người nhà
-- [ ] Script seed nhà thứ hai: dãy trọ 1 tầng, 12 phòng, không đồng hồ nước, nước 100.000đ/người
+- [x] Script seed nhà mẫu: 4 lầu, 10 phòng, P8 và P10 là người nhà
+- [x] Script seed nhà thứ hai: dãy trọ 1 tầng, 12 phòng, không đồng hồ nước, nước 100.000đ/người
 - [ ] Tài khoản mẫu, gồm p1.long cho người thuê Phòng 1
 
 ### Frontend
@@ -34,7 +34,7 @@ _Không có việc ở nhóm này._
 Dùng bởi mọi tính năng khi nghiệm thu.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)
-- [ ] Hóa đơn mẫu của P3 (92 số điện theo đơn giá cố định, 5 khối nước, 2 xe máy) ra đúng 3.692.000đ
+- [x] Hóa đơn mẫu của P3 (92 số điện theo đơn giá cố định, 5 khối nước, 2 xe máy) ra đúng 3.692.000đ
 - [ ] Phòng người nhà không sinh hóa đơn
 
 ## Ghi chú

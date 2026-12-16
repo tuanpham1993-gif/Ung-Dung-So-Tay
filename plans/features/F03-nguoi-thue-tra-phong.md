@@ -17,11 +17,11 @@ Quản lý lượt thuê từ vào ở đến trả phòng, tính hoàn cọc th
 Người làm tính năng tự tick trong PR của mình.
 
 ### Database
-- [ ] Migration: tenancies, tenancy_vehicles
+- [x] Migration: tenancies, tenancy_vehicles
 
 ### Backend
-- [ ] FR-ROOM-02 người thuê: tên, số điện thoại, số người, xe theo loại, ngày vào, tiền cọc
-- [ ] `tenancy_service.get_active_tenancy(room_id)`, `get_tenancy_for_period(room_id, period)` (điểm nối cho tính năng khác)
+- [x] FR-ROOM-02 người thuê: tên, số điện thoại, số người, xe theo loại, ngày vào, tiền cọc
+- [x] `tenancy_service.get_active_tenancy(room_id)`, `get_tenancy_for_period(room_id, period)` (điểm nối cho tính năng khác)
 - [ ] FR-ROOM-09 ghi ngày báo trả phòng, tạo hóa đơn cuối kỳ (gọi `billing_service.create_final_invoice`)
 - [ ] Kiểm tra điều kiện hoàn cọc theo cài đặt của hộ (BR-20), đề xuất hoàn hoặc không hoàn
 - [ ] Du di: bắt buộc ghi chú, ghi audit log
@@ -29,13 +29,13 @@ Người làm tính năng tự tick trong PR của mình.
 - [ ] FR-ROOM-10 hợp đồng: ngày bắt đầu, ảnh, nhắc xem giá sau 12 tháng (nên có)
 
 ### Frontend
-- [ ] Màn vào ở, sửa thông tin người thuê và xe
+- [x] Màn vào ở, sửa thông tin người thuê và xe
 - [ ] Màn báo trả phòng, xem đề xuất hoàn cọc, du di
 
 ### Test
-- [ ] Test hoàn cọc: ở 8 tháng báo trước 30 ngày, nợ 422.000đ, cọc 2.800.000đ thì hoàn 2.378.000đ
+- [x] Test hoàn cọc: ở 8 tháng báo trước 30 ngày, nợ 422.000đ, cọc 2.800.000đ thì hoàn 2.378.000đ
 - [ ] Test không hoàn: báo trước 10 ngày; ở 4 tháng; du di có ghi chú và audit log
-- [ ] Test số ngày ở: vào ngày 10, trả ngày 25 cùng tháng là 15 ngày
+- [x] Test số ngày ở: vào ngày 10, trả ngày 25 cùng tháng là 15 ngày
 
 ## Điểm nối với tính năng khác
 Dùng từ tính năng khác: `billing_service.create_final_invoice(tenancy_id)`, `get_outstanding_by_tenancy(tenancy_id)`.
