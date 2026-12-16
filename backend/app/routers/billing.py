@@ -13,6 +13,7 @@ from app.core.database import get_db
 from app.repositories.billing_repository import BillingRepository
 from app.schemas.billing import (
     AdjustmentIn,
+    FinalInvoiceIn,
     GenerateResult,
     InvoiceOut,
     MeterReadingIn,
@@ -136,3 +137,14 @@ def add_adjustment(
 def move_in_invoice(tenancy_id: int, ctx: HouseholdContext = Depends(require_can_edit), svc=Depends(get_service)):
     """Kiểu thu trước: hóa đơn thu phí cố định từ ngày vào ở đến hết kỳ."""
     return svc.move_in_invoice(ctx.household_id, ctx.user.id, tenancy_id, today_vn())
+
+
+@router.post("/tenancies/{tenancy_id}/final-invoice", response_model=InvoiceOut)
+def final_invoice(
+    tenancy_id: int,
+    data: FinalInvoiceIn,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc=Depends(get_service),
+):
+    """Hóa đơn cuối kỳ khi trả phòng: điện nước theo chỉ số ngày trả, phí cố định tính đến ngày trả (BR-15)."""
+    return svc.create_final_invoice(ctx.household_id, ctx.user.id, tenancy_id, data, today_vn())

@@ -118,7 +118,7 @@ def fixed_fee_lines(
                         amount,
                         days,
                         pdays,
-                        {"vehicle_type": v.type_name},
+                        {"vehicle_type": v.type_name, "from": span.start.isoformat(), "to": span.end.isoformat()},
                         fee.sort_order,
                     )
                 )

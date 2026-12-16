@@ -133,3 +133,15 @@ class AdjustmentIn(BaseModel):
     label: str = Field(min_length=1, max_length=200)
     amount: int = Field(ge=-(10**10), le=10**10)
     note: str = Field(min_length=1, max_length=1000)
+
+
+class MoveOutReadingIn(BaseModel):
+    meter_id: int
+    reading: int = Field(ge=0, le=READING_MAX)
+
+
+class FinalInvoiceIn(BaseModel):
+    """Hóa đơn cuối kỳ: ngày trả phòng và chỉ số điện nước ghi đúng ngày đó (đồng hồ riêng của phòng)."""
+
+    end_date: date
+    readings: list[MoveOutReadingIn] = Field(default_factory=list, max_length=20)

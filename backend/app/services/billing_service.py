@@ -13,6 +13,7 @@ from app.models import BillingPeriod, Meter, MeterReading, UtilityBill
 from app.repositories.billing_repository import BillingRepository
 from app.schemas.billing import (
     AdjustmentIn,
+    FinalInvoiceIn,
     GenerateResult,
     InvoiceLineOut,
     InvoiceOut,
@@ -227,8 +228,11 @@ class BillingService:
         meters = {m.id: m for m in self.repo.list_active_meters(hid)}
         readings = {}
         bills = {}
+        move_outs = {}
         if meter_period is not None:
             readings = {r.meter_id: r for r in self.repo.readings_of_period(hid, meter_period.id)}
+            # chỉ số trả phòng giữa kỳ: người ở sau chỉ trả từ số này (lấy lần trả phòng muộn nhất của kỳ)
+            move_outs = {r.meter_id: r for r in self.repo.move_out_readings_of_period(hid, meter_period.id)}
             bills = {b.meter_id: b for b in self.repo.utility_bills_of_period(hid, meter_period.id)}
         meter_rooms = [mr for mr in self.repo.meter_rooms(hid) if mr.meter_id in meters]
         rooms = {r.id: r for r in self.repo.all_rooms(hid)}
@@ -240,6 +244,7 @@ class BillingService:
             "meters": meters,
             "meter_rooms": meter_rooms,
             "readings": readings,
+            "move_outs": move_outs,
             "bills": bills,
             "rooms": rooms,
             "people": people,
@@ -273,8 +278,13 @@ class BillingService:
             total = sum(weight(x) for x in members) if meter.kind == "shared" else 1
             mine = weight(mr) if meter.kind == "shared" else 1
             r = ctx["readings"].get(meter.id)
+            mo = ctx["move_outs"].get(meter.id)
             usage = None
-            if r is not None:
+            previous = r.previous_reading if r else None
+            if r is not None and mo is not None and r.replacement_reason is None and r.reading >= mo.reading:
+                previous = mo.reading
+                usage = r.reading - mo.reading
+            elif r is not None:
                 usage = calc.meter_usage(r.previous_reading, r.reading, r.old_meter_end, r.new_meter_start)
             if total <= 0 or mine <= 0:
                 continue
@@ -287,7 +297,7 @@ class BillingService:
                     usage,
                     mine,
                     total,
-                    r.previous_reading if r else None,
+                    previous,
                     r.reading if r else None,
                 )
             )
@@ -465,6 +475,130 @@ class BillingService:
             due_date=tenancy.start_date,
         )
         self.repo.add_audit_log(hid, user_id, "move_in_invoice", "invoices", inv.id, after={"total": inv.total})
+        self.repo.commit()
+        return self._outs(hid, [inv], today)[0]
+
+    # --- hóa đơn cuối kỳ khi trả phòng (FR-ROOM-09, BR-15, BR-20) ---
+    def create_final_invoice(
+        self, hid: int, user_id: int, tenancy_id: int, data: FinalInvoiceIn, today: date
+    ) -> InvoiceOut:
+        """Hóa đơn cuối kỳ: điện nước từ chỉ số kỳ trước đến chỉ số ghi ngày trả phòng, phí cố định
+        tính đến ngày trả phòng trừ phần đã thu trước của kỳ đó (kiểu thu trước có thể ra số âm = trả lại).
+
+        Gọi lại khi còn Nháp thì lập lại (sửa chỉ số); đã gửi thì không sửa (BR-03).
+        """
+        tenancy = self.repo.get_tenancy(hid, tenancy_id)
+        if tenancy is None:
+            raise not_found("Không tìm thấy lượt thuê")
+        end = data.end_date
+        if end < tenancy.start_date or end > today:
+            raise AppError(422, "Ngày trả phòng phải từ ngày vào ở đến hôm nay")
+        if tenancy.end_date is not None and tenancy.end_date != end:
+            raise AppError(409, "Lượt thuê đã chốt trả phòng ngày khác")
+        existing = self.repo.get_tenancy_invoice(hid, tenancy.id, "final")
+        if existing is not None and existing.status != "draft":
+            raise AppError(409, "Hóa đơn cuối kỳ đã gửi; muốn sửa hãy lập bản điều chỉnh")
+        house = self.repo.get_household(hid)
+        last_day = max(tenancy.start_date, end - ONE)
+        period = self._period_of_day(hid, last_day)
+        if period.status != "open":
+            raise AppError(409, "Kỳ chứa ngày trả phòng đã khóa")
+        room = self.repo.get_room(hid, tenancy.room_id)
+
+        # 1. chỉ số ngày trả phòng của các đồng hồ riêng của phòng
+        ctx = self._context(hid, None, {room.id: tenancy.people_count})
+        given = {r.meter_id: r.reading for r in data.readings}
+        private = [
+            ctx["meters"][mr.meter_id]
+            for mr in ctx["meter_rooms"]
+            if mr.room_id == room.id and ctx["meters"][mr.meter_id].kind == "private"
+        ]
+        if set(given) - {m.id for m in private}:
+            raise AppError(422, "Chỉ nhập chỉ số cho đồng hồ riêng của phòng này")
+        shares = []
+        earlier = {r.meter_id: r for r in self.repo.move_out_readings_of_period(hid, period.id) if r.read_on < end}
+        for meter in private:
+            last = self.repo.last_reading_before(hid, meter.id, period)
+            previous = last.reading if last else meter.initial_reading
+            if meter.id in earlier:
+                previous = max(previous, earlier[meter.id].reading)
+            reading = given.get(meter.id)
+            if reading is not None and reading < previous:
+                raise AppError(422, f"Chỉ số {meter.name} ({reading}) nhỏ hơn chỉ số cũ ({previous})")
+            if reading is not None:
+                row = self.repo.get_move_out_reading(hid, meter.id, tenancy.id)
+                fields = {"period_id": period.id, "previous_reading": previous, "reading": reading, "read_on": end}
+                if row is None:
+                    self.repo.add_reading(hid, meter_id=meter.id, kind="move_out", tenancy_id=tenancy.id, **fields)
+                else:
+                    for key, value in fields.items():
+                        setattr(row, key, value)
+            shares.append(
+                ib.MeterShare(
+                    meter.id,
+                    meter.name,
+                    meter.meter_type,
+                    meter.pricing_mode,
+                    None if reading is None else reading - previous,
+                    previous_reading=previous,
+                    reading=reading,
+                )
+            )
+        bill = self.repo.get_utility_bill(hid, period.id, None)
+        meter_fees = self._fees_for_room(ctx, room, period.start_date)
+        meters_part = ib.meter_fee_lines(
+            meter_fees, shares, ib.UtilityBillInput(bill.total_amount, bill.total_kwh) if bill else None
+        )
+
+        # 2. phí cố định đến ngày trả phòng, trừ phần đã thu cho kỳ này
+        period_days = (period.end_date - period.start_date).days + 1
+        span = ib.Span(max(tenancy.start_date, period.start_date), end)
+        vehicles = self.repo.vehicles_of(hid, [tenancy.id])
+        due = ib.fixed_fee_lines(
+            self._fees_for_room(ctx, room, period.start_date),
+            span,
+            period_days,
+            tenancy.people_count,
+            self._vehicles(ctx, vehicles, span),
+        )
+        billed: dict[str, int] = {}
+        for inv in self.repo.invoices_of_tenancy(hid, tenancy.id):
+            if inv.kind not in ("monthly", "move_in") or inv.status == "draft":
+                continue
+            for ln in self.repo.lines_of(hid, [inv.id]):
+                frm = (ln.meta or {}).get("from")
+                if frm and period.start_date.isoformat() <= frm <= period.end_date.isoformat():
+                    billed[ln.label] = billed.get(ln.label, 0) + ln.amount
+        lines = []
+        for ln in due.lines:
+            diff = ln.amount - billed.pop(ln.label, 0)
+            if diff != 0:
+                ln.amount = diff
+                if diff < 0:
+                    ln.label = f"{ln.label} (trả lại ngày chưa ở)"
+                lines.append(ln)
+        for label, amount in billed.items():  # khoản đã thu trước mà nay không còn (vd đã gỡ xe)
+            lines.append(ib.Line(None, f"{label} (trả lại)", 1, -amount, -amount))
+        built = ib.Built(lines=lines + meters_part.lines, warnings=due.warnings + meters_part.warnings)
+        inv = self._save_draft(
+            hid,
+            existing,
+            built,
+            house.rounding,
+            period_id=period.id,
+            room_id=room.id,
+            tenancy_id=tenancy.id,
+            kind="final",
+            due_date=end,
+        )
+        self.repo.add_audit_log(
+            hid,
+            user_id,
+            "final_invoice",
+            "invoices",
+            inv.id,
+            after={"end_date": end.isoformat(), "total": inv.total, "readings": {str(k): v for k, v in given.items()}},
+        )
         self.repo.commit()
         return self._outs(hid, [inv], today)[0]
 

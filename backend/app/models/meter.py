@@ -68,7 +68,11 @@ class MeterRoom(TimestampMixin, Base):
 
 
 class MeterReading(TimestampMixin, Base):
-    """Chỉ số của một đồng hồ ở cuối một kỳ (BR-01).
+    """Chỉ số của một đồng hồ (BR-01).
+
+    kind = period_end: chỉ số cuối kỳ, mỗi đồng hồ một bản ghi mỗi kỳ.
+    kind = move_out: chỉ số ghi ngày người thuê trả phòng giữa kỳ (hóa đơn cuối kỳ); người thuê sau
+    trong cùng kỳ chỉ trả phần từ chỉ số này đến chỉ số cuối kỳ.
 
     Bình thường: reading >= previous_reading, số dùng = reading − previous_reading.
     Thay đồng hồ (reading < previous_reading): bắt buộc lý do và chỉ số đầu của đồng hồ mới;
@@ -77,7 +81,22 @@ class MeterReading(TimestampMixin, Base):
 
     __tablename__ = "meter_readings"
     __table_args__ = (
-        UniqueConstraint("meter_id", "period_id", name="uq_meter_readings_meter_period"),
+        CheckConstraint("kind IN ('period_end', 'move_out')", name="ck_meter_readings_kind"),
+        CheckConstraint("(kind = 'move_out') = (tenancy_id IS NOT NULL)", name="ck_meter_readings_move_out_tenancy"),
+        Index(
+            "uq_meter_readings_meter_period",
+            "meter_id",
+            "period_id",
+            unique=True,
+            postgresql_where=text("kind = 'period_end'"),
+        ),
+        Index(
+            "uq_meter_readings_meter_tenancy",
+            "meter_id",
+            "tenancy_id",
+            unique=True,
+            postgresql_where=text("kind = 'move_out'"),
+        ),
         CheckConstraint("previous_reading >= 0 AND reading >= 0", name="ck_meter_readings_non_negative"),
         CheckConstraint(
             "(replacement_reason IS NULL AND new_meter_start IS NULL AND old_meter_end IS NULL"
@@ -95,6 +114,8 @@ class MeterReading(TimestampMixin, Base):
     household_id: Mapped[int] = mapped_column(ForeignKey("households.id"))
     meter_id: Mapped[int] = mapped_column(ForeignKey("meters.id"))
     period_id: Mapped[int] = mapped_column(ForeignKey("billing_periods.id"))
+    kind: Mapped[str] = mapped_column(String(20), server_default="period_end")
+    tenancy_id: Mapped[int | None] = mapped_column(ForeignKey("tenancies.id"))  # chỉ với move_out
     previous_reading: Mapped[int] = mapped_column(BigInteger)
     reading: Mapped[int] = mapped_column(BigInteger)
     read_on: Mapped[date] = mapped_column(Date)

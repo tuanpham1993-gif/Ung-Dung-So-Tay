@@ -63,12 +63,36 @@ class BillingRepository(BaseRepository):
         return self.db.scalars(select(Meter).where(Meter.household_id == hid, Meter.id == meter_id)).first()
 
     def readings_of_period(self, hid: int, period_id: int) -> list[MeterReading]:
-        stmt = select(MeterReading).where(MeterReading.household_id == hid, MeterReading.period_id == period_id)
+        stmt = select(MeterReading).where(
+            MeterReading.household_id == hid, MeterReading.period_id == period_id, MeterReading.kind == "period_end"
+        )
         return list(self.db.scalars(stmt))
+
+    def move_out_readings_of_period(self, hid: int, period_id: int) -> list[MeterReading]:
+        stmt = select(MeterReading).where(
+            MeterReading.household_id == hid, MeterReading.period_id == period_id, MeterReading.kind == "move_out"
+        )
+        return list(self.db.scalars(stmt.order_by(MeterReading.read_on, MeterReading.id)))
+
+    def get_move_out_reading(self, hid: int, meter_id: int, tenancy_id: int) -> MeterReading | None:
+        stmt = (
+            select(MeterReading)
+            .where(
+                MeterReading.household_id == hid,
+                MeterReading.meter_id == meter_id,
+                MeterReading.tenancy_id == tenancy_id,
+                MeterReading.kind == "move_out",
+            )
+            .with_for_update()
+        )
+        return self.db.scalars(stmt).first()
 
     def get_reading(self, hid: int, meter_id: int, period_id: int, for_update: bool = False) -> MeterReading | None:
         stmt = select(MeterReading).where(
-            MeterReading.household_id == hid, MeterReading.meter_id == meter_id, MeterReading.period_id == period_id
+            MeterReading.household_id == hid,
+            MeterReading.meter_id == meter_id,
+            MeterReading.period_id == period_id,
+            MeterReading.kind == "period_end",
         )
         if for_update:
             stmt = stmt.with_for_update()
@@ -82,6 +106,7 @@ class BillingRepository(BaseRepository):
             .where(
                 MeterReading.household_id == hid,
                 MeterReading.meter_id == meter_id,
+                MeterReading.kind == "period_end",
                 BillingPeriod.start_date < period.start_date,
             )
             .order_by(BillingPeriod.start_date.desc())
@@ -95,6 +120,7 @@ class BillingRepository(BaseRepository):
             .where(
                 MeterReading.household_id == hid,
                 MeterReading.meter_id == meter_id,
+                MeterReading.kind == "period_end",
                 BillingPeriod.start_date > period.start_date,
             )
         )

@@ -26,7 +26,7 @@ Người làm tính năng tự tick trong PR của mình.
 - [x] Chênh lệch điện (BR-21)
 - [x] FR-ROOM-04 công thức tính tiền, tính theo ngày (BR-15), xem trước, gửi; bản điều chỉnh (BR-03); hóa đơn vào ở (thu trước)
 - [x] `billing_service.get_outstanding_by_tenancy(tenancy_id)` (điểm nối cho tính năng khác)
-- [ ] `billing_service.create_final_invoice(tenancy_id)` (làm cùng F03 phần 2, chờ chốt cách ghi chỉ số khi trả phòng)
+- [x] `billing_service.create_final_invoice` + API `final-invoice`: chỉ số ghi ngày trả phòng, phí cố định đến ngày trả trừ phần đã thu trước
 - [x] Hóa đơn lưu ảnh chụp giá tại thời điểm lập
 
 ### Frontend
@@ -61,6 +61,7 @@ Quy ước đã chốt với chủ dự án:
   hóa đơn kỳ = tiền phòng kỳ sắp tới + điện nước kỳ vừa dùng. Kiểu thu cuối kỳ: tiền phòng và điện nước cùng kỳ.
 - Kiểu thu trước: wifi, rác, giữ xe cũng thu trước cùng tiền phòng; chỉ điện nước thu sau (giả định, chờ xác nhận).
 - BR-21 mới hiển thị chênh lệch; chế độ "chia thêm cho các phòng theo số điện" chưa làm.
+- Trả phòng giữa kỳ: ngày trả phòng chốt luôn chỉ số điện nước (meter_readings.kind = move_out); người ở sau trong cùng kỳ chỉ trả từ số này. Đồng hồ chung chưa tính phần của người trả phòng.
 - Thay đồng hồ (BR-01): số dùng = (chỉ số cuối đồng hồ cũ − chỉ số cũ) + (chỉ số mới − chỉ số đầu đồng hồ mới).
 
 ## Ghi chú

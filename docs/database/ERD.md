@@ -139,6 +139,8 @@ erDiagram
         bigint household_id FK
         bigint meter_id FK
         bigint period_id FK
+        string kind "period_end | move_out"
+        bigint tenancy_id FK "chỉ với move_out"
         bigint previous_reading
         bigint reading
         date read_on
