@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Người làm | Lợi |
+| Người làm | Tuấn |
 | Nhánh | `feature/f12-trang-quan-tri` (tách từ `develop`, PR vào `develop`) |
 | Đợt | 5 (xem `docs/PHAN-CONG.md` mục 3) |
 | Trạng thái | Chưa bắt đầu |
@@ -35,7 +35,7 @@ Người làm tính năng tự tick trong PR của mình.
 - [ ] Test quản trị gọi API sổ chi tiêu, hóa đơn phòng, người thuê bị từ chối
 - [ ] Test chủ nhà gọi API quản trị bị từ chối
 
-## Điểm nối với người còn lại
+## Điểm nối với tính năng khác
 Dùng gói từ F11, quyền từ F01.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)

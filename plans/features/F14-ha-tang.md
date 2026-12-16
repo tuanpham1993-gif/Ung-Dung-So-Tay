@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Người làm | Lợi |
+| Người làm | Tuấn |
 | Nhánh | `feature/f14-ha-tang` (tách từ `develop`, PR vào `develop`) |
 | Đợt | 1-5 (xem `docs/PHAN-CONG.md` mục 3) |
 | Trạng thái | Chưa bắt đầu |
@@ -20,18 +20,18 @@ Người làm tính năng tự tick trong PR của mình.
 - [ ] Sao lưu PostgreSQL hằng ngày, giữ 30 bản, khôi phục trong 4 giờ (NFR-06)
 
 ### Backend
-- [ ] docker compose up chạy được backend, frontend, PostgreSQL
-- [ ] CI: chạy lint và pytest cho mọi PR vào develop
-- [ ] Quy ước biến môi trường, không đưa .env vào git
+- [x] docker compose up chạy được backend, frontend, PostgreSQL
+- [x] CI: chạy lint và pytest cho mọi PR vào develop
+- [x] Quy ước biến môi trường, không đưa .env vào git
 - [ ] Triển khai thử trên gói miễn phí, sau đó VPS
 
 ### Frontend
-- [ ] CI: chạy lint và build frontend
+- [x] CI: chạy lint và build frontend
 
 ### Test
 - [ ] Thử khôi phục bản sao lưu
 
-## Điểm nối với người còn lại
+## Điểm nối với tính năng khác
 Mọi tính năng phụ thuộc CI xanh trước khi gộp.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)

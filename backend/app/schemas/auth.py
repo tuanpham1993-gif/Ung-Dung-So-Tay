@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-AUTH-01..05. Phụ trách: Tuấn.
 """
+
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 MIN_PASSWORD_LENGTH = 8

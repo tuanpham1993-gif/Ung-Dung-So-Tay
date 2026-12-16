@@ -29,7 +29,7 @@ Người làm tính năng tự tick trong PR của mình.
 - [ ] FR-AUTH-03 phần phòng: cấp tài khoản cho từng phòng (cần F03)
 - [ ] FR-AUTH-04 phần chủ nhà đặt lại mật khẩu phòng (cần F03)
 - [ ] FR-AUTH-05 khóa tài khoản người thuê khi trả phòng, giữ lịch sử (cần F03)
-- [ ] `require_room_access`, `require_system_admin` (điểm nối cho Lợi)
+- [ ] `require_room_access`, `require_system_admin` (điểm nối cho tính năng khác)
 
 ### Frontend
 - [x] Màn đăng nhập, đăng ký chủ nhà, đổi mật khẩu
@@ -43,8 +43,8 @@ Người làm tính năng tự tick trong PR của mình.
 - [x] Test tích hợp auth trên Postgres thật
 - [ ] Test cách ly dữ liệu: p1.long chỉ xem được Phòng 1, gọi phòng khác bị từ chối
 
-## Điểm nối với người còn lại
-Cung cấp cho Lợi: `get_current_user`, `require_household_member`, `require_can_edit`, `require_room_access`, `require_system_admin`.
+## Điểm nối với tính năng khác
+Cung cấp cho tính năng khác: `get_current_user`, `require_household_member`, `require_can_edit`, `require_room_access`, `require_system_admin`.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)
 - [ ] Tài khoản p1.long chỉ xem được Phòng 1; gọi API sang phòng khác bị từ chối

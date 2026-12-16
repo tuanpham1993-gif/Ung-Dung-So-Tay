@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-ROOM-08, FR-SUB-02. Phụ trách: Lợi.
 """
+
 from fastapi import APIRouter
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])

@@ -1,0 +1,324 @@
+"use client";
+
+// Bước 5: chu kỳ thu tiền và điều kiện hoàn cọc, rồi xem trước một hóa đơn mẫu và hoàn tất. FR-SET-01, FR-SET-07.
+import { useState } from "react";
+
+import { DayField } from "@/components/DayField";
+import { FieldLabel } from "@/components/FieldLabel";
+import { ApiError } from "@/lib/api";
+import { formatVnd } from "@/lib/money";
+
+import {
+  completeSetup,
+  previewInvoice,
+  updateHousehold,
+  type Household,
+  type HouseholdPatch,
+  type Preview,
+  type Room,
+  type VehicleType,
+} from "../api";
+import styles from "../styles/Setup.module.css";
+
+type Props = { household: Household; rooms: Room[]; vehicles: VehicleType[]; onBack: () => void; onDone: () => void };
+
+const DAY_FIELDS = [
+  ["closing_day", "Ngày chốt số điện nước"],
+  ["due_day", "Hạn đóng tiền (ngày trong tháng)"],
+  ["reminder_day", "Ngày nhắc đóng tiền"],
+  ["utility_bill_reminder_day", "Ngày nhắc nhập hóa đơn điện lực"],
+] as const;
+
+const toNum = (v: string): number | null => (v === "" ? null : Number(v));
+
+export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props) {
+  const [form, setForm] = useState({
+    closing_day: String(household.closing_day ?? ""),
+    due_day: String(household.due_day ?? ""),
+    reminder_day: String(household.reminder_day ?? ""),
+    utility_bill_reminder_day: String(household.utility_bill_reminder_day ?? ""),
+    refund_notice_days: String(household.refund_notice_days ?? ""),
+    refund_min_stay_months: String(household.refund_min_stay_months ?? ""),
+    collect_mode: household.collect_mode,
+    rounding: household.rounding,
+    utility_variance_mode: household.utility_variance_mode,
+    bank_code: household.bank_code ?? "",
+    bank_account_no: household.bank_account_no ?? "",
+    bank_account_name: household.bank_account_name ?? "",
+  });
+  const rental = rooms.filter((r) => r.type === "rental");
+  const [saved, setSaved] = useState(false);
+  const [sample, setSample] = useState({ room: String(rental[0]?.id ?? ""), electric: "100", water: "5", people: "1" });
+  const [carCounts, setCarCounts] = useState<Record<number, string>>({});
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  const set = (key: keyof typeof form, value: string) => setForm({ ...form, [key]: value });
+
+  async function run(action: () => Promise<void>) {
+    setPending(true);
+    setError("");
+    try {
+      await action();
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : "Không thực hiện được, vui lòng thử lại");
+    } finally {
+      setPending(false);
+    }
+  }
+
+  const save = () =>
+    run(async () => {
+      const patch: HouseholdPatch = {
+        closing_day: toNum(form.closing_day),
+        due_day: toNum(form.due_day),
+        reminder_day: toNum(form.reminder_day),
+        utility_bill_reminder_day: toNum(form.utility_bill_reminder_day),
+        refund_notice_days: toNum(form.refund_notice_days),
+        refund_min_stay_months: toNum(form.refund_min_stay_months),
+        collect_mode: form.collect_mode,
+        rounding: form.rounding,
+        utility_variance_mode: form.utility_variance_mode,
+        bank_code: form.bank_code.trim() || null,
+        bank_account_no: form.bank_account_no.trim() || null,
+        bank_account_name: form.bank_account_name.trim() || null,
+      };
+      await updateHousehold(patch);
+      setSaved(true);
+    });
+
+  const showPreview = () =>
+    run(async () => {
+      const vehiclesMap = Object.fromEntries(
+        Object.entries(carCounts)
+          .filter(([, n]) => Number(n) > 0)
+          .map(([id, n]) => [id, Number(n)]),
+      );
+      setPreview(
+        await previewInvoice({
+          room_id: Number(sample.room),
+          electric_units: Number(sample.electric) || 0,
+          water_units: Number(sample.water) || 0,
+          people: Number(sample.people) || 0,
+          vehicles: vehiclesMap,
+        }),
+      );
+    });
+
+  const finish = () =>
+    run(async () => {
+      await completeSetup();
+      onDone();
+    });
+
+  const numField = (key: keyof typeof form, label: string, hint?: string) => (
+    <div className="field" key={key}>
+      <label className="field-label">
+        <FieldLabel optional>{label}</FieldLabel>
+        <input
+          className="input"
+          style={{ display: "block", width: "100%" }}
+          inputMode="numeric"
+          value={form[key]}
+          onChange={(e) => set(key, e.target.value.replace(/\D/g, ""))}
+        />
+      </label>
+      {hint && <p className="field-hint">{hint}</p>}
+    </div>
+  );
+
+  return (
+    <section className="stack">
+      <h2 className="page-title">Chu kỳ thu tiền</h2>
+      <p className="text-muted">Mọi ô ở bước này đều không bắt buộc, bạn có thể để trống và cài sau. Ngày: gõ số hoặc bấm Lịch để chọn.</p>
+      <div className={styles.row}>
+        {DAY_FIELDS.map(([k, label]) => (
+          <DayField key={k} label={label} value={form[k]} onChange={(v) => set(k, v)} optional />
+        ))}
+      </div>
+
+      <label className="field">
+        <span className="field-label">Kiểu thu tiền</span>
+        <select
+          className={styles.select}
+          value={form.collect_mode}
+          onChange={(e) => set("collect_mode", e.target.value)}
+        >
+          <option value="postpaid">Thu tất cả cuối kỳ</option>
+          <option value="prepaid">Tiền phòng thu trước, điện nước thu sau</option>
+        </select>
+      </label>
+      <label className="field">
+        <span className="field-label">Làm tròn tổng hóa đơn</span>
+        <select className={styles.select} value={form.rounding} onChange={(e) => set("rounding", e.target.value)}>
+          <option value="none">Không làm tròn</option>
+          <option value="thousand">Làm tròn đến 1.000đ</option>
+        </select>
+      </label>
+      <label className="field">
+        <span className="field-label">Phần điện chênh lệch (điện dùng chung, hao hụt)</span>
+        <select
+          className={styles.select}
+          value={form.utility_variance_mode}
+          onChange={(e) => set("utility_variance_mode", e.target.value)}
+        >
+          <option value="owner_bears">Chủ nhà chịu</option>
+          <option value="split_by_usage">Chia thêm cho các phòng theo số điện</option>
+        </select>
+      </label>
+
+      <div className={styles.group}>
+        <p className={styles.groupTitle}>Điều kiện hoàn tiền cọc</p>
+        <div className={styles.row}>
+          {numField("refund_notice_days", "Báo trước tối thiểu (ngày)")}
+          {numField("refund_min_stay_months", "Ở tối thiểu (tháng)")}
+        </div>
+      </div>
+
+      <div className={styles.group}>
+        <p className={styles.groupTitle}>Tài khoản nhận tiền phòng (tùy chọn)</p>
+        {(["bank_code", "bank_account_no", "bank_account_name"] as const).map((k) => (
+          <div className="field" key={k}>
+            <label className="field-label">
+              <FieldLabel optional>
+                {{ bank_code: "Ngân hàng", bank_account_no: "Số tài khoản", bank_account_name: "Tên chủ tài khoản" }[k]}
+              </FieldLabel>
+              <input
+                className="input"
+                style={{ display: "block", width: "100%" }}
+                value={form[k]}
+                onChange={(e) => set(k, e.target.value)}
+              />
+            </label>
+          </div>
+        ))}
+      </div>
+
+      {error && (
+        <p role="alert" className="alert-error">
+          {error}
+        </p>
+      )}
+      {!saved && (
+        <div className={styles.nav}>
+          <button type="button" className={`btn ${styles.btnSecondary}`} onClick={onBack}>
+            Quay lại
+          </button>
+          <button type="button" className="btn btn-primary" disabled={pending} onClick={save}>
+            {pending ? "Đang lưu..." : "Lưu và xem hóa đơn mẫu"}
+          </button>
+        </div>
+      )}
+
+      {saved && (
+        <div className={styles.group}>
+          <h2 className="page-title">Xem trước hóa đơn mẫu</h2>
+          {rental.length === 0 ? (
+            <p className="field-warn">Chưa có phòng cho thuê để xem trước.</p>
+          ) : (
+            <>
+              <label className="field">
+                <span className="field-label">Phòng</span>
+                <select
+                  className={styles.select}
+                  value={sample.room}
+                  onChange={(e) => setSample({ ...sample, room: e.target.value })}
+                >
+                  {rental.map((r) => (
+                    <option key={r.id} value={r.id}>
+                      {r.code}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <div className={styles.row}>
+                {(
+                  [
+                    ["electric", "Số điện dùng"],
+                    ["water", "Số khối nước"],
+                    ["people", "Số người ở"],
+                  ] as const
+                ).map(([k, label]) => (
+                  <div className="field" key={k}>
+                    <label className="field-label">
+                      {label}
+                      <input
+                        className="input"
+                        style={{ display: "block", width: "100%" }}
+                        inputMode="numeric"
+                        value={sample[k]}
+                        onChange={(e) => setSample({ ...sample, [k]: e.target.value.replace(/\D/g, "") })}
+                      />
+                    </label>
+                  </div>
+                ))}
+                {vehicles
+                  .filter((v) => v.active)
+                  .map((v) => (
+                    <div className="field" key={v.id}>
+                      <label className="field-label">
+                        Số {v.name.toLowerCase()}
+                        <input
+                          className="input"
+                          style={{ display: "block", width: "100%" }}
+                          inputMode="numeric"
+                          value={carCounts[v.id] ?? ""}
+                          onChange={(e) => setCarCounts({ ...carCounts, [v.id]: e.target.value.replace(/\D/g, "") })}
+                        />
+                      </label>
+                    </div>
+                  ))}
+              </div>
+              <button type="button" className={`btn ${styles.btnSecondary}`} disabled={pending} onClick={showPreview}>
+                Xem hóa đơn mẫu
+              </button>
+            </>
+          )}
+          {preview && (
+            <>
+              <table className={styles.previewTable}>
+                <tbody>
+                  {preview.lines.map((l) => (
+                    <tr key={l.fee_id}>
+                      <td>
+                        {l.name}
+                        {l.quantity !== null && l.calc_method !== "per_room" && l.calc_method !== "fixed"
+                          ? ` × ${l.quantity}`
+                          : ""}
+                        {l.note && (
+                          <>
+                            <br />
+                            <span className="text-muted">{l.note}</span>
+                          </>
+                        )}
+                      </td>
+                      <td className={styles.amount}>{l.amount === null ? "—" : formatVnd(l.amount)}</td>
+                    </tr>
+                  ))}
+                  <tr className={styles.total}>
+                    <td>Tổng cộng{preview.rounded ? " (đã làm tròn)" : ""}</td>
+                    <td className={styles.amount}>{formatVnd(preview.total)}</td>
+                  </tr>
+                </tbody>
+              </table>
+              {preview.incomplete && (
+                <p className="field-warn">
+                  Còn khoản chưa tính được (chưa có giá hoặc chờ hóa đơn điện lực), tổng chưa đầy đủ.
+                </p>
+              )}
+            </>
+          )}
+          <div className={styles.nav}>
+            <button type="button" className={`btn ${styles.btnSecondary}`} onClick={() => setSaved(false)}>
+              Sửa cài đặt
+            </button>
+            <button type="button" className="btn btn-primary" disabled={pending} onClick={finish}>
+              Hoàn tất thiết lập
+            </button>
+          </div>
+        </div>
+      )}
+    </section>
+  );
+}

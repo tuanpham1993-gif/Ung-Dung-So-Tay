@@ -1,4 +1,5 @@
 """FR-AUTH-01..04, NFR-04 và phân quyền SRS mục 4 (phần đã có bảng)."""
+
 from datetime import UTC, datetime, timedelta
 
 from app.api.deps import require_can_edit, require_system_admin
@@ -13,8 +14,10 @@ def auth(token: str) -> dict:
 
 
 def register(client, phone="0900000001", household="Nhà A") -> dict:
-    res = client.post(f"{PREFIX}/register", json={
-        "household_name": household, "display_name": "Chủ nhà", "phone": phone, "password": PWD})
+    res = client.post(
+        f"{PREFIX}/register",
+        json={"household_name": household, "display_name": "Chủ nhà", "phone": phone, "password": PWD},
+    )
     assert res.status_code == 201, res.text
     return res.json()
 
@@ -29,8 +32,9 @@ def test_dang_ky_tao_ho_va_chu_nha(client, repo):
 
 def test_dang_ky_trung_so_dien_thoai(client):
     register(client)
-    res = client.post(f"{PREFIX}/register", json={
-        "household_name": "B", "display_name": "X", "phone": "0900000001", "password": PWD})
+    res = client.post(
+        f"{PREFIX}/register", json={"household_name": "B", "display_name": "X", "phone": "0900000001", "password": PWD}
+    )
     assert res.status_code == 409
 
 
@@ -87,8 +91,11 @@ def test_dang_xuat_thu_hoi_refresh_token(client):
 
 def test_cap_tai_khoan_nguoi_nha_va_bat_doi_mat_khau(client, repo):
     owner = register(client)
-    res = client.post(f"{PREFIX}/members", headers=auth(owner["access_token"]),
-                      json={"username": "Em.Gai", "display_name": "Em gái", "can_edit": True})
+    res = client.post(
+        f"{PREFIX}/members",
+        headers=auth(owner["access_token"]),
+        json={"username": "Em.Gai", "display_name": "Em gái", "can_edit": True},
+    )
     assert res.status_code == 201
     temp = res.json()["temporary_password"]
     assert res.json()["username"] == "em.gai"
@@ -99,8 +106,9 @@ def test_cap_tai_khoan_nguoi_nha_va_bat_doi_mat_khau(client, repo):
     # FR-AUTH-04: chưa đổi mật khẩu thì API khác trả 403, nhưng /me và đổi mật khẩu vẫn dùng được
     assert client.post(f"{PREFIX}/members", headers=h, json={"username": "x.y", "display_name": "x"}).status_code == 403
     assert client.get(f"{PREFIX}/me", headers=h).status_code == 200
-    changed = client.post(f"{PREFIX}/change-password", headers=h,
-                          json={"current_password": temp, "new_password": "mat-khau-moi-1"})
+    changed = client.post(
+        f"{PREFIX}/change-password", headers=h, json={"current_password": temp, "new_password": "mat-khau-moi-1"}
+    )
     assert changed.status_code == 200 and changed.json()["must_change_password"] is False
     # refresh token cũ (trước khi đổi) bị thu hồi
     assert client.post(f"{PREFIX}/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 401
@@ -109,14 +117,21 @@ def test_cap_tai_khoan_nguoi_nha_va_bat_doi_mat_khau(client, repo):
 
 def test_nguoi_nha_khong_duoc_cap_tai_khoan(client):
     owner = register(client)
-    temp = client.post(f"{PREFIX}/members", headers=auth(owner["access_token"]),
-                       json={"username": "em.gai", "display_name": "Em", "can_edit": True}).json()["temporary_password"]
+    temp = client.post(
+        f"{PREFIX}/members",
+        headers=auth(owner["access_token"]),
+        json={"username": "em.gai", "display_name": "Em", "can_edit": True},
+    ).json()["temporary_password"]
     family = client.post(f"{PREFIX}/login", json={"login": "em.gai", "password": temp}).json()
-    client.post(f"{PREFIX}/change-password", headers=auth(family["access_token"]),
-                json={"current_password": temp, "new_password": "mat-khau-moi-1"})
+    client.post(
+        f"{PREFIX}/change-password",
+        headers=auth(family["access_token"]),
+        json={"current_password": temp, "new_password": "mat-khau-moi-1"},
+    )
     fresh = client.post(f"{PREFIX}/login", json={"login": "em.gai", "password": "mat-khau-moi-1"}).json()
-    res = client.post(f"{PREFIX}/members", headers=auth(fresh["access_token"]),
-                      json={"username": "khac", "display_name": "Khác"})
+    res = client.post(
+        f"{PREFIX}/members", headers=auth(fresh["access_token"]), json={"username": "khac", "display_name": "Khác"}
+    )
     assert res.status_code == 403  # chỉ chủ nhà cấp tài khoản (SRS mục 4)
 
 
@@ -124,17 +139,22 @@ def test_chu_nha_ho_a_khong_doc_duoc_ho_b(client, repo):
     a = register(client, phone="0900000001", household="A")
     register(client, phone="0900000002", household="B")
     b_household = next(h.id for h in repo.households.values() if h.name == "B")
-    res = client.post(f"{PREFIX}/members", headers={**auth(a["access_token"]), "X-Household-Id": str(b_household)},
-                      json={"username": "xam.nhap", "display_name": "X"})
+    res = client.post(
+        f"{PREFIX}/members",
+        headers={**auth(a["access_token"]), "X-Household-Id": str(b_household)},
+        json={"username": "xam.nhap", "display_name": "X"},
+    )
     assert res.status_code == 404  # hộ khác: 404, không lộ sự tồn tại
 
 
 def test_cap_quyen_sua_cho_nguoi_nha_ghi_audit(client, repo):
     owner = register(client)
-    created = client.post(f"{PREFIX}/members", headers=auth(owner["access_token"]),
-                          json={"username": "em.gai", "display_name": "Em"}).json()
-    res = client.put(f"{PREFIX}/members/{created['user_id']}/can-edit?can_edit=true",
-                     headers=auth(owner["access_token"]))
+    created = client.post(
+        f"{PREFIX}/members", headers=auth(owner["access_token"]), json={"username": "em.gai", "display_name": "Em"}
+    ).json()
+    res = client.put(
+        f"{PREFIX}/members/{created['user_id']}/can-edit?can_edit=true", headers=auth(owner["access_token"])
+    )
     assert res.status_code == 204
     assert repo.memberships[-1].can_edit is True
     assert any(a["action"] == "set_can_edit" and a["after"] == {"can_edit": True} for a in repo.audit)
@@ -148,6 +168,7 @@ def test_khong_doi_quyen_cua_chu_nha(client):
 
 
 # --- Dependency dùng chung cho API của các module khác (bảng sổ tay SRS mục 4) ---
+
 
 def _probe_app():
     from fastapi import Depends, FastAPI
@@ -216,3 +237,19 @@ def test_refresh_token_mang_phien_ban():
     from app.core.security import decode_token
 
     assert decode_token(create_refresh_token(1, 3), "refresh")["ver"] == 3
+
+
+def test_so_dien_thoai_dang_nhap_duoc_o_moi_dinh_dang(client):
+    register(client, phone="090 123 4567")
+    for login in ("0901234567", "090 123 4567", "+84901234567", "090.123.4567", "84901234567"):
+        res = client.post(f"{PREFIX}/login", json={"login": login, "password": PWD})
+        assert res.status_code == 200, login
+
+
+def test_dang_ky_trung_so_dien_thoai_khac_dinh_dang(client):
+    register(client, phone="0901234567")
+    res = client.post(
+        f"{PREFIX}/register",
+        json={"household_name": "B", "display_name": "X", "phone": "+84 901 234 567", "password": PWD},
+    )
+    assert res.status_code == 409

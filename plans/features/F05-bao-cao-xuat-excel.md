@@ -29,7 +29,7 @@ _Không có việc ở nhóm này._
 ### Test
 - [ ] Test file xuất đủ các sheet và số tiền khớp
 
-## Điểm nối với người còn lại
+## Điểm nối với tính năng khác
 Đọc dữ liệu từ F03, F04, F07, F08.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)

@@ -4,6 +4,7 @@ Yêu cầu: FR-AUTH-01..05. Phụ trách: Tuấn.
 users không có household_id (một người có thể thuộc nhiều hộ);
 mọi truy vấn memberships PHẢI có household_id hoặc user_id của người gọi.
 """
+
 from sqlalchemy import or_, select
 from sqlalchemy.orm import Session
 
@@ -50,10 +51,27 @@ class AuthRepository:
         stmt = select(Membership).where(Membership.user_id == user_id, Membership.household_id == household_id)
         return self.db.scalars(stmt).first()
 
-    def add_audit_log(self, household_id: int | None, user_id: int | None, action: str, table_name: str,
-                      record_id: int | None, before: dict | None = None, after: dict | None = None) -> None:
-        self.db.add(AuditLog(household_id=household_id, user_id=user_id, action=action, table_name=table_name,
-                             record_id=record_id, before_value=before, after_value=after))
+    def add_audit_log(
+        self,
+        household_id: int | None,
+        user_id: int | None,
+        action: str,
+        table_name: str,
+        record_id: int | None,
+        before: dict | None = None,
+        after: dict | None = None,
+    ) -> None:
+        self.db.add(
+            AuditLog(
+                household_id=household_id,
+                user_id=user_id,
+                action=action,
+                table_name=table_name,
+                record_id=record_id,
+                before_value=before,
+                after_value=after,
+            )
+        )
 
     def commit(self) -> None:
         self.db.commit()

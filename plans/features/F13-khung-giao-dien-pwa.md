@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Người làm | Lợi |
+| Người làm | Tuấn |
 | Nhánh | `feature/f13-khung-giao-dien-pwa` (tách từ `develop`, PR vào `develop`) |
 | Đợt | 1 (xem `docs/PHAN-CONG.md` mục 3) |
 | Trạng thái | Đang làm |
@@ -26,14 +26,14 @@ _Không có việc ở nhóm này._
 - [x] CSS dùng chung tách riêng trong src/styles (tokens, base, buttons, forms, surfaces, layout)
 - [x] Thành phần dùng chung: FormField, SubmitButton, PasswordField
 - [x] Trang chủ theo CSS Module riêng của tính năng
-- [ ] manifest.webmanifest và service worker để cài lên màn hình chính (PWA)
+- [x] manifest.webmanifest và service worker để cài lên màn hình chính (PWA)
 - [ ] Bộ thành phần còn thiếu: bảng, hộp thoại, thanh điều hướng theo vai trò
 - [ ] Kiểm tra trên Chrome Android và Safari iPhone
 
 ### Test
 - [ ] Kiểm tra thủ công: việc chính xong trong tối đa 3 thao tác
 
-## Điểm nối với người còn lại
+## Điểm nối với tính năng khác
 Mọi tính năng frontend dùng lại bộ này.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)

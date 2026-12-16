@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| Người làm | Lợi |
+| Người làm | Tuấn |
 | Nhánh | `feature/f07-hoa-don-thang` (tách từ `develop`, PR vào `develop`) |
 | Đợt | 3 (xem `docs/PHAN-CONG.md` mục 3) |
 | Trạng thái | Chưa bắt đầu |
@@ -24,7 +24,7 @@ Người làm tính năng tự tick trong PR của mình.
 - [ ] FR-ROOM-03 nhập chỉ số theo đồng hồ, kiểm tra BR-01
 - [ ] FR-ROOM-11 hóa đơn điện lực: đơn giá bình quân (BR-14), chênh lệch (BR-21)
 - [ ] FR-ROOM-04 công thức tính tiền, tính theo ngày (BR-15), xem trước, gửi
-- [ ] `billing_service.create_final_invoice(tenancy_id)`, `get_outstanding_by_tenancy(tenancy_id)` (điểm nối cho Tuấn)
+- [ ] `billing_service.create_final_invoice(tenancy_id)`, `get_outstanding_by_tenancy(tenancy_id)` (điểm nối cho tính năng khác)
 - [ ] Hóa đơn lưu ảnh chụp giá tại thời điểm lập
 
 ### Frontend
@@ -37,8 +37,8 @@ Người làm tính năng tự tick trong PR của mình.
 - [ ] Unit test đơn giá bình quân: 1.000.000đ cho 400 số ra 2.500đ, 92 số ra 230.000đ
 - [ ] Unit test chênh lệch điện 100.000đ; giá xe theo loại; đồng hồ chung
 
-## Điểm nối với người còn lại
-Dùng của Tuấn: `tenancy_service.get_active_tenancy`, `get_tenancy_for_period`; model F02.
+## Điểm nối với tính năng khác
+Dùng từ tính năng khác: `tenancy_service.get_active_tenancy`, `get_tenancy_for_period`; model F02.
 
 ## Tiêu chí nghiệm thu (SRS mục 7)
 - [ ] Hóa đơn mẫu của P3 ra đúng 3.692.000đ

@@ -1,28 +1,21 @@
-# Quy tắc dự án cho Claude
+@AGENTS.md
 
-Dự án: Sổ tay tài chính gia đình. Đọc file SRS và BA trong `docs/` (quy tắc BR-01..BR-22) trước khi làm.
+# Phần riêng cho Claude Code
 
-## Skill theo phần việc
-- Bảng, model, migration → skill `sotay-database-schema`
-- Đăng nhập, tài khoản, phân quyền → skill `sotay-auth-permission`
-- Thiết lập nhà, hóa đơn, thanh toán, trả phòng, hoàn cọc → skill `sotay-room-billing`
+## Quy trình mỗi phiên
+1. Đầu phiên: đọc `plans/plan.md` để biết tính năng nào đang làm, của ai.
+2. Tính năng hoặc việc mới: dùng skill `/lap-plan FNN`, chờ người dùng duyệt kế hoạch rồi mới code.
+3. Code xong một bước: chạy test, tick việc trong `plans/features/`.
+4. Xong cả phần việc: `/kiem-thu` rồi `/mo-pr` (kiểm tra, gọi subagent `reviewer`, tạo PR vào `develop`).
+5. Chưa rõ yêu cầu thì hỏi người dùng; không đoán công thức tiền.
 
-## Luật bắt buộc
-- Kiến trúc Router → Service → Repository → Model. Không viết truy vấn trong router.
-- App là **khung chung**: không ghi cứng số phòng, đơn giá, ngày chốt, mốc hoàn cọc của bất kỳ nhà nào.
-- Tiền là số nguyên đồng (`int`, cột `BIGINT`). Cấm `float` cho tiền.
-- Mọi truy vấn nghiệp vụ lọc theo `household_id` lấy từ người gọi; kiểm tra quyền ở máy chủ.
-- Migration chỉ bằng Alembic; không sửa migration đã gộp vào `main`.
-- Mỗi thay đổi công thức tiền phải có test trong `backend/tests/unit/`.
-- Giao diện tiếng Việt, chữ thân ≥ 16px, nút cao ≥ 44px, việc chính ≤ 3 thao tác.
+## Skill theo phần việc (trong `.claude/skills/`)
+- Bảng, model, migration → `sotay-database-schema`
+- Đăng nhập, tài khoản, phân quyền → `sotay-auth-permission`
+- Thiết lập nhà, hóa đơn, thanh toán, trả phòng, hoàn cọc → `sotay-room-billing`
+- Lập kế hoạch tính năng → `lap-plan`; kiểm thử và báo cáo lỗi → `kiem-thu`; kiểm tra và mở PR → `mo-pr`
+- Đầu ngày → `bat-dau-ngay`; cuối ngày → `ket-thuc-ngay` (giờ làm việc: `docs/QUY-TRINH.md`)
 
-## Kế hoạch theo tính năng
-- Kế hoạch nằm trong `plans/`: `plans/plan.md` (tổng quan 14 tính năng) và `plans/features/Fxx-*.md` (công việc từng tính năng).
-- Trước khi làm một tính năng, đọc file `plans/features/Fxx-*.md` tương ứng.
-- Làm xong việc nào thì tick `[x]` trong PR của chính việc đó và cập nhật trạng thái trong `plans/plan.md`.
-
-## Nhánh và pull request
-- Mỗi tính năng, mỗi phần việc một nhánh riêng, tách từ `develop`, tên `feature/fNN-ten-ngan` theo mã trong `plans/plan.md` (ví dụ `feature/f02-thiet-lap-nha`). Việc ngoài danh sách tính năng dùng `docs/...`, `fix/...`. Không gộp nhiều phần việc không liên quan vào một nhánh.
-- Nhánh tính năng mở PR vào `develop`, **không** vào `main`.
-- Chỉ mở PR từ `develop` vào `main` sau khi nghiệm thu xong mọi thứ, và do người phụ trách quyết định.
-- Khi tạo PR bằng `gh pr create`, luôn đặt `--base develop`.
+## Tự động (`.claude/settings.json`)
+- Sau mỗi lần sửa file Python trong `backend/`: tự chạy `ruff format` và `ruff check --fix`.
+- Trước khi kết thúc lượt: tự chạy `pytest tests/unit tests/api -q`; test hỏng thì phải sửa tiếp.

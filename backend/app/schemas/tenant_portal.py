@@ -2,4 +2,5 @@
 
 Yêu cầu: FR-TEN-01..04. Phụ trách: Lợi.
 """
+
 from pydantic import BaseModel  # noqa: F401

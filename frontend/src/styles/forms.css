@@ -1,4 +1,4 @@
-/* Ô nhập: chữ ≥ 16px, cao ≥ 44px. */
+/* Ô nhập: chữ ≥ 16px, cao ≥ 44px. Kèm nút trong ô, lịch cuộn và báo lỗi ô bắt buộc. */
 @layer components {
   .field {
     display: flex;
@@ -46,5 +46,122 @@
   .field-warn {
     font-size: 0.875rem;
     color: #b45309;
+  }
+  /* Lịch cuộn chọn ngày trong tháng (components/DayField.tsx). --wheel-item khớp ITEM_PX trong TSX. */
+  .day-field-open {
+    grid-column: 1 / -1;
+  }
+  .wheel {
+    --wheel-item: 2.75rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.25rem;
+    border: 1px solid var(--brand-border);
+    border-radius: var(--radius);
+    background: #f4f6fb;
+    padding: 0.5rem 0.75rem 0.75rem;
+  }
+  .wheel-title {
+    font-size: 1rem;
+    color: var(--muted);
+  }
+  .wheel-arrow {
+    display: grid;
+    width: 100%;
+    min-height: 2.75rem;
+    place-items: center;
+    color: #9ca3af;
+  }
+  .wheel-arrow:hover {
+    color: var(--brand);
+  }
+  .wheel-arrow svg {
+    width: 1.75rem;
+    height: 1.75rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .wheel-window {
+    position: relative;
+    width: 100%;
+    height: calc(var(--wheel-item) * 3);
+  }
+  /* Hai vạch mờ đánh dấu hàng đang chọn ở giữa. */
+  .wheel-window::before {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    top: var(--wheel-item);
+    height: var(--wheel-item);
+    border-block: 1px solid #d1d5db;
+    pointer-events: none;
+  }
+  .wheel-list {
+    height: 100%;
+    overflow-y: auto;
+    scroll-snap-type: y mandatory;
+    padding-block: var(--wheel-item);
+    scrollbar-width: none;
+  }
+  .wheel-list::-webkit-scrollbar {
+    display: none;
+  }
+  .wheel-item {
+    display: grid;
+    height: var(--wheel-item);
+    place-items: center;
+    scroll-snap-align: center;
+    font-size: 1.5rem;
+    color: #b6bcc8;
+    cursor: pointer;
+  }
+  .wheel-item[aria-selected="true"] {
+    color: #1f2937;
+    font-weight: 600;
+  }
+  .wheel-result {
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .wheel-actions {
+    display: flex;
+    width: 100%;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  .day-clear {
+    min-height: 2.75rem;
+    width: 100%;
+    border-radius: var(--radius);
+    color: var(--brand);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  /* Ô bắt buộc và báo lỗi (components/FieldLabel.tsx). */
+  .req {
+    color: #dc2626;
+    font-weight: 700;
+  }
+  .opt {
+    font-size: 0.875rem;
+    font-weight: 400;
+    color: var(--muted);
+  }
+  .field-error {
+    color: #b91c1c;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+  .input[aria-invalid="true"] {
+    border-color: #dc2626;
+    background: #fef2f2;
+  }
+  .form-legend {
+    font-size: 0.875rem;
+    color: var(--muted);
   }
 }

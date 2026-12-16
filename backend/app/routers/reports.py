@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-REP-01..02. Phụ trách: Lợi.
 """
+
 from fastapi import APIRouter
 
 router = APIRouter(prefix="/reports", tags=["reports"])

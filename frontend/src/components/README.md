@@ -1,4 +1,4 @@
-# Thành phần giao diện dùng chung (Lợi)
+# Thành phần giao diện dùng chung
 
 Quy tắc dễ dùng cho người lớn tuổi (NFR-03): chữ thân ≥ 16px, nút cao ≥ 44px (`min-h-11`),
 việc chính ≤ 3 thao tác, màu tương phản rõ, toàn bộ tiếng Việt.

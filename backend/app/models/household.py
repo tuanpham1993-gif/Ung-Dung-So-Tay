@@ -1,4 +1,5 @@
 """Bảng: households, users, memberships. Căn cứ SRS mục 5, FR-AUTH, FR-SET-07, NFR-04."""
+
 from datetime import datetime
 
 from sqlalchemy import (
@@ -35,6 +36,7 @@ class Household(TimestampMixin, Base):
         ),
         CheckConstraint("refund_notice_days >= 0", name="ck_households_refund_notice_days"),
         CheckConstraint("refund_min_stay_months >= 0", name="ck_households_refund_min_stay"),
+        CheckConstraint("electricity_max_unit_price >= 0", name="ck_households_electricity_max"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -55,6 +57,10 @@ class Household(TimestampMixin, Base):
     bank_code: Mapped[str | None] = mapped_column(String(20))
     bank_account_no: Mapped[str | None] = mapped_column(String(30))
     bank_account_name: Mapped[str | None] = mapped_column(String(200))
+    # Mức đơn giá điện tối đa theo hướng dẫn điện lực, chỉ để cảnh báo (BR-09). NULL = chưa khai báo.
+    electricity_max_unit_price: Mapped[int | None] = mapped_column(BigInteger)
+    # Thời điểm hoàn tất trình thiết lập 5 bước (FR-SET-01). NULL = chưa thiết lập.
+    setup_completed_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
 
 class User(TimestampMixin, Base):

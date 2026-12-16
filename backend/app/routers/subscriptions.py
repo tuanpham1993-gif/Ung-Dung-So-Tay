@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-SUB-01..05. Phụ trách: Lợi.
 """
+
 from fastapi import APIRouter
 
 router = APIRouter(prefix="/subscriptions", tags=["subscriptions"])

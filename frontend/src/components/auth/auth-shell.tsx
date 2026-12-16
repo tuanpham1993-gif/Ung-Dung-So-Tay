@@ -1,14 +1,20 @@
 import type { ReactNode } from "react";
+import { BackButton } from "../BackButton";
 import { BrandMark } from "../brand-mark";
 import { Icon } from "../ui/icons";
 
-export function AuthShell({ children, eyebrow, title, description }: { children: ReactNode; eyebrow: string; title: string; description: string }) {
+export function AuthShell({ children, eyebrow, title, description, backHref }: { children: ReactNode; eyebrow: string; title: string; description: string; backHref?: string }) {
   return (
     <main className="auth-page relative isolate flex min-h-dvh w-full justify-center overflow-hidden bg-[#f7f9fc] px-4 pb-[max(24px,env(safe-area-inset-bottom))] pt-[max(24px,env(safe-area-inset-top))]">
       <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-blue-100/70 blur-2xl" />
       <div className="pointer-events-none absolute -bottom-32 -left-28 h-80 w-80 rounded-full bg-amber-100/65 blur-3xl" />
 
       <div className="relative flex min-w-0 w-full max-w-[440px] flex-col">
+        {backHref ? (
+          <div className="-ml-2 mb-2">
+            <BackButton href={backHref} />
+          </div>
+        ) : null}
         <header className="mb-8 flex items-center justify-between">
           <BrandMark compact />
           <span className="inline-flex min-h-10 items-center gap-2 rounded-full border border-blue-100 bg-white/85 px-3 text-sm font-semibold text-zalo shadow-sm backdrop-blur">

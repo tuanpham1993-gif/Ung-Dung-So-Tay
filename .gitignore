@@ -19,3 +19,6 @@ Thumbs.db
 
 # Thư mục tạm
 _to_delete/
+
+# Claude Code: cấu hình riêng từng máy
+.claude/settings.local.json

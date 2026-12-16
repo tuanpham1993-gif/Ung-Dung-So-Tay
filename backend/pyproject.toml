@@ -2,6 +2,10 @@
 line-length = 120
 target-version = "py312"
 
+[tool.ruff.format]
+# Migration đã gộp không được sửa, kể cả đổi định dạng.
+exclude = ["alembic/versions/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
@@ -15,3 +19,7 @@ extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query"]
 [tool.ruff.lint.isort]
 known-first-party = ["app"]
 known-third-party = ["alembic"]
+
+[tool.ruff.lint.per-file-ignores]
+"alembic/versions/*" = ["E501", "I001", "UP"]  # file Alembic tự sinh
+"tests/*" = ["E501"]

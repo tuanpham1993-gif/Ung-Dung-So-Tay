@@ -1,76 +1,53 @@
-# Phân công nhóm – Sổ tay tài chính gia đình
+# Phân công và thứ tự làm – Sổ tay tài chính gia đình
 
-Nhóm 2 người: **Tuấn** và **Lợi**. Chia theo **tính năng**: mỗi người làm trọn từng tính năng, gồm bảng dữ liệu, migration, API (router → service → repository), test và màn hình giao diện. Hai người cùng làm cả backend lẫn frontend.
+Từ 16/12/2026 dự án do **một người làm: Tuấn** (trước đây nhóm 2 người Tuấn và Lợi; phần của Lợi chuyển hết cho Tuấn).
+Làm theo **tính năng**: mỗi tính năng làm trọn gói gồm bảng dữ liệu, migration, API (router → service → repository), test và màn hình.
+Danh sách 14 tính năng và trạng thái: `plans/plan.md`. Việc chi tiết: `plans/features/`.
 
-## 1. Ai làm gì
+## 1. Thứ tự làm
 
-### Tuấn – "Nhà, người ở và sổ chi tiêu"
+Làm theo thứ tự phụ thuộc. Mỗi đợt khoảng 2 tuần, xong đợt nào mới sang đợt sau.
 
-| Tính năng | Yêu cầu | Gồm |
+| Đợt | Tính năng | Kết quả cuối đợt |
 |---|---|---|
-| Tài khoản và phân quyền | FR-AUTH-01..05, SRS mục 4 | Bảng users, memberships; đăng ký/đăng nhập/đổi mật khẩu; cấp tài khoản phòng; `api/deps.py`; màn đăng nhập, đổi mật khẩu, quản lý thành viên |
-| Thiết lập nhà | FR-SET-01..09 | Bảng households, buildings, floors, rooms, fee_templates, room_fees, fee_price_history, meters, meter_rooms, vehicle_types, billing_periods; API và 5 màn hình thiết lập |
-| Người thuê, trả phòng, hoàn cọc, du di | FR-ROOM-02, 09 | Bảng tenancies, tenancy_vehicles; vào ở, báo trả, trả phòng, hoàn cọc, du di; màn hình tương ứng |
-| Sổ chi tiêu (hộ và người thuê) | FR-EXP-01..04 | Bảng expense_books, categories, transactions; API và màn hình |
-| Báo cáo, xuất Excel | FR-REP-01..02 | API xuất file và màn hình báo cáo |
-| Dữ liệu nhà mẫu (seed) | SRS mục 7 | Nhà mẫu 10 phòng và một nhà khác hẳn để thử khung chung |
+| 1 (đã qua) | F01 tài khoản, phân quyền; F13 khung giao diện (một phần) | Đăng nhập được trên điện thoại |
+| 2 (đã qua) | F02 thiết lập nhà; F06 seed nhà mẫu (một phần) | Tạo được nhà mẫu 10 phòng |
+| 3 | F03 người thuê, vào ở (làm nốt); F07 hóa đơn tháng | P3 ra đúng 3.692.000đ |
+| 4 | F08 thanh toán, VietQR, webhook; F04 sổ chi tiêu | Thu tiền được, tiền phòng tự vào sổ chi tiêu |
+| 5 | F03 trả phòng, hoàn cọc, du di; F09 trang người thuê; F10 thông báo | Đủ MVP |
+| 6 | F05 báo cáo, Excel; F11 gói, dùng thử; F12 trang quản trị; F14 triển khai, sao lưu | Chạy hết tiêu chí nghiệm thu SRS mục 7 |
 
-### Lợi – "Hóa đơn, thu tiền và người thuê"
+F13 (giao diện dùng chung) và F14 (Docker, CI) làm dần trong mọi đợt.
+Sau đợt 6: nhà mình chạy song song app và sổ tay trong 2 kỳ thu tiền, cuối mỗi tháng so từng hóa đơn.
 
-| Tính năng | Yêu cầu | Gồm |
-|---|---|---|
-| Hóa đơn tháng | FR-ROOM-01, 03, 04, 11 | Bảng meter_readings, utility_bills, invoices, invoice_lines; nhập chỉ số, hóa đơn điện lực, công thức tính tiền, tạo/gửi hóa đơn; màn hình tương ứng |
-| Thanh toán | FR-ROOM-05..07 | Bảng payments, bank_transactions; VietQR, nút "Đã thu", webhook SePay/Casso; màn hình thu tiền |
-| Trang người thuê | FR-TEN-01..04 | Xem hóa đơn, quét QR, lịch sử; màn hình riêng cho người thuê |
-| Thông báo, nhắc nợ | FR-ROOM-08 | Bảng notifications; nhắc gửi hóa đơn, nhắc nợ, nhắc nhập hóa đơn điện lực |
-| Gói, dùng thử, trang quản trị | FR-SUB-01..05 | Bảng subscriptions, subscription_payments; `has_feature`; trang quản trị hệ thống |
-| Khung giao diện dùng chung và hạ tầng | NFR-02, 03, 06, 09 | PWA, bộ nút/ô nhập chữ to dùng chung; Docker, CI, sao lưu, triển khai |
+## 2. Điểm nối giữa các tính năng
 
-Ghi chú:
-- `audit_logs` do người viết tính năng ghi vào khi thao tác trên dữ liệu của mình (hóa đơn, thanh toán, phân quyền, hoàn cọc, du di). Bảng này do Tuấn tạo trong migration nền.
-- Tuấn viết BA/SRS và nắm quy tắc BR-xx nên giữ công thức tiền ở phần thiết lập và trả phòng; Lợi cài công thức hóa đơn theo đúng BR-xx và test nghiệm thu P3 = 3.692.000đ.
+Khi làm tính năng sau mà tính năng trước chưa xong, dùng hàm giả trả dữ liệu mẫu với đúng tên hàm dưới đây, rồi thay bằng hàm thật.
 
-## 2. Điểm nối giữa hai người
-
-Thống nhất tên hàm trước, mỗi người code phía mình. Trong lúc chờ, bên gọi dùng hàm giả trả dữ liệu mẫu.
-
-| Bên cung cấp | Hàm / API | Bên dùng | Dùng để |
+| Tính năng cung cấp | Hàm / API | Tính năng dùng | Dùng để |
 |---|---|---|---|
-| Tuấn | `get_current_user`, `require_household_member`, `require_can_edit`, `require_room_access`, `require_system_admin` | Lợi | Gắn quyền cho mọi API của Lợi |
-| Tuấn | Model và repository: households, rooms, fee_templates, meters, billing_periods, tenancies | Lợi | Lấy cấu hình nhà, bảng phí, đồng hồ, lượt thuê để tính hóa đơn |
-| Tuấn | `tenancy_service.get_active_tenancy(room_id)`, `get_tenancy_for_period(room_id, period)` | Lợi | Số người, xe, số ngày ở để tính theo ngày (BR-xx về tính theo ngày) |
-| Lợi | `billing_service.create_final_invoice(tenancy_id)` | Tuấn | Tạo hóa đơn cuối kỳ khi trả phòng |
-| Lợi | `billing_service.get_outstanding_by_tenancy(tenancy_id)` | Tuấn | Biết nợ còn lại khi tính hoàn cọc |
-| Lợi | `billing_service.apply_payment(invoice_id, amount, method)`, `get_invoice_for_qr(invoice_id)` | Lợi (nội bộ) | Webhook và nút "Đã thu" |
-| Tuấn | `expense_service.add_income_from_room_payment(payment)` | Lợi | Tiền phòng đã thu tự vào sổ chi tiêu (BR-12) |
-| Lợi | `notification_service.send(user_id, type, content)` | Tuấn | Gửi nhắc cho người dùng |
-| Lợi | `subscription_service.has_feature(household_id, feature)` | Tuấn | Bật/tắt tính năng theo gói |
+| F01 | `get_current_user`, `require_household_member`, `require_can_edit`, `require_room_access`, `require_system_admin` | Mọi tính năng | Gắn quyền cho mọi API |
+| F02 | Model và repository: households, rooms, fee_templates, meters, billing_periods | F03, F07 | Cấu hình nhà, bảng phí, đồng hồ |
+| F03 | `tenancy_service.get_active_tenancy(room_id)`, `get_tenancy_for_period(room_id, period)` | F07 | Số người, xe, số ngày ở để tính theo ngày |
+| F07 | `billing_service.create_final_invoice(tenancy_id)`, `get_outstanding_by_tenancy(tenancy_id)` | F03 | Hóa đơn cuối kỳ và nợ còn lại khi trả phòng, hoàn cọc |
+| F07 | `billing_service.apply_payment(invoice_id, amount, method)`, `get_invoice_for_qr(invoice_id)` | F08 | Webhook và nút "Đã thu" |
+| F04 | `expense_service.add_income_from_room_payment(payment)` | F08 | Tiền phòng đã thu tự vào sổ chi tiêu (BR-12) |
+| F10 | `notification_service.send(user_id, type, content)` | F03, F07, F08 | Gửi nhắc cho người dùng |
+| F11 | `subscription_service.has_feature(household_id, feature)` | F04, F05, F08 | Bật/tắt tính năng theo gói |
 
-## 3. Kế hoạch theo đợt (mỗi đợt 2 tuần)
+`audit_logs` (tạo ở migration nền): tính năng nào thao tác trên hóa đơn, thanh toán, phân quyền, hoàn cọc, du di thì ghi vào.
 
-| Đợt | Tuấn | Lợi | Kết quả cuối đợt |
-|---|---|---|---|
-| 0 (3 ngày, cả hai) | Đọc BA/SRS, chạy `docker compose up` | Cài môi trường, chạy được frontend | Hai máy chạy được khung dự án |
-| 1 | Migration nền (households, users, memberships, audit_logs); đăng ký/đăng nhập, phân quyền, màn đăng nhập | Khung giao diện PWA, bộ thành phần dùng chung; CI chạy test | Đăng nhập được trên điện thoại |
-| 2 | Thiết lập nhà (API + 5 màn hình); seed nhà mẫu | Gói, dùng thử, `has_feature`; migration bảng hóa đơn và thanh toán | Tạo được nhà mẫu 10 phòng |
-| 3 | Người thuê, vào ở, báo trả phòng; sổ chi tiêu | Nhập chỉ số, hóa đơn điện lực, công thức, tạo/gửi hóa đơn | P3 ra đúng 3.692.000đ |
-| 4 | Trả phòng, hoàn cọc, du di; báo cáo, xuất Excel | VietQR, "Đã thu", webhook, trang người thuê, thông báo | Đủ MVP |
-| 5 (cả hai) | Chạy toàn bộ tiêu chí nghiệm thu SRS mục 7, sửa lỗi; Lợi thêm triển khai thử, trang quản trị | | Sẵn sàng dùng thật |
+## 3. Quy trình làm việc với Git
 
-Sau đợt 5: nhà mình chạy song song app và sổ tay trong 2 kỳ thu tiền, cuối mỗi tháng so từng hóa đơn.
+Quy tắc đầy đủ ở `AGENTS.md`. Tóm tắt:
+- `main` luôn chạy được; `develop` là nhánh gộp. Không đẩy thẳng lên hai nhánh này.
+- Mỗi phần việc một nhánh tách từ `develop`: `feature/fNN-ten-ngan`, `fix/...`, `docs/...`, `chore/...`. Gộp nhánh trước rồi mới tách nhánh sau, không xếp chồng nhánh.
+- Xong việc: mở Pull Request vào `develop`. Vì làm một mình, bước review do subagent `reviewer` của Claude (skill `/mo-pr`) và CI đảm nhận; CI phải xanh mới gộp. Tick việc đã xong trong `plans/features/` ngay trong PR đó.
+- Migration: tạo từ `develop` mới nhất, `down_revision` là đầu hiện tại của `develop`; không sửa migration đã gộp vào `develop`.
+- Commit: `feat(FNN): ...`, `fix: ...`, `test: ...`, `docs: ...`, `chore: ...`, có mã FR/BR nếu có.
+- Chỉ mở PR `develop` → `main` khi nghiệm thu xong.
 
-## 4. Quy trình làm việc với Git
-
-- Nhánh `main` luôn chạy được. Không ai đẩy thẳng lên `main`.
-- Mỗi việc một nhánh: `feature/<ten>-<viec>`, ví dụ `feature/tuan-thiet-lap-nha`, `feature/loi-hoa-don`.
-- Xong việc thì mở Pull Request; **người còn lại review** rồi mới gộp. CI phải xanh.
-- **Migration Alembic:** mỗi người tạo migration cho bảng của tính năng mình. Để không bị hai đầu migration cùng lúc: kéo `main` mới nhất trước khi tạo, đặt `down_revision` là đầu hiện tại của `main`, và gộp PR migration sớm. Nếu hai đầu xảy ra, người gộp sau chạy `alembic merge`. Không sửa migration đã gộp vào `main`.
-- Cần đổi bảng của người kia thì nhắn người đó, không tự sửa.
-- Tin nhắn commit: `feat: ...`, `fix: ...`, `test: ...`, `docs: ...`, có mã yêu cầu nếu có (ví dụ `feat(FR-ROOM-04): tạo hóa đơn tháng`).
-- Họp ngắn 15 phút hai lần mỗi tuần: đã làm gì, sắp làm gì, đang vướng gì.
-
-## 5. Khi dùng Claude để viết code
-
-- Mở dự án bằng Claude Code tại thư mục gốc; Claude sẽ đọc `CLAUDE.md`.
-- Gọi đúng skill theo phần việc: `sotay-database-schema`, `sotay-auth-permission`, `sotay-room-billing`.
-- Luôn yêu cầu Claude viết test kèm theo cho phần tính tiền, và tự đọc lại code trước khi mở Pull Request.
+## 4. Khi dùng Claude để viết code
+- Mở dự án bằng Claude Code (VS Code hoặc terminal) ở thư mục gốc; Claude đọc `CLAUDE.md` và `AGENTS.md`.
+- Bắt đầu tính năng: `/lap-plan FNN`, đọc và duyệt kế hoạch. Xong phần việc: `/mo-pr`.
+- Skill theo phần việc: `sotay-database-schema`, `sotay-auth-permission`, `sotay-room-billing`.

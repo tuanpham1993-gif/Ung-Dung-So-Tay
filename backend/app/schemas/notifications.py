@@ -2,4 +2,5 @@
 
 Yêu cầu: FR-ROOM-08, FR-SUB-02. Phụ trách: Lợi.
 """
+
 from pydantic import BaseModel  # noqa: F401
