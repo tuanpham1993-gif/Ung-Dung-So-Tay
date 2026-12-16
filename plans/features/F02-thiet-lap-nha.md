@@ -41,6 +41,11 @@ Người làm tính năng tự tick trong PR của mình.
 - [x] Test sinh phòng và cấu trúc linh hoạt
 - [x] Test giá 3 cấp và lịch sử giá (đổi từ kỳ sau, hóa đơn trước không đổi)
 
+### Loại phòng (thêm 16/12/2026, theo yêu cầu anh Tuấn)
+- [x] Bảng `room_categories` (tên, số người tối đa, giá gợi ý), `rooms.category_id` (migration 0007); API `/households/current/room-categories` có test quyền
+- [x] Nhận người thuê hoặc sửa số người: vượt số người tối đa của loại phòng thì báo 422 tại chỗ
+- [x] Màn Cấu trúc: thêm, sửa, xóa loại phòng; chọn loại cho từng phòng; bước Bảng phí điền sẵn giá gợi ý vào giá riêng của phòng
+
 ## Điểm nối với tính năng khác
 Cung cấp cho tính năng khác: model và repository households, rooms, fee_templates, meters, billing_periods.
 

@@ -15,6 +15,7 @@ from app.models import (
     Household,
     MeterRoom,
     Room,
+    RoomCategory,
     RoomFee,
     VehicleType,
 )
@@ -123,6 +124,36 @@ class HouseholdsRepository(BaseRepository):
             raise AppError(409, "Phòng đã có dữ liệu thuê hoặc hóa đơn, hãy chuyển sang 'Ngưng sử dụng'") from exc
 
     # --- loại xe ---
+    # --- loại phòng ---
+    def list_room_categories(self, hid: int) -> list[RoomCategory]:
+        stmt = select(RoomCategory).where(RoomCategory.household_id == hid)
+        return list(self.db.scalars(stmt.order_by(RoomCategory.sort_order, RoomCategory.id)))
+
+    def get_room_category(self, hid: int, cat_id: int) -> RoomCategory | None:
+        return self.db.scalars(
+            select(RoomCategory).where(RoomCategory.household_id == hid, RoomCategory.id == cat_id)
+        ).first()
+
+    def room_category_name_taken(self, hid: int, name: str, except_id: int | None = None) -> bool:
+        stmt = select(RoomCategory.id).where(RoomCategory.household_id == hid, RoomCategory.name == name)
+        if except_id is not None:
+            stmt = stmt.where(RoomCategory.id != except_id)
+        return self.db.scalars(stmt).first() is not None
+
+    def add_room_category(self, hid: int, **fields) -> RoomCategory:
+        obj = RoomCategory(household_id=hid, sort_order=self._next_order(RoomCategory, hid), **fields)
+        self.db.add(obj)
+        self.db.flush()
+        return obj
+
+    def room_category_in_use(self, hid: int, cat_id: int) -> bool:
+        stmt = select(Room.id).where(Room.household_id == hid, Room.category_id == cat_id)
+        return self.db.scalars(stmt).first() is not None
+
+    def delete_room_category(self, obj: RoomCategory) -> None:
+        self.db.delete(obj)
+        self.db.flush()
+
     def list_vehicle_types(self, hid: int, active_only: bool = False) -> list[VehicleType]:
         stmt = select(VehicleType).where(VehicleType.household_id == hid)
         if active_only:

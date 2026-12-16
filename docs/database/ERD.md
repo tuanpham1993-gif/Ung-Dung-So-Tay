@@ -2,7 +2,7 @@
 
 Phụ trách: Tuấn. Vẽ bằng Mermaid (`erDiagram`) theo SRS mục 5, cập nhật mỗi khi thêm migration.
 
-Đã có đến migration `0006` (0006: households.rounding thêm line_thousand; 0003: tenancies, tenancy_vehicles; 0005: tenancies thêm damage_deduction, damage_note, penalty_amount; households thêm move_out_cleaning_fee, no_notice_penalty_percent, justified_exit_fee; 0004: meter_readings, utility_bills, invoices, invoice_lines, billing_periods thêm start_date/end_date). Chưa có (đợt sau): payments, bank_transactions, expense_books, categories, transactions, subscriptions, subscription_payments, notifications.
+Đã có đến migration `0007` (0007: room_categories, rooms.category_id; 0006: households.rounding thêm line_thousand; 0003: tenancies, tenancy_vehicles; 0005: tenancies thêm damage_deduction, damage_note, penalty_amount; households thêm move_out_cleaning_fee, no_notice_penalty_percent, justified_exit_fee; 0004: meter_readings, utility_bills, invoices, invoice_lines, billing_periods thêm start_date/end_date). Chưa có (đợt sau): payments, bank_transactions, expense_books, categories, transactions, subscriptions, subscription_payments, notifications.
 
 ```mermaid
 erDiagram

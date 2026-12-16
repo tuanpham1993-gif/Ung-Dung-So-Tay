@@ -69,6 +69,14 @@ class TenanciesService:
         if any(not found[i].active for i in wanted):
             raise AppError(400, "Loại xe đã ngưng dùng, hãy chọn loại khác")
 
+    def _check_people(self, hid: int, room, people_count: int) -> None:
+        """Số người không vượt số người tối đa của loại phòng (vd Phòng nhỏ tối đa 2 người)."""
+        if room is None or room.category_id is None:
+            return
+        cat = self.houses.get_room_category(hid, room.category_id)
+        if cat is not None and cat.max_people is not None and people_count > cat.max_people:
+            raise AppError(422, f"{cat.name} ở tối đa {cat.max_people} người")
+
     def check_in(self, hid: int, user_id: int, data: TenancyIn) -> TenancyOut:
         room = self.houses.get_room(hid, data.room_id)
         if room is None:
@@ -78,6 +86,7 @@ class TenanciesService:
         if self.tenancies.get_active_by_room(hid, room.id) is not None:
             raise AppError(409, f"Phòng {room.code} đang có người ở")
         self._check_vehicle_types(hid, data.vehicles)
+        self._check_people(hid, room, data.people_count)
         tenancy = self.tenancies.add(
             hid,
             room_id=room.id,
@@ -121,6 +130,8 @@ class TenanciesService:
             changes.pop("people_count", None)
         if changes.get("deposit") is None:
             changes.pop("deposit", None)
+        if "people_count" in changes:
+            self._check_people(hid, self.houses.get_room(hid, tenancy.room_id), changes["people_count"])
         if "display_name" in changes:
             changes["display_name"] = changes["display_name"].strip()
         if "phone" in changes:

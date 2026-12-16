@@ -1,7 +1,7 @@
 "use client";
 
 // Bước 2: cấu trúc nhà. Nhập số dãy, số lầu, số phòng → app sinh tên, chủ nhà sửa được rồi lưu một lần (FR-SET-01, 02).
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { FieldError, FieldLabel } from "@/components/FieldLabel";
 import { ApiError } from "@/lib/api";
@@ -9,13 +9,16 @@ import { focusFirstError, needed } from "@/lib/validate";
 
 import {
   bulkStructure,
+  listRoomCategories,
   ROOM_TYPE_LABELS,
   updateRoom,
   type HouseTypePreset,
+  type RoomCategory,
   type RoomType,
   type Structure,
 } from "../api";
 import styles from "../styles/Setup.module.css";
+import { RoomCategoriesEditor } from "./RoomCategoriesEditor";
 
 type DraftRoom = { code: string; type: RoomType };
 type DraftFloor = { name: string; rooms: DraftRoom[] };
@@ -51,6 +54,29 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
   const [pending, setPending] = useState(false);
   const [countErrors, setCountErrors] = useState<Record<string, string>>({});
   const [tried, setTried] = useState(false);
+  const [categories, setCategories] = useState<RoomCategory[]>([]);
+  // Chọn lầu trước rồi mới hiện phòng của lầu đó, để danh sách không quá dài.
+  const floorTabs = [
+    ...structure.floors.map((f) => {
+      const building = structure.buildings.find((b) => b.id === f.building_id);
+      const label = structure.buildings.length > 1 && building ? `${building.name} – ${f.name}` : f.name;
+      return { key: String(f.id), label, rooms: structure.rooms.filter((r) => r.floor_id === f.id) };
+    }),
+    {
+      key: "none",
+      label: "Chưa xếp lầu",
+      rooms: structure.rooms.filter((r) => r.floor_id === null || !structure.floors.some((f) => f.id === r.floor_id)),
+    },
+  ].filter((t) => t.rooms.length > 0);
+  const [floorKey, setFloorKey] = useState<string | null>(null);
+  const currentTab = floorTabs.find((t) => t.key === floorKey) ?? floorTabs[0];
+  const shownRooms = floorTabs.length > 1 ? (currentTab?.rooms ?? []) : structure.rooms;
+  const loadCategories = () => listRoomCategories().then(setCategories);
+  useEffect(() => {
+    listRoomCategories()
+      .then(setCategories)
+      .catch(() => setCategories([]));
+  }, []);
 
   const num = (v: string) => Math.min(MAX_COUNT, Math.max(1, Number(v) || 1));
 
@@ -118,7 +144,7 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
     }
   }
 
-  async function changeExisting(id: number, change: { code?: string; type?: RoomType }) {
+  async function changeExisting(id: number, change: { code?: string; type?: RoomType; category_id?: number | null }) {
     setError("");
     try {
       await updateRoom(id, change);
@@ -138,9 +164,28 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
       )}
       {hasRooms ? (
         <>
-          <p className="text-muted">Nhà đã có {structure.rooms.length} phòng. Bạn có thể sửa tên và loại phòng.</p>
-          {structure.rooms.map((r) => (
-            <div key={r.id} className={styles.rowWide}>
+          <RoomCategoriesEditor categories={categories} onChanged={loadCategories} />
+          <p className="text-muted">
+            Nhà đã có {structure.rooms.length} phòng. Bạn có thể sửa tên phòng (vd theo tên người ở), cách dùng và loại
+            phòng.
+          </p>
+          {floorTabs.length > 1 && (
+            <div className={styles.floorTabs} role="group" aria-label="Chọn lầu">
+              {floorTabs.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  aria-pressed={t.key === currentTab?.key}
+                  className={`btn ${t.key === currentTab?.key ? "btn-primary" : styles.btnSecondary}`}
+                  onClick={() => setFloorKey(t.key)}
+                >
+                  {t.label} ({t.rooms.length} phòng)
+                </button>
+              ))}
+            </div>
+          )}
+          {shownRooms.map((r) => (
+            <div key={r.id} className={categories.length > 0 ? styles.roomRow : styles.rowWide}>
               <input
                 className="input"
                 aria-label={`Tên phòng ${r.code}`}
@@ -151,7 +196,7 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
               />
               <select
                 className={styles.select}
-                aria-label={`Loại phòng ${r.code}`}
+                aria-label={`Phòng ${r.code} dùng để`}
                 value={r.type}
                 onChange={(e) => changeExisting(r.id, { type: e.target.value as RoomType })}
               >
@@ -161,6 +206,23 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
                   </option>
                 ))}
               </select>
+              {categories.length > 0 && (
+                <select
+                  className={styles.select}
+                  aria-label={`Loại phòng ${r.code}`}
+                  value={r.category_id ?? ""}
+                  onChange={(e) =>
+                    changeExisting(r.id, { category_id: e.target.value === "" ? null : Number(e.target.value) })
+                  }
+                >
+                  <option value="">Chưa chọn loại</option>
+                  {categories.map((c) => (
+                    <option key={c.id} value={c.id}>
+                      {c.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
           ))}
         </>
