@@ -19,6 +19,7 @@ import {
   type VehicleType,
 } from "../api";
 import styles from "../styles/Setup.module.css";
+import { MoneyField } from "./MoneyField";
 
 type Props = { household: Household; rooms: Room[]; vehicles: VehicleType[]; onBack: () => void; onDone: () => void };
 
@@ -39,6 +40,7 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
     utility_bill_reminder_day: String(household.utility_bill_reminder_day ?? ""),
     refund_notice_days: String(household.refund_notice_days ?? ""),
     refund_min_stay_months: String(household.refund_min_stay_months ?? ""),
+    move_out_cleaning_fee: household.move_out_cleaning_fee ? String(household.move_out_cleaning_fee) : "",
     collect_mode: household.collect_mode,
     rounding: household.rounding,
     utility_variance_mode: household.utility_variance_mode,
@@ -77,6 +79,7 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
         utility_bill_reminder_day: toNum(form.utility_bill_reminder_day),
         refund_notice_days: toNum(form.refund_notice_days),
         refund_min_stay_months: toNum(form.refund_min_stay_months),
+        move_out_cleaning_fee: Number(form.move_out_cleaning_fee || 0),
         collect_mode: form.collect_mode,
         rounding: form.rounding,
         utility_variance_mode: form.utility_variance_mode,
@@ -174,6 +177,13 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
           {numField("refund_notice_days", "Báo trước tối thiểu (ngày)")}
           {numField("refund_min_stay_months", "Ở tối thiểu (tháng)")}
         </div>
+        <MoneyField
+          label="Phí vệ sinh khi trả phòng (đồng)"
+          value={form.move_out_cleaning_fee}
+          onChange={(v) => set("move_out_cleaning_fee", v)}
+          hint="Cộng vào hóa đơn cuối kỳ; miễn khi người thuê trả phòng sạch như ban đầu. Để trống nếu không thu."
+          optional
+        />
       </div>
 
       <div className={styles.group}>

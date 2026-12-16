@@ -94,6 +94,7 @@ class MoveOutIn(BaseModel):
     readings: list[MoveOutReadingIn] = Field(default_factory=list, max_length=20)  # chỉ số ngày trả phòng
     damage_deduction: int = Field(default=0, ge=0, le=10**10)  # khấu trừ hư hỏng (BR-06)
     damage_note: str | None = Field(default=None, max_length=1000)
+    cleaning_waived: bool = False  # trả phòng sạch như ban đầu: miễn phí vệ sinh của hộ
 
 
 class MoveOutResult(BaseModel):

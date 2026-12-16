@@ -37,6 +37,7 @@ class Household(TimestampMixin, Base):
         CheckConstraint("refund_notice_days >= 0", name="ck_households_refund_notice_days"),
         CheckConstraint("refund_min_stay_months >= 0", name="ck_households_refund_min_stay"),
         CheckConstraint("electricity_max_unit_price >= 0", name="ck_households_electricity_max"),
+        CheckConstraint("move_out_cleaning_fee >= 0", name="ck_households_cleaning_fee"),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -51,6 +52,8 @@ class Household(TimestampMixin, Base):
     # Điều kiện hoàn cọc (BR-20): NULL = chưa cài.
     refund_notice_days: Mapped[int | None] = mapped_column(SmallInteger)
     refund_min_stay_months: Mapped[int | None] = mapped_column(SmallInteger)
+    # Phí vệ sinh khi trả phòng (đồng), miễn nếu trả phòng sạch như ban đầu. 0 = không thu.
+    move_out_cleaning_fee: Mapped[int] = mapped_column(BigInteger, server_default="0")
     # Phần điện chênh lệch (BR-21): mặc định chủ nhà chịu.
     utility_variance_mode: Mapped[str] = mapped_column(String(20), server_default="owner_bears")
     # Tài khoản nhận tiền phòng.

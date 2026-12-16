@@ -80,6 +80,7 @@ export type MoveOutInput = {
   readings: { meter_id: number; reading: number }[];
   damage_deduction: number;
   damage_note: string | null;
+  cleaning_waived: boolean;
 };
 /** Kết quả tất toán (BR-06): refund_amount trả lại người thuê, still_owed người thuê còn nợ. */
 export type MoveOutResult = {

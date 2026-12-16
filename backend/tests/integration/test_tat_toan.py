@@ -117,3 +117,27 @@ def test_ho_khac_khong_xem_duoc_dong_ho_tra_phong(pg_client, session_factory, ne
     assert pg_client.get(url, headers=other, params={"end_date": "2026-12-15"}).status_code == 404
     assert pg_client.get(url, params={"end_date": "2026-12-15"}).status_code == 401
     assert pg_client.get(url, headers=h, params={"end_date": "khong-phai-ngay"}).status_code == 422
+
+
+def test_phi_ve_sinh_cong_vao_hoa_don_cuoi_ky_tru_khi_tra_phong_sach(pg_client, session_factory):
+    h, _, tid = prepare(pg_client, session_factory)
+    assert pg_client.patch(H, headers=h, json={"move_out_cleaning_fee": -1}).status_code == 422
+    assert pg_client.patch(H, headers=h, json={"move_out_cleaning_fee": None}).status_code == 422
+    res = pg_client.patch(H, headers=h, json={"move_out_cleaning_fee": 200_000})
+    assert res.json()["move_out_cleaning_fee"] == 200_000
+    url = f"{B}/tenancies/{tid}/final-invoice"
+    draft = pg_client.post(url, headers=h, json={"end_date": "2026-12-15", "readings": readings(pg_client, h, tid)})
+    clean = pg_client.post(
+        url,
+        headers=h,
+        json={"end_date": "2026-12-15", "readings": readings(pg_client, h, tid), "cleaning_waived": True},
+    )
+    labels = {ln["label"]: ln["amount"] for ln in draft.json()["lines"]}
+    assert labels["Phí vệ sinh trả phòng"] == 200_000
+    assert "Phí vệ sinh trả phòng" not in {ln["label"] for ln in clean.json()["lines"]}
+    assert draft.json()["total"] - clean.json()["total"] == 200_000
+
+    body = move_out(pg_client, h, tid, readings=readings(pg_client, h, tid)).json()
+    assert body["refund_amount"] == DEPOSIT - body["final_invoice_total"]
+    inv = pg_client.get(f"{B}/invoices/{body['final_invoice_id']}", headers=h).json()
+    assert any(ln["label"] == "Phí vệ sinh trả phòng" for ln in inv["lines"])

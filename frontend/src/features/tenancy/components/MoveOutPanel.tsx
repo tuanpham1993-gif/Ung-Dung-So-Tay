@@ -5,6 +5,7 @@
 import { useState } from "react";
 
 import type { ReadingRow } from "@/features/billing/api";
+import { getHousehold } from "@/features/setup/api";
 import { MoneyField } from "@/features/setup/components/MoneyField";
 import { formatVnd } from "@/lib/money";
 
@@ -39,6 +40,8 @@ export function MoveOutPanel({ tenancy, onNoticed, onMovedOut }: Props) {
   const [readings, setReadings] = useState<Record<number, string>>({});
   const [damage, setDamage] = useState("");
   const [damageNote, setDamageNote] = useState("");
+  const [cleaningFee, setCleaningFee] = useState(0);
+  const [cleaningWaived, setCleaningWaived] = useState(false);
   const [result, setResult] = useState<MoveOutResult | null>(null);
   const notice = useSave();
   const check = useSave();
@@ -154,12 +157,14 @@ export function MoveOutPanel({ tenancy, onNoticed, onMovedOut }: Props) {
             disabled={check.pending || !endDate}
             onClick={() =>
               check.run(async () => {
-                const [p, m] = await Promise.all([
+                const [p, m, house] = await Promise.all([
                   getRefundProposal(tenancy.id, endDate),
                   getFinalMeters(tenancy.id, endDate),
+                  getHousehold(),
                 ]);
                 setProposal(p);
                 setMeters(m);
+                setCleaningFee(house.move_out_cleaning_fee);
               }, "")
             }
           >
@@ -226,6 +231,17 @@ export function MoveOutPanel({ tenancy, onNoticed, onMovedOut }: Props) {
               </label>
             );
           })}
+          {cleaningFee > 0 && (
+            <label className={styles.vehicle}>
+              <span>Trả phòng sạch như ban đầu (miễn phí vệ sinh {formatVnd(cleaningFee)})</span>
+              <input
+                type="checkbox"
+                checked={cleaningWaived}
+                onChange={(e) => setCleaningWaived(e.target.checked)}
+                style={{ width: 24, height: 24 }}
+              />
+            </label>
+          )}
           {refund && (
             <>
               <MoneyField
@@ -265,6 +281,7 @@ export function MoveOutPanel({ tenancy, onNoticed, onMovedOut }: Props) {
                     readings: meters.map((m) => ({ meter_id: m.meter_id, reading: Number(readings[m.meter_id]) })),
                     damage_deduction: damageAmount,
                     damage_note: damageAmount > 0 ? damageNote.trim() : null,
+                    cleaning_waived: cleaningWaived,
                   }),
                 );
               }, "Đã trả phòng")

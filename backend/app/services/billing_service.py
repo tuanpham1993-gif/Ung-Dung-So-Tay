@@ -610,6 +610,9 @@ class BillingService:
                 lines.append(ln)
         for label, amount in billed.items():  # khoản đã thu trước mà nay không còn (vd đã gỡ xe)
             lines.append(ib.Line(None, f"{label} (trả lại)", 1, -amount, -amount))
+        fee = house.move_out_cleaning_fee or 0
+        if fee > 0 and not data.cleaning_waived:  # phí vệ sinh khi trả phòng, cài theo hộ
+            lines.append(ib.Line(None, CLEANING_LABEL, 1, fee, fee, sort_order=900))
         built = ib.Built(lines=lines + meters_part.lines, warnings=due.warnings + meters_part.warnings)
         inv = self._save_draft(
             hid,
@@ -802,6 +805,7 @@ class BillingService:
 
 
 ONE = timedelta(days=1)
+CLEANING_LABEL = "Phí vệ sinh trả phòng"
 
 
 def price_rows_by_template(rows) -> dict[int, list[PriceRow]]:

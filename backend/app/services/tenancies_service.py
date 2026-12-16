@@ -263,6 +263,7 @@ class TenanciesService:
             FinalInvoiceIn(
                 end_date=data.end_date,
                 readings=[{"meter_id": r.meter_id, "reading": r.reading} for r in data.readings],
+                cleaning_waived=data.cleaning_waived,
             ),
             today,
         )
