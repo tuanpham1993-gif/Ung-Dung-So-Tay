@@ -46,6 +46,9 @@ Người làm tính năng tự tick trong PR của mình.
 - [x] Nhận người thuê hoặc sửa số người: vượt số người tối đa của loại phòng thì báo 422 tại chỗ
 - [x] Màn Cấu trúc: thêm, sửa, xóa loại phòng; chọn loại cho từng phòng; bước Bảng phí điền sẵn giá gợi ý vào giá riêng của phòng
 
+### Nạp nhà từ file (thêm 16/12/2026)
+- [x] `python -m scripts.nap_nha nha.json --phone ...`: tạo chủ nhà, cài đặt thu tiền và hoàn cọc, lầu (kể cả lầu trống), loại phòng, phòng đặt tên theo người ở, giá riêng, bảng phí, đồng hồ điện nước từng phòng. Kiểm tra file trước khi ghi; ô null để chủ nhà nhập; in danh sách việc còn lại (ngày vào, cọc). File dữ liệu của nhà không commit.
+
 ## Điểm nối với tính năng khác
 Cung cấp cho tính năng khác: model và repository households, rooms, fee_templates, meters, billing_periods.
 
