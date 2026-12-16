@@ -1,15 +1,24 @@
-// Logo chữ kèm biểu tượng ngôi nhà (F13). Màu lấy từ tokens.css; bản Canva sẽ thay hình ở bước làm bộ nhận diện.
+// Logo chữ kèm biểu tượng ngôi nhà (F13). Màu lấy từ tokens.css; hình chốt 16/12/2026 (ngôi nhà ôm cuốn sổ).
 export function LogoHouse({ className = "" }: { className?: string }) {
+  // Cùng hình với public/app-icon.svg (biểu tượng PWA); sửa một chỗ thì sửa cả hai.
   return (
-    <svg viewBox="0 0 48 48" aria-hidden="true" className={className}>
-      <rect width="48" height="48" rx="14" fill="var(--brand)" />
-      {/* Mái nhà và thân nhà */}
-      <path d="M10 22.5 24 11l14 11.5" fill="none" stroke="var(--on-brand)" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M14.5 20.5V36a1.5 1.5 0 0 0 1.5 1.5h16a1.5 1.5 0 0 0 1.5-1.5V20.5" fill="none" stroke="var(--on-brand)" strokeWidth="3.2" strokeLinejoin="round" />
-      {/* Dòng sổ tay trong nhà */}
-      <path d="M19.5 26h9M19.5 31h6" stroke="var(--on-brand)" strokeWidth="2.6" strokeLinecap="round" />
-      {/* Ống khói màu nhấn */}
-      <circle cx="33" cy="12.5" r="3.2" fill="var(--accent)" />
+    <svg viewBox="0 0 512 512" aria-hidden="true" className={className}>
+      <rect width="512" height="512" rx="116" fill="var(--brand)" />
+      {/* Đồng xu, cũng là ống khói, màu nhấn */}
+      <circle cx="352" cy="138" r="34" fill="var(--accent)" />
+      {/* Thân nhà và mái */}
+      <path d="M148 236 256 146l108 90v150a26 26 0 0 1-26 26H174a26 26 0 0 1-26-26Z" fill="var(--on-brand)" />
+      <path d="M104 262 256 134l152 128" fill="none" stroke="var(--on-brand)" strokeWidth="40" strokeLinecap="round" strokeLinejoin="round" />
+      {/* Cuốn sổ mở trong nhà */}
+      <path
+        d="M256 300c-22-14-48-20-76-20v96c28 0 54 6 76 20 22-14 48-20 76-20v-96c-28 0-54 6-76 20Z"
+        fill="var(--brand-soft)"
+        stroke="var(--brand)"
+        strokeWidth="14"
+        strokeLinejoin="round"
+      />
+      <path d="M256 300v96" stroke="var(--brand)" strokeWidth="12" strokeLinecap="round" />
+      <path d="M200 318h30M200 344h30M282 318h30M282 344h22" stroke="var(--brand)" strokeWidth="10" strokeLinecap="round" />
     </svg>
   );
 }

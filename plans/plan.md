@@ -53,9 +53,10 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 - Trang 404 nằm trong khu đã đăng nhập (`/chu-nha/...`) trả mã HTTP 200 kèm `noindex` vì layout kiểm tra đăng nhập ở trình duyệt (Next.js stream trước khi biết 404). Không ảnh hưởng người dùng; app riêng tư nên không cần sửa.
 - Tiêu chí "tạo hộ 10 phòng trong tối đa 15 phút" (F02) cần thử bằng tay trên điện thoại.
 - Đề xuất: thêm trường `code` (mã lỗi máy đọc được, ví dụ `PHONG_DANG_CO_NGUOI`) vào phản hồi lỗi của `AppError`, để giao diện xử lý từng lỗi mà không dựa vào câu chữ. Cần chủ dự án duyệt.
-- Tên tiếng Anh của app chưa chốt (NestBook hoặc HomeTally); biểu tượng PWA (`public/app-icon-*.png`) và hình con giáp còn dùng bản cũ/emoji, thay ở bước làm bộ nhận diện trên Canva.
+- Tên tiếng Anh của app: **NestBook** (chốt 16/12/2026); trong app vẫn hiện "Sổ tay Nhà mình". Con giáp mới có hình vẽ cho năm Mùi (dê), các năm khác còn emoji.
 
 ## Nhật ký
+- 2026-12-16: Bộ nhận diện: logo ngôi nhà ôm cuốn sổ, biểu tượng PWA tách bản thường và maskable, apple-touch-icon, favicon bản gọn, hình con dê Đinh Mùi 2027 cho lời chúc Tết. Tên tiếng Anh NestBook.
 - 2026-12-16: F13 thiết kế lại theo bảng màu "Bạc hà tươi", font Be Vietnam Pro, logo chữ kèm ngôi nhà; hiệu ứng theo ngày có nút tắt (âm lịch tính tại máy, có test); trang chưa xong trả 404. Sửa lỗi bản build production không có lớp Tailwind (`next build --webpack` bỏ qua Tailwind, chuyển về `next build`).
 - 2026-12-16: Dự án chuyển sang một người làm (Tuấn nhận cả phần của Lợi). Gộp các nhánh F02, F03, F13 rời rạc vào `chore/thiet-lap-ai`; SRS và BA chuyển sang markdown; AGENTS.md thành file luật gốc; CI chạy test trên Postgres. 100 test qua (47 nhanh + 53 trên Postgres).
 

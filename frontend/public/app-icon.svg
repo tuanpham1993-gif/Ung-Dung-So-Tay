@@ -1,6 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="116" fill="#0068ff"/>
-  <path d="M104 238 256 112l152 126v162a28 28 0 0 1-28 28h-80V300h-88v128h-80a28 28 0 0 1-28-28V238Z" fill="#fff"/>
-  <path d="m84 248 172-144 172 144" fill="none" stroke="#dceaff" stroke-width="36" stroke-linecap="round" stroke-linejoin="round"/>
-  <path d="M164 254h54M294 254h54" stroke="#0068ff" stroke-width="24" stroke-linecap="round"/>
+  <rect width="512" height="512" rx="116" fill="#0F7A57"/>
+  <g id="glyph">
+    <!-- đồng xu / ống khói màu nhấn -->
+    <circle cx="352" cy="138" r="34" fill="#FF8A65"/>
+    <!-- thân nhà -->
+    <path d="M148 236 256 146l108 90v150a26 26 0 0 1-26 26H174a26 26 0 0 1-26-26Z" fill="#FFFFFF"/>
+    <!-- mái nhà -->
+    <path d="M104 262 256 134l152 128" fill="none" stroke="#FFFFFF" stroke-width="40" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- cuốn sổ mở -->
+    <path d="M256 300c-22-14-48-20-76-20v96c28 0 54 6 76 20 22-14 48-20 76-20v-96c-28 0-54 6-76 20Z" fill="#E3F5EC" stroke="#0F7A57" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M256 300v96" stroke="#0F7A57" stroke-width="12" stroke-linecap="round"/>
+    <path d="M200 318h30M200 344h30M282 318h30M282 344h22" stroke="#0F7A57" stroke-width="10" stroke-linecap="round"/>
+  </g>
 </svg>

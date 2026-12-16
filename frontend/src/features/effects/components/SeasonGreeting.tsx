@@ -1,11 +1,13 @@
 "use client";
 
 // Lời chúc theo mùa, hiện cùng hiệu ứng (tắt hiệu ứng thì ẩn). Ngày thường không hiện gì.
+import Image from "next/image";
 import { useEffectsEnabled, useSeason } from "../lib/preference";
 import { todayInVietnam, zodiacYear } from "../lib/season";
 import styles from "../styles/Effects.module.css";
 
-// Tạm dùng emoji cho con giáp; bước làm bộ nhận diện trên Canva sẽ thay bằng hình vẽ.
+// Con giáp đã có hình vẽ (public/con-giap/) thì dùng hình; năm chưa có hình thì tạm dùng emoji.
+const ANIMAL_IMAGE: Partial<Record<number, string>> = { 7: "/con-giap/de.svg" };
 const ANIMAL_EMOJI = ["🐭", "🐃", "🐯", "🐱", "🐲", "🐍", "🐴", "🐐", "🐵", "🐓", "🐶", "🐷"];
 
 export function SeasonGreeting() {
@@ -26,9 +28,13 @@ export function SeasonGreeting() {
   const z = zodiacYear(year);
   return (
     <p className={styles.greeting}>
-      <span aria-hidden="true" className={styles.animal}>
-        {ANIMAL_EMOJI[z.index]}
-      </span>
+      {ANIMAL_IMAGE[z.index] ? (
+        <Image src={ANIMAL_IMAGE[z.index]!} alt="" aria-hidden="true" width={56} height={56} className={styles.animalImage} unoptimized />
+      ) : (
+        <span aria-hidden="true" className={styles.animal}>
+          {ANIMAL_EMOJI[z.index]}
+        </span>
+      )}
       Xuân {z.name}, năm con {z.animal}
     </p>
   );
