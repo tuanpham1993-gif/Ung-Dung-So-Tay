@@ -162,6 +162,7 @@ export function StepOwnerProfile({ household, onDone }: Props) {
         <FormField
           label="Họ và tên"
           name="name"
+          icon="user"
           autoComplete="name"
           required
           value={form.name}
@@ -172,6 +173,7 @@ export function StepOwnerProfile({ household, onDone }: Props) {
         <FormField
           label="Ngày sinh"
           name="birth"
+          icon="calendar"
           optional
           inputMode="numeric"
           placeholder="dd/mm/yyyy"
@@ -200,6 +202,7 @@ export function StepOwnerProfile({ household, onDone }: Props) {
         <FormField
           label="Số điện thoại"
           name="phone"
+          icon="phone"
           type="tel"
           autoComplete="tel"
           required
@@ -210,6 +213,7 @@ export function StepOwnerProfile({ household, onDone }: Props) {
         <FormField
           label="Địa chỉ nhà cho thuê"
           name="line"
+          icon="house"
           required
           placeholder="Số nhà, tên đường"
           maxLength={200}
