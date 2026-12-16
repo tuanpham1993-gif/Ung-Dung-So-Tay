@@ -153,14 +153,15 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
           onChange={(e) => set("collect_mode", e.target.value)}
         >
           <option value="postpaid">Thu tất cả cuối kỳ</option>
-          <option value="prepaid">Tiền phòng thu trước, điện nước thu sau</option>
+          <option value="prepaid">Tiền phòng thu trước; điện nước, wifi, rác, xe thu sau</option>
         </select>
       </label>
       <label className="field">
-        <span className="field-label">Làm tròn tổng hóa đơn</span>
+        <span className="field-label">Làm tròn</span>
         <select className={styles.select} value={form.rounding} onChange={(e) => set("rounding", e.target.value)}>
           <option value="none">Không làm tròn</option>
-          <option value="thousand">Làm tròn đến 1.000đ</option>
+          <option value="thousand">Làm tròn tổng hóa đơn đến 1.000đ</option>
+          <option value="line_thousand">Làm tròn từng dòng đến 1.000đ (vd 52.500 → 53.000)</option>
         </select>
       </label>
       <label className="field">

@@ -17,7 +17,7 @@ export type Household = {
   reminder_day: number | null;
   utility_bill_reminder_day: number | null;
   collect_mode: "prepaid" | "postpaid";
-  rounding: "none" | "thousand";
+  rounding: "none" | "thousand" | "line_thousand";
   refund_notice_days: number | null;
   refund_min_stay_months: number | null;
   move_out_cleaning_fee: number;

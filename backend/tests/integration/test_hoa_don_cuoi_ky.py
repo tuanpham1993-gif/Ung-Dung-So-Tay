@@ -48,7 +48,7 @@ def test_thu_truoc_tra_phong_giua_ky_tra_lai_ngay_chua_o(pg_client, session_fact
     a = amounts(inv)
     assert a["Điện"] == 40 * 3_500 and a["Nước"] == 2 * 20_000
     assert a["Tiền phòng (trả lại ngày chưa ở)"] == 1_174_194 - 2_800_000  # 2.800.000 × 13 ÷ 31 − đã thu
-    assert a["Giữ xe – Xe máy (trả lại ngày chưa ở)"] == 167_742 - 400_000
+    assert a["Giữ xe – Xe máy"] == 167_742  # xe thu sau: tính 13 ngày đã ở (400.000 × 13 ÷ 31)
     assert inv["total"] == sum(a.values()) < 0  # nhà trả lại tiền cho người thuê
 
     # gọi lại khi còn Nháp: lập lại, không sinh trùng

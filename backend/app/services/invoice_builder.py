@@ -34,6 +34,7 @@ class FeeInput:
     prorate: bool
     unit_price: int | None  # None: chưa có giá hiệu lực ở kỳ này
     sort_order: int = 0
+    is_rent: bool = False  # tiền phòng: khoản duy nhất thu trước khi hộ chọn kiểu thu trước
 
 
 @dataclass(frozen=True)
@@ -128,6 +129,9 @@ def fixed_fee_lines(
             continue
         quantity = people_count if fee.calc_method == "per_person" else 1
         amount, days, pdays = _prorated(quantity * fee.unit_price, fee, span, period_days)
+        meta = {"from": span.start.isoformat(), "to": span.end.isoformat()}
+        if fee.is_rent:
+            meta["rent"] = True
         out.lines.append(
             Line(
                 fee.fee_template_id,
@@ -137,7 +141,7 @@ def fixed_fee_lines(
                 amount,
                 days,
                 pdays,
-                {"from": span.start.isoformat(), "to": span.end.isoformat()},
+                meta,
                 fee.sort_order,
             )
         )
@@ -195,8 +199,15 @@ def meter_fee_lines(fees: list[FeeInput], shares: list[MeterShare], bill: Utilit
     return out
 
 
+def round_lines(lines: list[Line]) -> None:
+    """Làm tròn từng dòng đến 1.000đ, nửa lên (vd 52.500 → 53.000), khi hộ chọn làm tròn từng dòng."""
+    for line in lines:
+        line.amount = round_to_thousand(line.amount)
+
+
 def totals(lines: list[Line], rounding: str) -> tuple[int, int, int]:
-    """(tổng các dòng, phần làm tròn, tổng phải trả). Làm tròn 1.000đ chỉ áp cho tổng (BR-18)."""
+    """(tổng các dòng, phần làm tròn, tổng phải trả). "thousand": làm tròn tổng đến 1.000đ (BR-18);
+    "line_thousand": các dòng đã làm tròn bằng round_lines nên tổng không làm tròn thêm."""
     subtotal = sum(line.amount for line in lines)
     total = round_to_thousand(subtotal) if rounding == "thousand" else subtotal
     return subtotal, total - subtotal, total
