@@ -68,3 +68,32 @@ def test_du_di_hoan_coc_khong_phai_viec_cua_ham_de_xuat():
 
 def test_hoan_coc_am_la_con_no():
     assert calc.deposit_refund(1_000_000, 1_500_000, 0, 30, 8, 30, 6) == -500_000
+
+
+def test_so_thang_o_tinh_theo_thang_lich_tron():
+    assert calc.months_stayed(date(2026, 1, 10), date(2026, 7, 10)) == 6
+    assert calc.months_stayed(date(2026, 1, 10), date(2026, 7, 9)) == 5
+    assert calc.months_stayed(date(2026, 1, 10), date(2026, 1, 25)) == 0
+    assert calc.months_stayed(date(2026, 5, 1), date(2027, 1, 1)) == 8  # qua năm
+
+
+def test_so_thang_o_vao_ngay_cuoi_thang():
+    # 31/1 + 1 tháng = 28/2 (năm thường), 29/2 (năm nhuận)
+    assert calc.months_stayed(date(2027, 1, 31), date(2027, 2, 28)) == 1
+    assert calc.months_stayed(date(2028, 1, 31), date(2028, 2, 28)) == 0
+    assert calc.months_stayed(date(2028, 1, 31), date(2028, 2, 29)) == 1
+    assert calc.months_stayed(date(2026, 8, 31), date(2027, 2, 28)) == 6
+
+
+def test_so_ngay_bao_truoc():
+    assert calc.notice_days(date(2026, 6, 1), date(2026, 7, 1)) == 30
+    assert calc.notice_days(date(2026, 7, 1), date(2026, 7, 1)) == 0
+
+
+def test_ngay_sai_thu_tu_bi_tu_choi():
+    import pytest
+
+    with pytest.raises(ValueError):
+        calc.months_stayed(date(2026, 7, 1), date(2026, 6, 30))
+    with pytest.raises(ValueError):
+        calc.notice_days(date(2026, 7, 2), date(2026, 7, 1))

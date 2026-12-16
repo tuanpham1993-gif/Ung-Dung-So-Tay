@@ -1,7 +1,8 @@
 """Người thuê, lượt thuê, xe, trả phòng, hoàn cọc.
 
 Yêu cầu: FR-ROOM-02, FR-ROOM-09, BR-06, BR-08, BR-16, BR-20, BR-22. Phụ trách: Tuấn.
-Phần này: nhận người thuê vào ở và sửa thông tin/xe. Trả phòng và hoàn cọc làm ở đợt sau.
+Có: vào ở, sửa thông tin/xe, báo trả phòng, đề xuất hoàn cọc, chốt trả phòng (du di, khóa tài khoản).
+Chưa có: tất toán số tiền hoàn = cọc − nợ hóa đơn cuối kỳ − hư hỏng (làm sau F07, create_final_invoice).
 """
 
 from datetime import date
@@ -10,7 +11,17 @@ from app.core.errors import AppError, not_found
 from app.models import Tenancy
 from app.repositories.households_repository import HouseholdsRepository
 from app.repositories.tenancies_repository import TenanciesRepository
-from app.schemas.tenancies import TenancyIn, TenancyOut, TenancyUpdate, TenancyVehicleIn, TenancyVehicleOut
+from app.schemas.tenancies import (
+    MoveOutIn,
+    MoveOutNoticeIn,
+    RefundProposalOut,
+    TenancyIn,
+    TenancyOut,
+    TenancyUpdate,
+    TenancyVehicleIn,
+    TenancyVehicleOut,
+)
+from app.services import billing_calculator as calc
 
 
 class TenanciesService:
@@ -148,6 +159,119 @@ class TenanciesService:
         vehicle.end_date = max(today, vehicle.start_date)
         self.tenancies.add_audit_log(
             hid, user_id, "remove_vehicle", "tenancies", tenancy.id, before={"vehicle_id": vehicle_id}
+        )
+        self.tenancies.commit()
+        return self.get(hid, tenancy.id)
+
+    # --- trả phòng, hoàn cọc (FR-ROOM-09, FR-AUTH-05, BR-20, BR-22) ---
+    def record_notice(self, hid: int, user_id: int, tenancy_id: int, data: MoveOutNoticeIn, today: date) -> TenancyOut:
+        """Ghi ngày người thuê báo trả phòng. Ghi lại được nếu chủ nhà nhập nhầm; mỗi lần đều có audit log."""
+        tenancy = self._tenancy(hid, tenancy_id)
+        if tenancy.end_date is not None:
+            raise AppError(409, "Lượt thuê này đã trả phòng")
+        if data.notice_date < tenancy.start_date:
+            raise AppError(422, "Ngày báo trả phòng không được trước ngày vào ở")
+        if data.notice_date > today:
+            raise AppError(422, "Ngày báo trả phòng không được sau hôm nay")
+        before = {"notice_date": tenancy.notice_date.isoformat() if tenancy.notice_date else None}
+        tenancy.notice_date = data.notice_date
+        self.tenancies.add_audit_log(
+            hid,
+            user_id,
+            "move_out_notice",
+            "tenancies",
+            tenancy.id,
+            before=before,
+            after={"notice_date": data.notice_date.isoformat()},
+        )
+        self.tenancies.commit()
+        return self.get(hid, tenancy.id)
+
+    def _proposal(self, hid: int, tenancy: Tenancy, end_date: date) -> RefundProposalOut:
+        if tenancy.notice_date is None:
+            raise AppError(409, "Hãy ghi ngày người thuê báo trả phòng trước")
+        if end_date < tenancy.notice_date:
+            raise AppError(422, "Ngày trả phòng không được trước ngày báo trả phòng")
+        house = self.houses.get_household(hid)
+        if house is None or house.refund_notice_days is None or house.refund_min_stay_months is None:
+            raise AppError(409, "Hộ chưa cài điều kiện hoàn cọc (số ngày báo trước, số tháng ở tối thiểu)")
+        days = calc.notice_days(tenancy.notice_date, end_date)
+        months = calc.months_stayed(tenancy.start_date, end_date)
+        reasons = []
+        if days < house.refund_notice_days:
+            reasons.append(f"Báo trước {days} ngày, cần ít nhất {house.refund_notice_days} ngày")
+        if months < house.refund_min_stay_months:
+            reasons.append(f"Ở {months} tháng, cần ít nhất {house.refund_min_stay_months} tháng")
+        return RefundProposalOut(
+            eligible=not reasons,
+            reasons=reasons,
+            notice_date=tenancy.notice_date,
+            end_date=end_date,
+            notice_days=days,
+            months_stayed=months,
+            min_notice_days=house.refund_notice_days,
+            min_stay_months=house.refund_min_stay_months,
+            deposit=tenancy.deposit,
+        )
+
+    def refund_proposal(self, hid: int, tenancy_id: int, end_date: date) -> RefundProposalOut:
+        """BR-20: app tự đề xuất hoàn hay không hoàn cọc; chủ nhà xác nhận khi chốt trả phòng."""
+        tenancy = self._tenancy(hid, tenancy_id)
+        if tenancy.end_date is not None:
+            raise AppError(409, "Lượt thuê này đã trả phòng")
+        return self._proposal(hid, tenancy, end_date)
+
+    def move_out(self, hid: int, user_id: int, tenancy_id: int, data: MoveOutIn, today: date) -> TenancyOut:
+        """Chốt trả phòng: kết thúc lượt thuê và xe, ghi quyết định hoàn cọc, khóa tài khoản người thuê.
+
+        Khóa dòng lượt thuê nên bấm 2 lần hoặc hai người cùng chốt thì yêu cầu sau nhận 409.
+        """
+        tenancy = self.tenancies.get_for_update(hid, tenancy_id)
+        if tenancy is None:
+            raise not_found("Không tìm thấy lượt thuê")
+        if tenancy.end_date is not None:
+            raise AppError(409, "Lượt thuê này đã trả phòng")
+        if data.end_date < tenancy.start_date:
+            raise AppError(422, "Ngày trả phòng không được trước ngày vào ở")
+        if data.end_date > today:
+            raise AppError(422, "Chỉ chốt trả phòng khi người thuê đã trả phòng (ngày trả không sau hôm nay)")
+        proposal = self._proposal(hid, tenancy, data.end_date)
+        note = (data.note or "").strip() or None
+        if data.waived and proposal.eligible:
+            raise AppError(422, "Người thuê đủ điều kiện hoàn cọc, không cần du di")
+        if data.waived and note is None:
+            raise AppError(422, "Du di hoàn cọc phải ghi lý do")
+
+        tenancy.end_date = data.end_date
+        tenancy.refund_decision = "refund" if proposal.eligible or data.waived else "no_refund"
+        tenancy.refund_waived = data.waived
+        tenancy.refund_note = note
+        self.tenancies.end_vehicles(hid, tenancy.id, data.end_date)
+
+        locked_user_id = None
+        tenant = self.tenancies.get_tenant_user(hid, tenancy)
+        if tenant is not None and not self.tenancies.user_has_other_active_tenancy(tenant.id, tenancy.id):
+            tenant.status = "locked"  # FR-AUTH-05: khóa, giữ lịch sử hóa đơn
+            tenant.token_version += 1  # thu hồi phiên đăng nhập đang mở
+            locked_user_id = tenant.id
+
+        self.tenancies.add_audit_log(
+            hid,
+            user_id,
+            "move_out",
+            "tenancies",
+            tenancy.id,
+            before={"end_date": None},
+            after={
+                "end_date": data.end_date.isoformat(),
+                "notice_days": proposal.notice_days,
+                "months_stayed": proposal.months_stayed,
+                "eligible": proposal.eligible,
+                "refund_decision": tenancy.refund_decision,
+                "refund_waived": data.waived,
+                "refund_note": note,
+                "locked_user_id": locked_user_id,
+            },
         )
         self.tenancies.commit()
         return self.get(hid, tenancy.id)
