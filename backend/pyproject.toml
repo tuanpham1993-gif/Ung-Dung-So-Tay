@@ -2,6 +2,10 @@
 line-length = 120
 target-version = "py312"
 
+[tool.ruff.format]
+# Migration đã gộp không được sửa, kể cả đổi định dạng.
+exclude = ["alembic/versions/*"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
