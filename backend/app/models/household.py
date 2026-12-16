@@ -30,7 +30,7 @@ class Household(TimestampMixin, Base):
         CheckConstraint("reminder_day BETWEEN 1 AND 31", name="ck_households_reminder_day"),
         CheckConstraint("utility_bill_reminder_day BETWEEN 1 AND 31", name="ck_households_utility_reminder_day"),
         CheckConstraint("collect_mode IN ('prepaid', 'postpaid')", name="ck_households_collect_mode"),
-        CheckConstraint("rounding IN ('none', 'thousand')", name="ck_households_rounding"),
+        CheckConstraint("rounding IN ('none', 'thousand', 'line_thousand')", name="ck_households_rounding"),
         CheckConstraint(
             "utility_variance_mode IN ('owner_bears', 'split_by_usage')", name="ck_households_variance_mode"
         ),

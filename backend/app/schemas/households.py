@@ -21,7 +21,7 @@ class HouseholdOut(BaseModel):
     reminder_day: int | None
     utility_bill_reminder_day: int | None
     collect_mode: Literal["prepaid", "postpaid"]
-    rounding: Literal["none", "thousand"]
+    rounding: Literal["none", "thousand", "line_thousand"]
     refund_notice_days: int | None
     refund_min_stay_months: int | None
     move_out_cleaning_fee: int
@@ -44,7 +44,7 @@ class HouseholdUpdate(BaseModel):
     reminder_day: int | None = Day
     utility_bill_reminder_day: int | None = Day
     collect_mode: Literal["prepaid", "postpaid"] | None = None
-    rounding: Literal["none", "thousand"] | None = None
+    rounding: Literal["none", "thousand", "line_thousand"] | None = None
     refund_notice_days: int | None = Field(default=None, ge=0, le=365)
     refund_min_stay_months: int | None = Field(default=None, ge=0, le=120)
     move_out_cleaning_fee: int | None = Field(default=None, ge=0, le=100_000_000)

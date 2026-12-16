@@ -162,7 +162,7 @@ mỗi hộ tự tạo danh sách loại xe và giá giữ xe của từng loại
 
 ### 5.6 Chu kỳ thu tiền và tính theo ngày
 
-mỗi hộ tự cài ngày chốt số, hạn đóng, ngày nhắc; kiểu thu (tiền phòng thu trước và điện nước thu sau, hoặc thu tất cả cuối kỳ); làm tròn tổng hóa đơn (không làm tròn hoặc làm tròn đến 1.000đ).
+mỗi hộ tự cài ngày chốt số, hạn đóng, ngày nhắc; kiểu thu (tiền phòng thu trước và điện nước thu sau, hoặc thu tất cả cuối kỳ); làm tròn (không làm tròn, làm tròn tổng hóa đơn đến 1.000đ, hoặc làm tròn từng dòng đến 1.000đ). Kiểu thu trước: lúc vào ở thu một tháng tiền phòng tính từ ngày vào; lần thu đầu tiên thu tiếp phần còn lại của kỳ sau để từ đó thu tròn kỳ.
 
 Tính theo ngày (có trong MVP): người vào hoặc ra giữa kỳ thì mỗi khoản bật tính theo ngày (tiền phòng, wifi, rác, giữ xe, theo người) = đơn giá tháng × số ngày ở ÷ số ngày của kỳ (BR-15). Điện nước vẫn tính theo chỉ số thực tế. Khoản tắt tính theo ngày thì tính tròn tháng.
 

@@ -112,3 +112,14 @@ def test_ti_phan_dong_ho_chung():
     assert b.split_weight("equal", 3, None) == 1
     assert b.split_weight("by_people", 3, None) == 3
     assert b.split_weight("by_ratio", 3, 2500) == 2500
+
+
+def test_lam_tron_tung_dong_nua_len():
+    lines = [
+        b.Line(None, "Điện", 15, 3_500, 52_500),
+        b.Line(None, "Nước", 2, 20_000, 40_000),
+        b.Line(None, "x", 1, 1, 66_499),
+    ]
+    b.round_lines(lines)
+    assert [ln.amount for ln in lines] == [53_000, 40_000, 66_000]
+    assert b.totals(lines, "line_thousand") == (159_000, 0, 159_000)

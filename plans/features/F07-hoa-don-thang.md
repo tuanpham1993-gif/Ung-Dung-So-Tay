@@ -64,5 +64,10 @@ Quy ước đã chốt với chủ dự án:
 - Trả phòng giữa kỳ: ngày trả phòng chốt luôn chỉ số điện nước (meter_readings.kind = move_out); người ở sau trong cùng kỳ chỉ trả từ số này. Đồng hồ chung chưa tính phần của người trả phòng.
 - Thay đồng hồ (BR-01): số dùng = (chỉ số cuối đồng hồ cũ − chỉ số cũ) + (chỉ số mới − chỉ số đầu đồng hồ mới).
 
+### Chỉnh theo sổ thu tiền thật của nhà anh Tuấn (chốt 16/12/2026)
+- Kiểu thu trước: **chỉ tiền phòng** thu trước (kỳ sau); wifi, rác, xe và các phí cố định khác thu sau cùng điện nước của kỳ vừa ở (đúng BA mục 5.6 "tiền phòng thu trước và điện nước thu sau").
+- Hóa đơn vào ở: thu ngay **một tháng tiền phòng tính từ ngày vào** (vào 9/3 thì trả 9/3 → 9/4). Lần thu đầu sau đó chỉ thu tiền phòng những ngày còn lại của kỳ sau (10/4 → 30/4 = 21 ngày), dựa vào dòng tiền phòng đã thu (`meta.rent`, `meta.to`).
+- Làm tròn thêm lựa chọn `line_thousand`: làm tròn **từng dòng** đến 1.000đ, nửa lên (migration 0006). Hai lựa chọn cũ giữ nguyên.
+
 ## Ghi chú
 Tiền là int/BIGINT, cấm float. Mỗi thay đổi công thức phải có test.

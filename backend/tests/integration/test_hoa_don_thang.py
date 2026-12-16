@@ -144,30 +144,38 @@ def test_thu_cuoi_ky_vao_giua_ky_tinh_theo_ngay(pg_client, session_factory):
     assert (rent["days"], rent["period_days"], rent["amount"]) == (13, 30, 1_213_333)
 
 
-def test_hoa_don_vao_o_kieu_thu_truoc(pg_client, session_factory):
+def test_vao_o_dong_mot_thang_lan_thu_dau_thu_phan_con_lai(pg_client, session_factory):
+    """Như sổ của nhà anh Tuấn (chị Linh): chốt ngày 1, vào ở 9/3, đóng ngay một tháng (9/3 → 9/4);
+    ngày 1/4 thu tiền phòng 21 ngày còn lại của tháng 4 (10/4 → 30/4), còn rác, wifi, xe thu cho tháng 3 đã ở."""
     h, _, rooms, _ = setup(pg_client, session_factory)
+    pg_client.patch(H, headers=h, json={"closing_day": 1})
     new = pg_client.post(
         T,
         headers=h,
-        json={"room_id": rooms["P8"]["id"], "display_name": "x", "start_date": "2026-12-20"},
+        json={"room_id": rooms["P8"]["id"], "display_name": "x", "start_date": "2026-03-09"},
     )
     assert new.status_code == 400  # P8 là phòng người nhà
-    # trả P1 rồi cho người mới vào ngày 20/12: thu tiền phòng 20/12 → 02/01 = 14/31 ngày
     from app.models import Tenancy
 
     with session_factory() as db:
         t = db.query(Tenancy).filter(Tenancy.room_id == rooms["P1"]["id"]).one()
-        t.end_date = __import__("datetime").date(2026, 12, 1)
+        t.start_date, t.end_date = __import__("datetime").date(2026, 1, 1), __import__("datetime").date(2026, 3, 1)
         db.commit()
     tid = pg_client.post(
-        T, headers=h, json={"room_id": rooms["P1"]["id"], "display_name": "Mới", "start_date": "2026-12-20"}
+        T, headers=h, json={"room_id": rooms["P1"]["id"], "display_name": "Linh", "start_date": "2026-03-09"}
     ).json()["id"]
     res = pg_client.post(f"{B}/tenancies/{tid}/move-in-invoice", headers=h)
     assert res.status_code == 200, res.text
-    rent = next(ln for ln in res.json()["lines"] if ln["label"] == "Tiền phòng")
-    assert (rent["days"], rent["period_days"], rent["amount"]) == (14, 31, 903_226)  # 2.000.000 × 14 ÷ 31
+    lines = res.json()["lines"]
+    assert [(ln["label"], ln["amount"]) for ln in lines] == [("Tiền phòng", 2_000_000)]  # đúng một tháng
     again = pg_client.post(f"{B}/tenancies/{tid}/move-in-invoice", headers=h)
     assert again.json()["id"] == res.json()["id"]
+
+    mar = by_room(pg_client.post(f"{B}/periods/2026/3/invoices/generate", headers=h).json())["P1"]
+    a = {ln["label"]: ln for ln in mar["lines"]}
+    assert (a["Tiền phòng"]["days"], a["Tiền phòng"]["period_days"]) == (21, 30)
+    assert a["Tiền phòng"]["amount"] == 1_400_000  # 2.000.000 × 21 ÷ 30
+    assert a["Wifi"]["days"] == 23 and a["Wifi"]["period_days"] == 31  # wifi thu sau: 9/3 → 31/3
 
 
 def test_chenh_lech_dien(pg_client, session_factory):
@@ -202,3 +210,11 @@ def test_ho_khac_va_nguoi_chi_xem(pg_client, session_factory, new_owner):
     assert pg_client.get(f"{NOV}/invoices", headers=viewer).status_code == 200
     assert pg_client.post(f"{NOV}/invoices/generate", headers=viewer).status_code == 403
     assert pg_client.post(f"{B}/invoices/{p3['id']}/send", headers=viewer).status_code == 403
+
+
+def test_lam_tron_tung_dong_1000d(pg_client, session_factory):
+    h, _, _, _ = setup(pg_client, session_factory, rounding="line_thousand")
+    enter_readings(pg_client, h)
+    invoices = pg_client.post(f"{NOV}/invoices/generate", headers=h).json()["invoices"]
+    assert invoices and all(ln["amount"] % 1000 == 0 for inv in invoices for ln in inv["lines"])
+    assert all(inv["rounding_adjustment"] == 0 for inv in invoices)
