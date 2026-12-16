@@ -26,7 +26,7 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 | [F10](features/F10-thong-bao-nhac-no.md) | Thông báo, nhắc nợ | Tuấn | 5 | Chưa bắt đầu | 0/7 | `feature/f10-thong-bao-nhac-no` |
 | [F11](features/F11-goi-dung-thu.md) | Gói, dùng thử | Tuấn | 6 | Chưa bắt đầu | 0/9 | `feature/f11-goi-dung-thu` |
 | [F12](features/F12-trang-quan-tri.md) | Trang quản trị hệ thống | Tuấn | 6 | Chưa bắt đầu | 0/11 | `feature/f12-trang-quan-tri` |
-| [F13](features/F13-khung-giao-dien-pwa.md) | Khung giao diện dùng chung, PWA | Tuấn | 1 | Đang làm | 4/7 | `feature/f13-khung-giao-dien-pwa` |
+| [F13](features/F13-khung-giao-dien-pwa.md) | Khung giao diện dùng chung, PWA | Tuấn | 1 | Chờ review | 10/14 | `feature/f13-thiet-ke-lai` |
 | [F14](features/F14-ha-tang.md) | Hạ tầng: Docker, CI, sao lưu, triển khai | Tuấn | 1-6 | Đang làm | 4/7 | `feature/f14-ha-tang` |
 
 "Việc xong" đếm các ô tick trong mục "Công việc" của file tính năng; cập nhật khi tick. Đối chiếu lại với code thật ngày 16/12/2026.
@@ -49,11 +49,13 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 
 ## Vấn đề còn mở
 - `require_room_access` trong `backend/app/api/deps.py` vẫn là `NotImplementedError`; cần làm cùng F03 trước khi có trang người thuê (F09).
-- Trang `/chu-nha` của bản demo (dữ liệu giả, `frontend/src/components/demo/`) đã được thay bằng trang thật có lối vào thiết lập nhà; các trang demo khác (hóa đơn, thanh toán, người thuê) vẫn dùng dữ liệu giả cho đến khi làm F07–F09.
+- Trang chưa có API thật đang trả 404 (F13, 16/12/2026), làm thật ở tính năng ghi trong ngoặc: `/chu-nha/chi-so`, `/chu-nha/hoa-don` (F07); `/chu-nha/thanh-toan` (F08); `/chu-nha/tra-phong` (F03); `/chu-nha/chi-tieu`, `/nguoi-thue/chi-tieu` (F04); `/chu-nha/bao-cao` (F05); `/nguoi-thue/hoa-don` (F09); `/chu-nha/thong-bao` (F10); `/chu-nha/goi` (F11). `/nguoi-thue` và `/quan-tri` là trang tài khoản tối giản (lời chào, đổi mật khẩu) cho đến F09, F12. Bản demo dữ liệu giả cũ đã xóa, xem lại trong lịch sử git (commit `b2464f5`).
+- Trang 404 nằm trong khu đã đăng nhập (`/chu-nha/...`) trả mã HTTP 200 kèm `noindex` vì layout kiểm tra đăng nhập ở trình duyệt (Next.js stream trước khi biết 404). Không ảnh hưởng người dùng; app riêng tư nên không cần sửa.
 - Tiêu chí "tạo hộ 10 phòng trong tối đa 15 phút" (F02) cần thử bằng tay trên điện thoại.
 - Đề xuất: thêm trường `code` (mã lỗi máy đọc được, ví dụ `PHONG_DANG_CO_NGUOI`) vào phản hồi lỗi của `AppError`, để giao diện xử lý từng lỗi mà không dựa vào câu chữ. Cần chủ dự án duyệt.
-- Thiết kế lại giao diện (F13): chờ chốt bảng màu, tên app và hiệu ứng theo ngày (canvas đề xuất ngày 16/12/2026). Sau khi chốt: các trang chưa có API thật chuyển sang 404.
+- Tên tiếng Anh của app chưa chốt (NestBook hoặc HomeTally); biểu tượng PWA (`public/app-icon-*.png`) và hình con giáp còn dùng bản cũ/emoji, thay ở bước làm bộ nhận diện trên Canva.
 
 ## Nhật ký
+- 2026-12-16: F13 thiết kế lại theo bảng màu "Bạc hà tươi", font Be Vietnam Pro, logo chữ kèm ngôi nhà; hiệu ứng theo ngày có nút tắt (âm lịch tính tại máy, có test); trang chưa xong trả 404. Sửa lỗi bản build production không có lớp Tailwind (`next build --webpack` bỏ qua Tailwind, chuyển về `next build`).
 - 2026-12-16: Dự án chuyển sang một người làm (Tuấn nhận cả phần của Lợi). Gộp các nhánh F02, F03, F13 rời rạc vào `chore/thiet-lap-ai`; SRS và BA chuyển sang markdown; AGENTS.md thành file luật gốc; CI chạy test trên Postgres. 100 test qua (47 nhanh + 53 trên Postgres).
 

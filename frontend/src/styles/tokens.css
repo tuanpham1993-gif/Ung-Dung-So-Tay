@@ -1,25 +1,69 @@
-/* Biến màu, font, bo góc dùng chung. Đổi giao diện: sửa ở đây. */
+/* Bộ biến giao diện "Bạc hà tươi" (F13, chốt 16/12/2026). Đổi giao diện: chỉ sửa ở đây.
+   Độ tương phản (WCAG AA ≥ 4.5:1 cho chữ thường) đã đo, ghi cạnh từng cặp dùng thật. */
 :root {
-  --background: #f7f9fc;
-  --foreground: #122033;
-  --brand: #0068ff;
-  --brand-hover: #0056d6;
-  --brand-dark: #003c9e;
-  --brand-soft: #e8f2ff;
-  --brand-border: #cfe2ff;
-  --zalo: #0068ff;
-  --zalo-dark: #0056d6;
-  --zalo-soft: #e8f2ff;
-  --danger-bg: #fef2f2;
-  --danger-text: #991b1b;
-  --muted: #4b5563;
-  --radius: 0.75rem;
+  /* Màu gốc của bảng màu */
+  --mint-700: #0f7a57; /* chính: nút, liên kết, tiêu đề nhấn. Trên trắng 5.3:1 */
+  --mint-800: #0b5e43; /* nút khi rê/nhấn; chữ trên nền nhạt 6.9:1 */
+  --mint-900: #08452f;
+  --mint-100: #e3f5ec; /* nền nhạt: thẻ chọn, ô biểu tượng */
+  --mint-200: #c3e8d5; /* viền nhạt */
+  --mint-50: #f5fbf8; /* nền trang */
+  --coral-400: #ff8a65; /* nhấn: chấm, huy hiệu, minh họa. KHÔNG dùng làm chữ trên nền sáng (2.3:1) */
+  --coral-100: #ffede6;
+  --coral-700: #b4461f; /* chữ màu nhấn trên trắng 5.5:1 */
+  --ink-900: #10241c; /* chữ chính, 15.5:1 trên nền trang */
+  --ink-600: #4a5d55; /* chữ phụ 7:1 */
+  --ink-400: #7e928a; /* viền ô nhập 3.3:1 (đủ ngưỡng 3:1 cho viền) */
+  --ink-200: #d3dfd9; /* đường kẻ mờ */
+
+  /* Vai trò: component chỉ dùng nhóm này */
+  --background: var(--mint-50);
+  --foreground: var(--ink-900);
+  --surface: #ffffff;
+  --on-brand: #ffffff;
+  --brand: var(--mint-700);
+  --brand-hover: var(--mint-800);
+  --brand-dark: var(--mint-800);
+  --brand-soft: var(--mint-100);
+  --brand-border: var(--mint-200);
+  --accent: var(--coral-400);
+  --accent-soft: var(--coral-100);
+  --accent-text: var(--coral-700);
+  --on-accent: var(--ink-900); /* chữ trên nền nhấn 7:1 */
+  --muted: var(--ink-600);
+  --line: var(--ink-200);
+  --input-border: var(--ink-400);
+  --danger: #b3261e;
+  --danger-bg: #fdecea;
+  --danger-text: #8c1d18;
+  --warn-text: #9a3412;
+  /* Chỉ cho hiệu ứng lễ Tết (pháo hoa), không dùng cho chữ */
+  --festive-gold: #f2b233;
+  --festive-red: #e53935;
+
+  /* Chữ, bo góc, bóng */
+  --font-body: var(--font-be-vietnam), system-ui, sans-serif;
+  --radius: 0.875rem;
+  --radius-lg: 1.25rem;
+  --radius-xl: 1.75rem;
+  --shadow-sm: 0 1px 2px rgb(16 36 28 / 0.06);
+  --shadow-md: 0 8px 24px rgb(16 36 28 / 0.08);
+  --shadow-brand: 0 10px 24px rgb(15 122 87 / 0.24);
 }
 
+/* Cho Tailwind: bg-brand, text-brand, bg-brand-soft, text-muted, border-line... */
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --color-zalo: var(--zalo);
-  --color-zalo-dark: var(--zalo-dark);
-  --color-zalo-soft: var(--zalo-soft);
+  --color-surface: var(--surface);
+  --color-brand: var(--brand);
+  --color-brand-dark: var(--brand-dark);
+  --color-brand-soft: var(--brand-soft);
+  --color-brand-border: var(--brand-border);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-accent-text: var(--accent-text);
+  --color-muted: var(--muted);
+  --color-line: var(--line);
+  --font-sans: var(--font-body);
 }

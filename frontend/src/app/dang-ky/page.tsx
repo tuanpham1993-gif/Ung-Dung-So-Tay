@@ -65,7 +65,7 @@ export default function DangKyPage() {
       </div>
       <p className="brand-label">📒 Sổ tay tài chính gia đình</p>
       <h1 className="page-title mt-1">Đăng ký cho chủ nhà</h1>
-      <form onSubmit={onSubmit} noValidate className="stack mt-6">
+      <form onSubmit={onSubmit} noValidate className="stack">
         <p className="form-legend">Ô có dấu <span className="req">*</span> là bắt buộc. Số điện thoại và email: cần nhập ít nhất một trong hai.</p>
         <FormField label="Tên nhà (ví dụ: Nhà trọ Hai Bà Trưng)" name="household_name" required error={errors.household_name} />
         <FormField label="Tên của bạn" name="display_name" autoComplete="name" required error={errors.display_name} />

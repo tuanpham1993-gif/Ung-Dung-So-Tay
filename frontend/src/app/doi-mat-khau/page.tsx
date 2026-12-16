@@ -53,7 +53,7 @@ export default function DoiMatKhauPage() {
       title="Tạo mật khẩu của bạn"
       description="Hãy đặt mật khẩu riêng trước khi tiếp tục sử dụng ứng dụng."
     >
-      <form onSubmit={onSubmit} noValidate className="stack mt-6">
+      <form onSubmit={onSubmit} noValidate className="stack">
         <p className="form-legend">Ô có dấu <span className="req">*</span> là bắt buộc.</p>
         <PasswordField label="Mật khẩu hiện tại (mật khẩu tạm)" name="current" autoComplete="current-password" required error={errors.current} />
         <PasswordField

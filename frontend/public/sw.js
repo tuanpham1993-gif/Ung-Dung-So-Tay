@@ -1,4 +1,4 @@
-const CACHE_NAME = "so-tay-nha-minh-v2";
+const CACHE_NAME = "so-tay-nha-minh-v3";
 const APP_SHELL = [
   "/",
   "/dang-nhap",

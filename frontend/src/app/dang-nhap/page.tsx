@@ -50,7 +50,7 @@ export default function DangNhapPage() {
       title="Quản lý nhà mình nhẹ tênh"
       description="Đăng nhập để xem tiền phòng, hóa đơn và chi tiêu gia đình trong một nơi."
     >
-      <form onSubmit={onSubmit} noValidate className="stack mt-6">
+      <form onSubmit={onSubmit} noValidate className="stack">
         <p className="form-legend">Ô có dấu <span className="req">*</span> là bắt buộc.</p>
         <FormField
           label="Tên đăng nhập, số điện thoại hoặc email"
@@ -70,7 +70,7 @@ export default function DangNhapPage() {
       </form>
       <p className="mt-6 text-base">
         Chưa có tài khoản?{" "}
-        <Link href="/dang-ky" className="font-semibold text-zalo underline">
+        <Link href="/dang-ky" className="link">
           Đăng ký cho chủ nhà
         </Link>
       </p>

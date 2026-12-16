@@ -2,13 +2,16 @@
 @layer components {
   .container-narrow {
     width: 100%;
-    max-width: 28rem;
+    max-width: 30rem;
     margin-inline: auto;
-    padding: 1.5rem;
+    padding: 1.25rem 1.25rem 2.5rem;
   }
   .stack {
     display: flex;
     flex-direction: column;
     gap: 1rem;
+  }
+  .safe-top {
+    padding-top: max(0.5rem, env(safe-area-inset-top));
   }
 }

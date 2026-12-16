@@ -8,13 +8,13 @@
   min-height: 2.75rem;
   border: 2px solid var(--brand);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--surface);
   color: var(--brand);
   font-weight: 700;
 }
 .tabOn {
   background: var(--brand);
-  color: #fff;
+  color: var(--on-brand);
 }
 .item {
   display: flex;
@@ -22,7 +22,7 @@
   gap: 0.75rem;
   border: 1px solid var(--brand-border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--surface);
   padding: 1rem;
 }
 .itemOff {

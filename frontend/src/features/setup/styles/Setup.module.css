@@ -29,7 +29,7 @@
   gap: 0.125rem;
   border: 2px solid var(--brand-border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--surface);
   padding: 0.75rem 1rem;
   text-align: left;
 }
@@ -53,6 +53,7 @@
 }
 .rowWide > :first-child {
   flex: 1;
+  min-width: 0; /* ô nhập có bề rộng tối thiểu riêng: không có dòng này thì hàng tràn ngang trên điện thoại */
 }
 .group {
   display: flex;
@@ -88,13 +89,13 @@
 .btnSecondary {
   border: 2px solid var(--brand);
   color: var(--brand);
-  background: #fff;
+  background: var(--surface);
 }
 .select {
   min-height: 2.75rem;
-  border: 1px solid #9ca3af;
+  border: 1px solid var(--input-border);
   border-radius: var(--radius);
-  background: #fff;
+  background: var(--surface);
   padding: 0 0.5rem;
   font-size: 1rem;
 }
