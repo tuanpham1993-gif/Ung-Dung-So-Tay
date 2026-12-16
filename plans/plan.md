@@ -20,7 +20,7 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 | [F04](features/F04-so-chi-tieu.md) | Sổ chi tiêu (hộ và người thuê) | Tuấn | 4 | Chưa bắt đầu | 0/10 | `feature/f04-so-chi-tieu` |
 | [F05](features/F05-bao-cao-xuat-excel.md) | Báo cáo, xuất Excel | Tuấn | 6 | Chưa bắt đầu | 0/4 | `feature/f05-bao-cao-xuat-excel` |
 | [F06](features/F06-du-lieu-nha-mau.md) | Dữ liệu nhà mẫu (seed) | Tuấn | 2 | Đang làm | 2/4 | `feature/f06-du-lieu-nha-mau` |
-| [F07](features/F07-hoa-don-thang.md) | Hóa đơn tháng | Tuấn | 3 | Chưa bắt đầu | 0/13 | `feature/f07-hoa-don-thang` |
+| [F07](features/F07-hoa-don-thang.md) | Hóa đơn tháng | Tuấn | 3 | Đang làm | 4/14 | `feature/f07-hoa-don-thang` |
 | [F08](features/F08-thanh-toan.md) | Thanh toán, VietQR, webhook | Tuấn | 4 | Chưa bắt đầu | 0/10 | `feature/f08-thanh-toan` |
 | [F09](features/F09-trang-nguoi-thue.md) | Trang người thuê | Tuấn | 5 | Chưa bắt đầu | 0/7 | `feature/f09-trang-nguoi-thue` |
 | [F10](features/F10-thong-bao-nhac-no.md) | Thông báo, nhắc nợ | Tuấn | 5 | Chưa bắt đầu | 0/7 | `feature/f10-thong-bao-nhac-no` |
@@ -48,6 +48,7 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 - Nhánh `chore/thiet-lap-ai`: gộp các nhánh thiết lập nhà (F02), người thuê vào ở (F03), giao diện (F13) vào một chỗ; thống nhất luật, CI, cấu hình Claude Code. Sau khi gộp vào `develop`, tiếp theo là F03 (phần còn lại) và F07.
 
 ## Vấn đề còn mở
+- Kỳ tính tiền chạy theo ngày chốt của hộ (F07, đã chốt 16/12/2026), khác ví dụ tháng lịch trong BA mục 5.6; cần cập nhật BA cho khớp.
 - `require_room_access` trong `backend/app/api/deps.py` vẫn là `NotImplementedError`; cần làm cùng F03 trước khi có trang người thuê (F09).
 - Trang `/chu-nha` của bản demo (dữ liệu giả, `frontend/src/components/demo/`) đã được thay bằng trang thật có lối vào thiết lập nhà; các trang demo khác (hóa đơn, thanh toán, người thuê) vẫn dùng dữ liệu giả cho đến khi làm F07–F09.
 - Tiêu chí "tạo hộ 10 phòng trong tối đa 15 phút" (F02) cần thử bằng tay trên điện thoại.

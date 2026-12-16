@@ -2,10 +2,16 @@
 
 Phụ trách: Tuấn. Vẽ bằng Mermaid (`erDiagram`) theo SRS mục 5, cập nhật mỗi khi thêm migration.
 
-Đã có đến migration `0002`. Chưa có (đợt sau): tenancies, tenancy_vehicles, utility_bills, meter_readings, invoices, invoice_lines, payments, bank_transactions, expense_books, categories, transactions, subscriptions, subscription_payments, notifications.
+Đã có đến migration `0004` (0003: tenancies, tenancy_vehicles; 0004: meter_readings, utility_bills, invoices, invoice_lines, billing_periods thêm start_date/end_date). Chưa có (đợt sau): payments, bank_transactions, expense_books, categories, transactions, subscriptions, subscription_payments, notifications.
 
 ```mermaid
 erDiagram
+    meters ||--o{ meter_readings : "chỉ số theo kỳ"
+    billing_periods ||--o{ meter_readings : ""
+    billing_periods ||--o{ utility_bills : ""
+    billing_periods ||--o{ invoices : ""
+    invoices ||--o{ invoice_lines : "gồm"
+    invoices |o--o{ invoices : "điều chỉnh"
     households ||--o{ memberships : "có"
     users ||--o{ memberships : "thuộc"
     households ||--o{ buildings : "có (tùy chọn)"
@@ -125,6 +131,56 @@ erDiagram
         smallint year
         smallint month
         string status "open | closed"
+        date start_date "ngày chốt tháng đó"
+        date end_date "trước ngày chốt tháng sau"
+    }
+    meter_readings {
+        bigint id PK
+        bigint household_id FK
+        bigint meter_id FK
+        bigint period_id FK
+        bigint previous_reading
+        bigint reading
+        date read_on
+        text replacement_reason "BR-01"
+        bigint old_meter_end
+        bigint new_meter_start
+    }
+    utility_bills {
+        bigint id PK
+        bigint household_id FK
+        bigint period_id FK
+        bigint meter_id FK "NULL = cả nhà"
+        bigint total_amount
+        bigint total_kwh
+    }
+    invoices {
+        bigint id PK
+        bigint household_id FK
+        bigint period_id FK
+        bigint room_id FK
+        bigint tenancy_id FK
+        string kind "monthly | move_in | final | adjustment"
+        bigint adjusts_invoice_id FK
+        string status "draft | sent | partially_paid | paid"
+        bigint subtotal
+        bigint rounding_adjustment
+        bigint total
+        bigint paid_amount
+        date due_date
+        string transfer_code UK
+    }
+    invoice_lines {
+        bigint id PK
+        bigint invoice_id FK
+        bigint fee_template_id FK
+        string label
+        bigint quantity
+        bigint unit_price
+        int days
+        int period_days
+        bigint amount
+        jsonb meta
     }
     audit_logs {
         bigint id PK

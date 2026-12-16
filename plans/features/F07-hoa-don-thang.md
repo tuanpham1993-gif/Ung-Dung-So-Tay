@@ -5,7 +5,7 @@
 | Người làm | Tuấn |
 | Nhánh | `feature/f07-hoa-don-thang` (tách từ `develop`, PR vào `develop`) |
 | Đợt | 3 (xem `docs/PHAN-CONG.md` mục 3) |
-| Trạng thái | Chưa bắt đầu |
+| Trạng thái | Đang làm |
 | Yêu cầu | FR-ROOM-01, 03, 04, 11 |
 | Quy tắc nghiệp vụ | BR-01, BR-03, BR-04, BR-08, BR-14, BR-15, BR-21 |
 | Skill gợi ý | sotay-room-billing, sotay-database-schema |
@@ -17,12 +17,13 @@ Nhập chỉ số, tạo hóa đơn cho mọi phòng cho thuê của kỳ, xem t
 Người làm tính năng tự tick trong PR của mình.
 
 ### Database
-- [ ] Migration: meter_readings, utility_bills, invoices, invoice_lines
+- [x] Migration: meter_readings, utility_bills, invoices, invoice_lines (0004)
 
 ### Backend
 - [ ] FR-ROOM-01 danh sách phòng theo lầu, trạng thái thu tiền của kỳ
-- [ ] FR-ROOM-03 nhập chỉ số theo đồng hồ, kiểm tra BR-01
-- [ ] FR-ROOM-11 hóa đơn điện lực: đơn giá bình quân (BR-14), chênh lệch (BR-21)
+- [x] FR-ROOM-03 nhập chỉ số theo đồng hồ, kiểm tra BR-01
+- [x] FR-ROOM-11 hóa đơn điện lực: đơn giá bình quân (BR-14)
+- [ ] Chênh lệch điện (BR-21): cần tổng tiền điện thu từ hóa đơn phòng (PR 2)
 - [ ] FR-ROOM-04 công thức tính tiền, tính theo ngày (BR-15), xem trước, gửi
 - [ ] `billing_service.create_final_invoice(tenancy_id)`, `get_outstanding_by_tenancy(tenancy_id)` (điểm nối cho tính năng khác)
 - [ ] Hóa đơn lưu ảnh chụp giá tại thời điểm lập
@@ -34,7 +35,7 @@ Người làm tính năng tự tick trong PR của mình.
 ### Test
 - [ ] Unit test công thức: P3 ra 3.692.000đ
 - [ ] Unit test tính theo ngày: vào ngày 16 tháng 31 ngày, phòng 2.000.000đ ra 1.032.258đ
-- [ ] Unit test đơn giá bình quân: 1.000.000đ cho 400 số ra 2.500đ, 92 số ra 230.000đ
+- [x] Unit test đơn giá bình quân: 1.000.000đ cho 400 số ra 2.500đ, 92 số ra 230.000đ
 - [ ] Unit test chênh lệch điện 100.000đ; giá xe theo loại; đồng hồ chung
 
 ## Điểm nối với tính năng khác
@@ -47,6 +48,17 @@ Dùng từ tính năng khác: `tenancy_service.get_active_tenancy`, `get_tenancy
 - [ ] Phòng có 1 xe tay ga và 1 xe số tính đúng theo giá từng loại do hộ đặt
 - [ ] Hóa đơn điện lực 1.000.000đ, tổng điện thu từ các phòng 900.000đ: hiển thị chênh lệch 100.000đ
 - [ ] Tạo hóa đơn cho 10 phòng dưới 3 giây (NFR-01)
+
+## Cách làm (đã duyệt 16/12/2026)
+Chia 3 PR: (1) dữ liệu, chỉ số, hóa đơn điện lực; (2) tính và lập hóa đơn, `create_final_invoice`, F03 phần 2; (3) giao diện.
+
+Quy ước đã chốt với chủ dự án:
+- Kỳ (year, month) chạy từ ngày chốt của tháng đó đến trước ngày chốt tháng sau, theo `households.closing_day`
+  (nhà anh Tuấn chốt ngày 3: kỳ 12/2026 = 03/12 → 02/01). "Số ngày của kỳ" khi tính theo ngày (BR-15) là số ngày của khoảng này.
+  Khác ví dụ BA mục 5.6 (dùng tháng lịch); với hộ chốt ngày 1 thì hai cách trùng nhau.
+- Kiểu thu trước (`collect_mode = prepaid`): vào ở thu tiền phòng đến hết kỳ (tính theo ngày) bằng hóa đơn `move_in`;
+  hóa đơn kỳ = tiền phòng kỳ sắp tới + điện nước kỳ vừa dùng. Kiểu thu cuối kỳ: tiền phòng và điện nước cùng kỳ.
+- Thay đồng hồ (BR-01): số dùng = (chỉ số cuối đồng hồ cũ − chỉ số cũ) + (chỉ số mới − chỉ số đầu đồng hồ mới).
 
 ## Ghi chú
 Tiền là int/BIGINT, cấm float. Mỗi thay đổi công thức phải có test.
