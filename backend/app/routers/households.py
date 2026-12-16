@@ -18,6 +18,9 @@ from app.schemas.households import (
     FloorUpdate,
     HouseholdOut,
     HouseholdUpdate,
+    RoomCategoryIn,
+    RoomCategoryOut,
+    RoomCategoryUpdate,
     RoomIn,
     RoomOut,
     RoomUpdate,
@@ -143,6 +146,39 @@ def delete_room(
     room_id: int, ctx: HouseholdContext = Depends(require_can_edit), svc: HouseholdsService = Depends(get_service)
 ):
     svc.delete_room(ctx.household_id, ctx.user.id, room_id)
+
+
+@router.get("/room-categories", response_model=list[RoomCategoryOut])
+def list_room_categories(
+    ctx: HouseholdContext = Depends(require_household_member), svc: HouseholdsService = Depends(get_service)
+):
+    return svc.list_room_categories(ctx.household_id)
+
+
+@router.post("/room-categories", response_model=RoomCategoryOut, status_code=status.HTTP_201_CREATED)
+def create_room_category(
+    data: RoomCategoryIn,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc: HouseholdsService = Depends(get_service),
+):
+    return svc.create_room_category(ctx.household_id, ctx.user.id, data)
+
+
+@router.patch("/room-categories/{cat_id}", response_model=RoomCategoryOut)
+def update_room_category(
+    cat_id: int,
+    data: RoomCategoryUpdate,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc: HouseholdsService = Depends(get_service),
+):
+    return svc.update_room_category(ctx.household_id, ctx.user.id, cat_id, data)
+
+
+@router.delete("/room-categories/{cat_id}", status_code=status.HTTP_204_NO_CONTENT)
+def delete_room_category(
+    cat_id: int, ctx: HouseholdContext = Depends(require_can_edit), svc: HouseholdsService = Depends(get_service)
+):
+    svc.delete_room_category(ctx.household_id, ctx.user.id, cat_id)
 
 
 @router.get("/vehicle-types", response_model=list[VehicleTypeOut])

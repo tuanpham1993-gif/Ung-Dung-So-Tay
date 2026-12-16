@@ -122,3 +122,17 @@
   color: var(--brand-dark);
   padding: 0.75rem;
 }
+/* Phòng đã có: tên chiếm cả dòng, "dùng để" và "loại phòng" chia đôi dòng dưới, không tràn màn hình hẹp. */
+.roomRow {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.5rem;
+}
+.roomRow > :first-child {
+  grid-column: 1 / -1;
+}
+.roomRow select,
+.roomRow input {
+  width: 100%;
+  min-width: 0;
+}

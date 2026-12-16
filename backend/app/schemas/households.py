@@ -107,11 +107,37 @@ class FloorOut(BaseModel):
     sort_order: int
 
 
+class RoomCategoryIn(BaseModel):
+    name: str = Field(min_length=1, max_length=50)
+    max_people: int | None = Field(default=None, ge=1, le=50)
+    suggested_rent: int | None = Field(default=None, ge=0, le=1_000_000_000)
+
+
+class RoomCategoryUpdate(BaseModel):
+    """Chỉ trường được gửi mới đổi; gửi null cho max_people/suggested_rent để bỏ giới hạn/giá gợi ý."""
+
+    name: str | None = Field(default=None, min_length=1, max_length=50)
+    max_people: int | None = Field(default=None, ge=1, le=50)
+    suggested_rent: int | None = Field(default=None, ge=0, le=1_000_000_000)
+    sort_order: int | None = None
+
+
+class RoomCategoryOut(BaseModel):
+    model_config = ConfigDict(from_attributes=True)
+
+    id: int
+    name: str
+    max_people: int | None
+    suggested_rent: int | None
+    sort_order: int
+
+
 class RoomIn(BaseModel):
     code: str = Field(min_length=1, max_length=50)
     type: RoomType = "rental"
     building_id: int | None = None
     floor_id: int | None = None
+    category_id: int | None = None
 
 
 class RoomUpdate(BaseModel):
@@ -120,6 +146,7 @@ class RoomUpdate(BaseModel):
     floor_id: int | None = None
     building_id: int | None = None
     sort_order: int | None = None
+    category_id: int | None = None  # gửi null để bỏ loại phòng
 
 
 class RoomOut(BaseModel):
@@ -131,6 +158,7 @@ class RoomOut(BaseModel):
     code: str
     type: RoomType
     sort_order: int
+    category_id: int | None = None
 
 
 class StructureOut(BaseModel):
