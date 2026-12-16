@@ -70,6 +70,46 @@ def test_hoan_coc_am_la_con_no():
     assert calc.deposit_refund(1_000_000, 1_500_000, 0, 30, 8, 30, 6) == -500_000
 
 
+def test_ky_chay_tu_ngay_chot_den_truoc_ngay_chot_thang_sau():
+    assert calc.period_bounds(2026, 12, 3) == (date(2026, 12, 3), date(2027, 1, 2))
+    assert calc.period_bounds(2026, 12, 1) == (date(2026, 12, 1), date(2026, 12, 31))
+    # chốt ngày 31: tháng 1 kỳ là 31/1 → 27/2 (năm thường, tháng 2 chốt ngày 28)
+    assert calc.period_bounds(2027, 1, 31) == (date(2027, 1, 31), date(2027, 2, 27))
+    assert calc.period_bounds(2027, 2, 31) == (date(2027, 2, 28), date(2027, 3, 30))
+
+
+def test_ky_nha_anh_tuan_nguoi_vao_ngay_20_12_o_14_ngay():
+    start, end = calc.period_bounds(2026, 12, 3)
+    period_days = (end - start).days + 1
+    assert period_days == 31
+    assert calc.days_stayed(date(2026, 12, 20), date(2027, 1, 3)) == 14  # đến ngày chốt kỳ sau
+    assert calc.prorate(2_800_000, 14, period_days) == 1_264_516
+
+
+def test_so_dung_cua_dong_ho():
+    assert calc.meter_usage(1200, 1292) == 92
+    assert calc.meter_usage(1200, 1200) == 0
+
+
+def test_thay_dong_ho_cong_ca_hai_phan():
+    # đồng hồ cũ chạy từ 9990 đến 9999 rồi thay, đồng hồ mới từ 0 lên 85
+    assert calc.meter_usage(9990, 85, old_meter_end=9999, new_meter_start=0) == 94
+
+
+def test_chi_so_nho_hon_ma_khong_khai_thay_dong_ho_bi_tu_choi():
+    import pytest
+
+    with pytest.raises(ValueError):
+        calc.meter_usage(1200, 1100)
+    with pytest.raises(ValueError):
+        calc.meter_usage(1200, 50, old_meter_end=1250)
+
+
+def test_don_gia_binh_quan():
+    assert calc.average_unit_price(1_000_000, 400) == 2_500
+    assert calc.electricity_by_utility_bill(92, 1_000_000, 400) == 230_000
+
+
 def test_so_thang_o_tinh_theo_thang_lich_tron():
     assert calc.months_stayed(date(2026, 1, 10), date(2026, 7, 10)) == 6
     assert calc.months_stayed(date(2026, 1, 10), date(2026, 7, 9)) == 5

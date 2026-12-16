@@ -1,10 +1,150 @@
 """Kỳ, chỉ số, hóa đơn điện lực, tạo và gửi hóa đơn.
 
 Yêu cầu: FR-ROOM-01, 03, 04, 11, BR-01, BR-03, BR-04, BR-08, BR-14, BR-15, BR-21. Phụ trách: Tuấn.
+Đọc: mọi thành viên của hộ. Ghi: chủ nhà hoặc người nhà có quyền sửa.
 """
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends, status
+from sqlalchemy.orm import Session
+
+from app.api.deps import HouseholdContext, require_can_edit, require_household_member
+from app.core.clock import today_vn
+from app.core.database import get_db
+from app.repositories.billing_repository import BillingRepository
+from app.schemas.billing import (
+    AdjustmentIn,
+    FinalInvoiceIn,
+    GenerateResult,
+    InvoiceOut,
+    MeterReadingIn,
+    MeterReadingRow,
+    PeriodOut,
+    SendAllResult,
+    UtilityBillIn,
+    UtilityBillOut,
+    UtilityVarianceOut,
+)
+from app.services.billing_service import BillingService
 
 router = APIRouter(prefix="/billing", tags=["billing"])
+P = "/periods/{year}/{month}"
 
-# Router chỉ nhận/trả schema và gọi service; kiểm tra quyền bằng dependency trong app/api/deps.py.
+
+def get_service(db: Session = Depends(get_db)) -> BillingService:
+    return BillingService(BillingRepository(db))
+
+
+@router.get(P, response_model=PeriodOut)
+def get_period(
+    year: int, month: int, ctx: HouseholdContext = Depends(require_household_member), svc=Depends(get_service)
+):
+    """Kỳ (year, month) của hộ: từ ngày chốt tháng đó đến trước ngày chốt tháng sau. Chưa có thì tạo."""
+    return svc.period(ctx.household_id, year, month)
+
+
+@router.get(P + "/readings", response_model=list[MeterReadingRow])
+def list_readings(
+    year: int, month: int, ctx: HouseholdContext = Depends(require_household_member), svc=Depends(get_service)
+):
+    """Mọi đồng hồ đang dùng kèm chỉ số cũ (tự lấy từ kỳ trước) và chỉ số mới nếu đã nhập."""
+    return svc.list_readings(ctx.household_id, year, month)
+
+
+@router.put(P + "/readings/{meter_id}", response_model=MeterReadingRow)
+def save_reading(
+    year: int,
+    month: int,
+    meter_id: int,
+    data: MeterReadingIn,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc=Depends(get_service),
+):
+    """Nhập hoặc sửa chỉ số cuối kỳ của một đồng hồ (FR-ROOM-03, BR-01). Gửi lại cùng dữ liệu không tạo trùng."""
+    return svc.save_reading(ctx.household_id, ctx.user.id, year, month, meter_id, data, today_vn())
+
+
+@router.get(P + "/utility-bills", response_model=list[UtilityBillOut])
+def list_utility_bills(
+    year: int, month: int, ctx: HouseholdContext = Depends(require_household_member), svc=Depends(get_service)
+):
+    return svc.list_utility_bills(ctx.household_id, year, month)
+
+
+@router.put(P + "/utility-bills", response_model=UtilityBillOut)
+def save_utility_bill(
+    year: int,
+    month: int,
+    data: UtilityBillIn,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc=Depends(get_service),
+):
+    """Nhập hoặc sửa hóa đơn điện lực của kỳ (FR-ROOM-11); trả đơn giá bình quân (BR-14)."""
+    return svc.save_utility_bill(ctx.household_id, ctx.user.id, year, month, data)
+
+
+@router.get(P + "/utility-variance", response_model=UtilityVarianceOut | None)
+def utility_variance(
+    year: int, month: int, ctx: HouseholdContext = Depends(require_household_member), svc=Depends(get_service)
+):
+    """Chênh lệch điện của kỳ (BR-21); null khi chưa nhập hóa đơn điện lực chung."""
+    return svc.utility_variance(ctx.household_id, year, month)
+
+
+# --- hóa đơn (FR-ROOM-04) ---
+@router.post(P + "/invoices/generate", response_model=GenerateResult)
+def generate_invoices(
+    year: int, month: int, ctx: HouseholdContext = Depends(require_can_edit), svc=Depends(get_service)
+):
+    """Tạo hoặc cập nhật hóa đơn Nháp cho mọi phòng cho thuê của kỳ. Bấm lại không sinh trùng."""
+    return svc.generate(ctx.household_id, ctx.user.id, year, month, today_vn())
+
+
+@router.get(P + "/invoices", response_model=list[InvoiceOut])
+def list_invoices(
+    year: int, month: int, ctx: HouseholdContext = Depends(require_household_member), svc=Depends(get_service)
+):
+    return svc.list_invoices(ctx.household_id, year, month, today_vn())
+
+
+@router.post(P + "/invoices/send", response_model=SendAllResult)
+def send_all(year: int, month: int, ctx: HouseholdContext = Depends(require_can_edit), svc=Depends(get_service)):
+    """Gửi mọi hóa đơn Nháp đã đủ dữ liệu; hóa đơn còn cảnh báo giữ ở Nháp."""
+    return svc.send_all(ctx.household_id, ctx.user.id, year, month, today_vn())
+
+
+@router.get("/invoices/{invoice_id}", response_model=InvoiceOut)
+def get_invoice(invoice_id: int, ctx: HouseholdContext = Depends(require_household_member), svc=Depends(get_service)):
+    return svc.get_invoice(ctx.household_id, invoice_id, today_vn())
+
+
+@router.post("/invoices/{invoice_id}/send", response_model=InvoiceOut)
+def send_invoice(invoice_id: int, ctx: HouseholdContext = Depends(require_can_edit), svc=Depends(get_service)):
+    return svc.send(ctx.household_id, ctx.user.id, invoice_id, today_vn())
+
+
+@router.post("/invoices/{invoice_id}/adjustments", response_model=InvoiceOut, status_code=status.HTTP_201_CREATED)
+def add_adjustment(
+    invoice_id: int,
+    data: AdjustmentIn,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc=Depends(get_service),
+):
+    """Bản điều chỉnh của hóa đơn đã gửi (BR-03), bắt buộc ghi lý do."""
+    return svc.add_adjustment(ctx.household_id, ctx.user.id, invoice_id, data, today_vn())
+
+
+@router.post("/tenancies/{tenancy_id}/move-in-invoice", response_model=InvoiceOut)
+def move_in_invoice(tenancy_id: int, ctx: HouseholdContext = Depends(require_can_edit), svc=Depends(get_service)):
+    """Kiểu thu trước: hóa đơn thu phí cố định từ ngày vào ở đến hết kỳ."""
+    return svc.move_in_invoice(ctx.household_id, ctx.user.id, tenancy_id, today_vn())
+
+
+@router.post("/tenancies/{tenancy_id}/final-invoice", response_model=InvoiceOut)
+def final_invoice(
+    tenancy_id: int,
+    data: FinalInvoiceIn,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc=Depends(get_service),
+):
+    """Hóa đơn cuối kỳ khi trả phòng: điện nước theo chỉ số ngày trả, phí cố định tính đến ngày trả (BR-15)."""
+    return svc.create_final_invoice(ctx.household_id, ctx.user.id, tenancy_id, data, today_vn())

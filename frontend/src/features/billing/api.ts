@@ -1,0 +1,117 @@
+// Gọi API kỳ, chỉ số, hóa đơn điện lực, hóa đơn phòng (F07). Kiểu dữ liệu khớp backend/app/schemas/billing.py.
+import { api } from "@/lib/api";
+
+export type Period = { id: number; year: number; month: number; start_date: string; end_date: string; status: string };
+export type ReadingRow = {
+  meter_id: number;
+  meter_name: string;
+  meter_type: "electric" | "water";
+  kind: "private" | "shared";
+  pricing_mode: "fixed" | "utility_bill";
+  previous_reading: number;
+  reading: number | null;
+  read_on: string | null;
+  replacement_reason: string | null;
+  old_meter_end: number | null;
+  new_meter_start: number | null;
+  usage: number | null;
+};
+export type ReadingInput = {
+  reading: number;
+  read_on: string;
+  replacement_reason?: string | null;
+  old_meter_end?: number | null;
+  new_meter_start?: number | null;
+};
+export type UtilityBill = {
+  id: number;
+  meter_id: number | null;
+  total_amount: number;
+  total_kwh: number;
+  image_url: string | null;
+  average_unit_price: number;
+};
+export type Variance = { bill_total: number; collected_from_rooms: number; variance: number };
+export type InvoiceLine = {
+  id: number;
+  label: string;
+  quantity: number;
+  unit_price: number;
+  days: number | null;
+  period_days: number | null;
+  amount: number;
+  meta: Record<string, unknown> | null;
+};
+export type Invoice = {
+  id: number;
+  room_id: number;
+  room_code: string;
+  tenancy_id: number;
+  tenant_name: string;
+  kind: "monthly" | "move_in" | "final" | "adjustment";
+  adjusts_invoice_id: number | null;
+  status: "draft" | "sent" | "partially_paid" | "paid";
+  display_status: "draft" | "sent" | "partially_paid" | "paid" | "overdue";
+  subtotal: number;
+  rounding_adjustment: number;
+  total: number;
+  paid_amount: number;
+  due_date: string | null;
+  sent_at: string | null;
+  warnings: string[];
+  note: string | null;
+  lines: InvoiceLine[];
+};
+
+const json = (method: string, body?: unknown) => ({
+  method,
+  body: body === undefined ? undefined : JSON.stringify(body),
+});
+const P = (y: number, m: number) => `/billing/periods/${y}/${m}`;
+
+export const getPeriod = (y: number, m: number) => api<Period>(P(y, m));
+export const listReadings = (y: number, m: number) => api<ReadingRow[]>(`${P(y, m)}/readings`);
+export const saveReading = (y: number, m: number, meterId: number, data: ReadingInput) =>
+  api<ReadingRow>(`${P(y, m)}/readings/${meterId}`, json("PUT", data));
+export const listUtilityBills = (y: number, m: number) => api<UtilityBill[]>(`${P(y, m)}/utility-bills`);
+export const saveUtilityBill = (y: number, m: number, data: { total_amount: number; total_kwh: number }) =>
+  api<UtilityBill>(`${P(y, m)}/utility-bills`, json("PUT", data));
+export const getVariance = (y: number, m: number) => api<Variance | null>(`${P(y, m)}/utility-variance`);
+export const listInvoices = (y: number, m: number) => api<Invoice[]>(`${P(y, m)}/invoices`);
+export const generateInvoices = (y: number, m: number) =>
+  api<{ invoices: Invoice[]; skipped: { room_code: string; reason: string }[] }>(
+    `${P(y, m)}/invoices/generate`,
+    json("POST"),
+  );
+export const sendAll = (y: number, m: number) =>
+  api<{ sent: Invoice[]; not_ready: Invoice[] }>(`${P(y, m)}/invoices/send`, json("POST"));
+export const sendInvoice = (id: number) => api<Invoice>(`/billing/invoices/${id}/send`, json("POST"));
+export const addAdjustment = (id: number, data: { label: string; amount: number; note: string }) =>
+  api<Invoice>(`/billing/invoices/${id}/adjustments`, json("POST", data));
+
+export const STATUS_LABELS: Record<Invoice["display_status"], string> = {
+  draft: "Nháp",
+  sent: "Đã gửi",
+  partially_paid: "Trả một phần",
+  paid: "Đã thanh toán",
+  overdue: "Quá hạn",
+};
+export const KIND_LABELS: Record<Invoice["kind"], string> = {
+  monthly: "Hóa đơn tháng",
+  move_in: "Thu khi vào ở",
+  final: "Cuối kỳ (trả phòng)",
+  adjustment: "Điều chỉnh",
+};
+
+/** Kỳ mặc định: tháng trước của hôm nay (kỳ vừa kết thúc ở hầu hết các hộ). */
+export function defaultPeriod(today = new Date()): { year: number; month: number } {
+  const m = today.getMonth(); // 0..11 = tháng trước tính theo 1..12
+  return m === 0 ? { year: today.getFullYear() - 1, month: 12 } : { year: today.getFullYear(), month: m };
+}
+
+export function shiftPeriod(p: { year: number; month: number }, delta: number) {
+  const index = p.year * 12 + (p.month - 1) + delta;
+  return { year: Math.floor(index / 12), month: (index % 12) + 1 };
+}
+
+export const vnDate = (iso: string) => iso.split("-").reverse().join("/");
