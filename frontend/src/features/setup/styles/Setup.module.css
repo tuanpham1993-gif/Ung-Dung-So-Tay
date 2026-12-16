@@ -136,3 +136,9 @@
   width: 100%;
   min-width: 0;
 }
+/* Nút chọn lầu: chọn lầu trước rồi mới hiện phòng của lầu đó. */
+.floorTabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}

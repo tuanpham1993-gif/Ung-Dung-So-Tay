@@ -55,6 +55,22 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
   const [countErrors, setCountErrors] = useState<Record<string, string>>({});
   const [tried, setTried] = useState(false);
   const [categories, setCategories] = useState<RoomCategory[]>([]);
+  // Chọn lầu trước rồi mới hiện phòng của lầu đó, để danh sách không quá dài.
+  const floorTabs = [
+    ...structure.floors.map((f) => {
+      const building = structure.buildings.find((b) => b.id === f.building_id);
+      const label = structure.buildings.length > 1 && building ? `${building.name} – ${f.name}` : f.name;
+      return { key: String(f.id), label, rooms: structure.rooms.filter((r) => r.floor_id === f.id) };
+    }),
+    {
+      key: "none",
+      label: "Chưa xếp lầu",
+      rooms: structure.rooms.filter((r) => r.floor_id === null || !structure.floors.some((f) => f.id === r.floor_id)),
+    },
+  ].filter((t) => t.rooms.length > 0);
+  const [floorKey, setFloorKey] = useState<string | null>(null);
+  const currentTab = floorTabs.find((t) => t.key === floorKey) ?? floorTabs[0];
+  const shownRooms = floorTabs.length > 1 ? (currentTab?.rooms ?? []) : structure.rooms;
   const loadCategories = () => listRoomCategories().then(setCategories);
   useEffect(() => {
     listRoomCategories()
@@ -153,7 +169,22 @@ export function StepStructure({ houseType, structure, onSaved, onBack, onNext }:
             Nhà đã có {structure.rooms.length} phòng. Bạn có thể sửa tên phòng (vd theo tên người ở), cách dùng và loại
             phòng.
           </p>
-          {structure.rooms.map((r) => (
+          {floorTabs.length > 1 && (
+            <div className={styles.floorTabs} role="group" aria-label="Chọn lầu">
+              {floorTabs.map((t) => (
+                <button
+                  key={t.key}
+                  type="button"
+                  aria-pressed={t.key === currentTab?.key}
+                  className={`btn ${t.key === currentTab?.key ? "btn-primary" : styles.btnSecondary}`}
+                  onClick={() => setFloorKey(t.key)}
+                >
+                  {t.label} ({t.rooms.length} phòng)
+                </button>
+              ))}
+            </div>
+          )}
+          {shownRooms.map((r) => (
             <div key={r.id} className={categories.length > 0 ? styles.roomRow : styles.rowWide}>
               <input
                 className="input"

@@ -25,6 +25,7 @@ export function RoomList() {
   const [types, setTypes] = useState<VehicleType[]>([]);
   const [open, setOpen] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [pickedFloor, setPickedFloor] = useState<string | null>(null);
 
   const load = useCallback(async () => {
     try {
@@ -74,9 +75,31 @@ export function RoomList() {
       rooms: loose,
     });
 
+  // Chọn lầu trước rồi mới hiện phòng của lầu đó, để danh sách không quá dài.
+  const current = groups.find((g) => g.title === pickedFloor) ?? groups[0];
+  const shown = groups.length > 1 ? [current] : groups;
+
   return (
     <div className="stack">
-      {groups.map((g) => (
+      {groups.length > 1 && (
+        <div className={styles.floorTabs} role="group" aria-label="Chọn lầu">
+          {groups.map((g) => (
+            <button
+              key={g.title}
+              type="button"
+              aria-pressed={g.title === current.title}
+              className={`btn ${g.title === current.title ? "btn-primary" : styles.secondary}`}
+              onClick={() => {
+                setPickedFloor(g.title);
+                setOpen(null);
+              }}
+            >
+              {g.title} ({g.rooms.length} phòng)
+            </button>
+          ))}
+        </div>
+      )}
+      {shown.map((g) => (
         <section key={g.title} className={styles.floor}>
           <h2 className={styles.floorTitle}>{g.title}</h2>
           {g.rooms.map((room) => {
