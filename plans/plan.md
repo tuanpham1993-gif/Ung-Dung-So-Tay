@@ -26,7 +26,7 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 | [F10](features/F10-thong-bao-nhac-no.md) | Thông báo, nhắc nợ | Tuấn | 5 | Chưa bắt đầu | 0/7 | `feature/f10-thong-bao-nhac-no` |
 | [F11](features/F11-goi-dung-thu.md) | Gói, dùng thử | Tuấn | 6 | Chưa bắt đầu | 0/9 | `feature/f11-goi-dung-thu` |
 | [F12](features/F12-trang-quan-tri.md) | Trang quản trị hệ thống | Tuấn | 6 | Chưa bắt đầu | 0/11 | `feature/f12-trang-quan-tri` |
-| [F13](features/F13-khung-giao-dien-pwa.md) | Khung giao diện dùng chung, PWA | Tuấn | 1 | Chờ review | 10/14 | `feature/f13-thiet-ke-lai` |
+| [F13](features/F13-khung-giao-dien-pwa.md) | Khung giao diện dùng chung, PWA | Tuấn | 1 | Chờ review | 12/16 | `feature/f13-trang-chu-hai-so` |
 | [F14](features/F14-ha-tang.md) | Hạ tầng: Docker, CI, sao lưu, triển khai | Tuấn | 1-6 | Đang làm | 4/7 | `feature/f14-ha-tang` |
 
 "Việc xong" đếm các ô tick trong mục "Công việc" của file tính năng; cập nhật khi tick. Đối chiếu lại với code thật ngày 16/12/2026.
