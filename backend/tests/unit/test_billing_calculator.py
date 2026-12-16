@@ -1,12 +1,12 @@
 """Tiêu chí nghiệm thu về tiền (SRS mục 7)."""
+
 from datetime import date
 
 from app.services import billing_calculator as calc
 
 
 def test_hoa_don_P3():
-    tien = (2_800_000 + 92 * 3_500 + 5 * 20_000 + 50_000 + 20_000
-            + calc.vehicle_fee({"xe_may": 2}, {"xe_may": 200_000}))
+    tien = 2_800_000 + 92 * 3_500 + 5 * 20_000 + 50_000 + 20_000 + calc.vehicle_fee({"xe_may": 2}, {"xe_may": 200_000})
     assert tien == 3_692_000
 
 
@@ -32,18 +32,24 @@ def test_xe_theo_loai():
 
 
 def test_hoan_coc_du_dieu_kien():
-    assert calc.deposit_refund(2_800_000, 422_000, 0, notice_days=30, months_stayed=8,
-                               min_notice_days=30, min_months=6) == 2_378_000
+    assert (
+        calc.deposit_refund(2_800_000, 422_000, 0, notice_days=30, months_stayed=8, min_notice_days=30, min_months=6)
+        == 2_378_000
+    )
 
 
 def test_khong_hoan_coc_bao_truoc_thieu():
-    assert calc.deposit_refund(2_800_000, 422_000, 0, notice_days=10, months_stayed=8,
-                               min_notice_days=30, min_months=6) is None
+    assert (
+        calc.deposit_refund(2_800_000, 422_000, 0, notice_days=10, months_stayed=8, min_notice_days=30, min_months=6)
+        is None
+    )
 
 
 def test_khong_hoan_coc_o_chua_du_6_thang():
-    assert calc.deposit_refund(2_800_000, 422_000, 0, notice_days=30, months_stayed=4,
-                               min_notice_days=30, min_months=6) is None
+    assert (
+        calc.deposit_refund(2_800_000, 422_000, 0, notice_days=30, months_stayed=4, min_notice_days=30, min_months=6)
+        is None
+    )
 
 
 def test_xe_chua_co_gia_bi_tu_choi():
@@ -55,8 +61,9 @@ def test_xe_chua_co_gia_bi_tu_choi():
 
 def test_du_di_hoan_coc_khong_phai_viec_cua_ham_de_xuat():
     # Ở 8 tháng, báo trước 15 ngày: đề xuất không hoàn (chủ nhà du di ở service, BR-22)
-    assert calc.deposit_refund(2_800_000, 0, 0, notice_days=15, months_stayed=8,
-                               min_notice_days=30, min_months=6) is None
+    assert (
+        calc.deposit_refund(2_800_000, 0, 0, notice_days=15, months_stayed=8, min_notice_days=30, min_months=6) is None
+    )
 
 
 def test_hoan_coc_am_la_con_no():

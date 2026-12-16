@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-SET-03, 04, 08, BR-02, BR-17. Phụ trách: Tuấn.
 """
+
 from datetime import date
 
 from app.core.errors import AppError, not_found
@@ -41,8 +42,15 @@ class FeesService:
 
     def _out(self, t: FeeTemplate, rows: list[FeePriceHistory], today: date) -> FeeTemplateOut:
         period = first_of_month(today)
-        household_rows = [r for r in rows if r.fee_template_id == t.id and r.room_id is None
-                          and r.floor_id is None and r.building_id is None and r.effective_from <= period]
+        household_rows = [
+            r
+            for r in rows
+            if r.fee_template_id == t.id
+            and r.room_id is None
+            and r.floor_id is None
+            and r.building_id is None
+            and r.effective_from <= period
+        ]
         current = max(household_rows, key=lambda r: r.effective_from).unit_price if household_rows else None
         out = FeeTemplateOut.model_validate(t)
         out.current_unit_price = current
@@ -63,13 +71,27 @@ class FeesService:
         if data.floor_id is not None and self.houses.get_floor(hid, data.floor_id) is None:
             raise not_found("Không tìm thấy lầu")
         template = self.fees.add_template(
-            hid, name=name, calc_method=data.calc_method, meter_type=data.meter_type, is_rent=data.is_rent,
-            prorate=data.prorate, scope_type=data.scope_type, building_id=data.building_id, floor_id=data.floor_id)
+            hid,
+            name=name,
+            calc_method=data.calc_method,
+            meter_type=data.meter_type,
+            is_rent=data.is_rent,
+            prorate=data.prorate,
+            scope_type=data.scope_type,
+            building_id=data.building_id,
+            floor_id=data.floor_id,
+        )
         if data.unit_price is not None:
             effective = first_of_month(data.effective_from or date.today())
             self.fees.upsert_price(hid, template.id, data.unit_price, effective)
-        self.fees.add_audit_log(hid, user_id, "create_fee", "fee_templates", template.id,
-                                after={"name": name, "calc_method": data.calc_method, "unit_price": data.unit_price})
+        self.fees.add_audit_log(
+            hid,
+            user_id,
+            "create_fee",
+            "fee_templates",
+            template.id,
+            after={"name": name, "calc_method": data.calc_method, "unit_price": data.unit_price},
+        )
         self.fees.commit()
         return self._out(template, self.fees.list_prices(hid, template.id), date.today())
 
@@ -84,8 +106,9 @@ class FeesService:
         for key, value in changes.items():
             setattr(template, key, value)
         if changes:
-            self.fees.add_audit_log(hid, user_id, "update_fee", "fee_templates", template.id, before=before,
-                                    after=changes)
+            self.fees.add_audit_log(
+                hid, user_id, "update_fee", "fee_templates", template.id, before=before, after=changes
+            )
         self.fees.commit()
         return self._out(template, self.fees.list_prices(hid, template.id), date.today())
 
@@ -118,10 +141,19 @@ class FeesService:
             row, old = self.fees.upsert_price(hid, template_id, data.unit_price, effective, **target)
             saved.append(row)
             changes.append({**target, "old": old})
-        self.fees.add_audit_log(hid, user_id, "set_price", "fee_templates", template_id,
-                                before={"changes": changes},
-                                after={"unit_price": data.unit_price, "effective_from": effective.isoformat(),
-                                       "targets": [t or "household" for t in targets]})
+        self.fees.add_audit_log(
+            hid,
+            user_id,
+            "set_price",
+            "fee_templates",
+            template_id,
+            before={"changes": changes},
+            after={
+                "unit_price": data.unit_price,
+                "effective_from": effective.isoformat(),
+                "targets": [t or "household" for t in targets],
+            },
+        )
         self.fees.commit()
         return saved
 
@@ -134,8 +166,14 @@ class FeesService:
         is_override = row.room_id is not None or row.floor_id is not None or row.building_id is not None
         if not is_override and row.effective_from <= first_of_month(date.today()):
             raise AppError(409, "Không xóa lịch sử giá đã có hiệu lực, hãy đặt giá mới từ kỳ sau")
-        self.fees.add_audit_log(hid, user_id, "delete_price", "fee_price_history", row.id,
-                                before={"unit_price": row.unit_price, "effective_from": row.effective_from.isoformat()})
+        self.fees.add_audit_log(
+            hid,
+            user_id,
+            "delete_price",
+            "fee_price_history",
+            row.id,
+            before={"unit_price": row.unit_price, "effective_from": row.effective_from.isoformat()},
+        )
         self.fees.delete_price(row)
         self.fees.commit()
 
@@ -149,8 +187,14 @@ class FeesService:
         for room in self.houses.list_rooms(hid):
             ref = room_ref(room)
             price, level = resolve_with_level(rows, ref, period)
-            out.append(ResolvedPriceOut(room_id=room.id, applies=fee_applies(scope, ref, overrides.get(room.id)),
-                                        unit_price=price, level=level))
+            out.append(
+                ResolvedPriceOut(
+                    room_id=room.id,
+                    applies=fee_applies(scope, ref, overrides.get(room.id)),
+                    unit_price=price,
+                    level=level,
+                )
+            )
         return out
 
     # --- bật/tắt theo phòng ---
@@ -159,8 +203,14 @@ class FeesService:
         if self.houses.get_room(hid, room_id) is None:
             raise not_found("Không tìm thấy phòng")
         self.fees.set_room_fee(hid, template_id, room_id, enabled)
-        self.fees.add_audit_log(hid, user_id, "set_room_fee", "room_fees", room_id,
-                                after={"fee_template_id": template_id, "enabled": enabled})
+        self.fees.add_audit_log(
+            hid,
+            user_id,
+            "set_room_fee",
+            "room_fees",
+            room_id,
+            after={"fee_template_id": template_id, "enabled": enabled},
+        )
         self.fees.commit()
 
     def copy_from_room(self, hid: int, user_id: int, data: CopyFromRoomIn) -> int:
@@ -177,7 +227,8 @@ class FeesService:
                 self.fees.set_room_fee(hid, flag.fee_template_id, target, flag.enabled)
             for p in source_prices:
                 self.fees.upsert_price(hid, p.fee_template_id, p.unit_price, p.effective_from, room_id=target)
-        self.fees.add_audit_log(hid, user_id, "copy_room_fees", "rooms", data.source_room_id,
-                                after={"targets": targets})
+        self.fees.add_audit_log(
+            hid, user_id, "copy_room_fees", "rooms", data.source_room_id, after={"targets": targets}
+        )
         self.fees.commit()
         return len(targets)

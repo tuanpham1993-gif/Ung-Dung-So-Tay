@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-SET-01. Phụ trách: Tuấn.
 """
+
 from fastapi import APIRouter, Depends
 from sqlalchemy.orm import Session
 
@@ -26,6 +27,7 @@ def presets(_: HouseholdContext = Depends(require_household_member)):
 
 
 @router.post("/preview-invoice", response_model=PreviewOut)
-def preview_invoice(data: PreviewIn, ctx: HouseholdContext = Depends(require_household_member),
-                    svc: SetupService = Depends(get_service)):
+def preview_invoice(
+    data: PreviewIn, ctx: HouseholdContext = Depends(require_household_member), svc: SetupService = Depends(get_service)
+):
     return svc.preview_invoice(ctx.household_id, data)

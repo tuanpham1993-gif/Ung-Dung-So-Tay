@@ -1,4 +1,5 @@
 """BR-02 (giá 3 cấp), BR-17 (đổi giá từ kỳ chọn)."""
+
 from datetime import date
 
 from app.services.pricing import FeeScope, PriceRow, RoomRef, fee_applies, meter_fee_state, resolve_unit_price

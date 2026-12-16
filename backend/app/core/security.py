@@ -1,4 +1,5 @@
 """Băm mật khẩu và tạo token (NFR-04). Phụ trách: Tuấn – skill sotay-auth-permission."""
+
 from datetime import UTC, datetime, timedelta
 
 import jwt

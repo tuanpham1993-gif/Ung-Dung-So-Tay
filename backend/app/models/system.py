@@ -1,4 +1,5 @@
 """Bảng: audit_logs (Tuấn), notifications (Lợi thêm sau). Căn cứ SRS mục 5, NFR-07."""
+
 from datetime import datetime
 
 from sqlalchemy import BigInteger, DateTime, ForeignKey, Index, String, func

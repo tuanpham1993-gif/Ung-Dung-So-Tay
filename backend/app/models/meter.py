@@ -1,4 +1,5 @@
 """Bảng: meters, meter_rooms (đợt 2); utility_bills, meter_readings (đợt 3). Căn cứ SRS mục 5, FR-SET-05, BR-13."""
+
 from sqlalchemy import BigInteger, Boolean, CheckConstraint, ForeignKey, Index, Integer, String, UniqueConstraint, text
 from sqlalchemy.orm import Mapped, mapped_column
 

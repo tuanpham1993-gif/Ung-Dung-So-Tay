@@ -3,6 +3,7 @@
 Cấp hẹp hơn ghi đè cấp rộng hơn: phòng > lầu > dãy > chung của hộ. Trong một cấp, lấy bản ghi mới nhất
 có effective_from <= kỳ đang tính; đổi giá từ kỳ sau thì kỳ trước vẫn ra giá cũ.
 """
+
 from collections.abc import Iterable
 from dataclasses import dataclass
 from datetime import date

@@ -1,8 +1,0 @@
-# Người được tự động mời review khi đổi file trong phạm vi tương ứng.
-# Thay <github-loi> bằng tên GitHub thật của Lợi.
-/backend/app/models/            @tuanpham1993-gif
-/backend/alembic/               @tuanpham1993-gif
-/backend/app/services/billing*  @tuanpham1993-gif
-/backend/app/services/payment*  @<github-loi>
-/backend/app/services/expense*  @<github-loi>
-/frontend/src/components/       @<github-loi>

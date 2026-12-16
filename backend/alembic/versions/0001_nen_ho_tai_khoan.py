@@ -4,6 +4,7 @@ Revision ID: 0001
 Revises:
 Create Date: 2026-12-14
 """
+
 import sqlalchemy as sa
 from alembic import op
 from sqlalchemy.dialects import postgresql
@@ -42,9 +43,7 @@ def upgrade() -> None:
         sa.CheckConstraint("closing_day BETWEEN 1 AND 31", name="ck_households_closing_day"),
         sa.CheckConstraint("due_day BETWEEN 1 AND 31", name="ck_households_due_day"),
         sa.CheckConstraint("reminder_day BETWEEN 1 AND 31", name="ck_households_reminder_day"),
-        sa.CheckConstraint(
-            "utility_bill_reminder_day BETWEEN 1 AND 31", name="ck_households_utility_reminder_day"
-        ),
+        sa.CheckConstraint("utility_bill_reminder_day BETWEEN 1 AND 31", name="ck_households_utility_reminder_day"),
         sa.CheckConstraint("collect_mode IN ('prepaid', 'postpaid')", name="ck_households_collect_mode"),
         sa.CheckConstraint("rounding IN ('none', 'thousand')", name="ck_households_rounding"),
         sa.CheckConstraint(
@@ -70,9 +69,7 @@ def upgrade() -> None:
         sa.Column("token_version", sa.Integer(), server_default="0", nullable=False),
         *_timestamps(),
         sa.CheckConstraint("status IN ('active', 'locked')", name="ck_users_status"),
-        sa.CheckConstraint(
-            "username IS NOT NULL OR phone IS NOT NULL OR email IS NOT NULL", name="ck_users_login_id"
-        ),
+        sa.CheckConstraint("username IS NOT NULL OR phone IS NOT NULL OR email IS NOT NULL", name="ck_users_login_id"),
         sa.CheckConstraint("failed_login_count >= 0", name="ck_users_failed_login_count"),
     )
 

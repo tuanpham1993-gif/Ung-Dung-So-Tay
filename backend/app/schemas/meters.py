@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-SET-05, BR-09, BR-13, BR-14. Phụ trách: Tuấn.
 """
+
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator

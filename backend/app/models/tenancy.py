@@ -1,4 +1,5 @@
 """Bảng: vehicle_types (đợt 2), tenancies và tenancy_vehicles (đợt 3). Căn cứ SRS mục 5, FR-ROOM-02, BR-16."""
+
 from datetime import date
 
 from sqlalchemy import (
@@ -51,11 +52,13 @@ class Tenancy(TimestampMixin, Base):
         CheckConstraint("people_count >= 1", name="ck_tenancies_people"),
         CheckConstraint("deposit >= 0", name="ck_tenancies_deposit"),
         CheckConstraint("end_date IS NULL OR end_date >= start_date", name="ck_tenancies_dates"),
-        CheckConstraint(f"refund_decision IS NULL OR refund_decision IN {REFUND_DECISIONS!r}",
-                        name="ck_tenancies_refund_decision"),
+        CheckConstraint(
+            f"refund_decision IS NULL OR refund_decision IN {REFUND_DECISIONS!r}", name="ck_tenancies_refund_decision"
+        ),
         CheckConstraint("refund_amount IS NULL OR refund_amount >= 0", name="ck_tenancies_refund_amount"),
-        CheckConstraint("NOT refund_waived OR (refund_note IS NOT NULL AND refund_note <> '')",
-                        name="ck_tenancies_waiver_note"),
+        CheckConstraint(
+            "NOT refund_waived OR (refund_note IS NOT NULL AND refund_note <> '')", name="ck_tenancies_waiver_note"
+        ),
         Index("ix_tenancies_household_id", "household_id"),
         Index("ix_tenancies_room_id", "room_id"),
         Index("uq_tenancies_room_active", "room_id", unique=True, postgresql_where=text("end_date IS NULL")),

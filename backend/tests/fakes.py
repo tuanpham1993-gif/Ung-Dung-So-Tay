@@ -1,4 +1,5 @@
 """Repository giả lưu trong bộ nhớ, để kiểm thử service và phân quyền khi chưa có Postgres."""
+
 from datetime import UTC, datetime
 from itertools import count
 from types import SimpleNamespace
@@ -24,8 +25,17 @@ class FakeAuthRepository:
         return any(i and self.find_user_by_login(i) for i in identifiers)
 
     def add_user(self, **fields):
-        defaults = dict(username=None, phone=None, email=None, status="active", is_system_admin=False,
-                        must_change_password=False, failed_login_count=0, locked_until=None, token_version=0)
+        defaults = dict(
+            username=None,
+            phone=None,
+            email=None,
+            status="active",
+            is_system_admin=False,
+            must_change_password=False,
+            failed_login_count=0,
+            locked_until=None,
+            token_version=0,
+        )
         user = User(id=next(self._ids), **{**defaults, **fields})
         self.users[user.id] = user
         return user
@@ -47,8 +57,18 @@ class FakeAuthRepository:
         return next((m for m in self.memberships if m.user_id == user_id and m.household_id == household_id), None)
 
     def add_audit_log(self, household_id, user_id, action, table_name, record_id, before=None, after=None):
-        self.audit.append(dict(household_id=household_id, user_id=user_id, action=action, table_name=table_name,
-                               record_id=record_id, before=before, after=after, at=datetime.now(UTC)))
+        self.audit.append(
+            dict(
+                household_id=household_id,
+                user_id=user_id,
+                action=action,
+                table_name=table_name,
+                record_id=record_id,
+                before=before,
+                after=after,
+                at=datetime.now(UTC),
+            )
+        )
 
     def commit(self):
         pass

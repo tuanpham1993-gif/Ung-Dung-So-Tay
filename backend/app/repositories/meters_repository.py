@@ -3,6 +3,7 @@
 Yêu cầu: FR-SET-05, BR-13. Phụ trách: Tuấn.
 Mọi truy vấn PHẢI lọc theo household_id của người gọi.
 """
+
 from sqlalchemy import delete, select
 
 from app.models import Meter, MeterRoom
@@ -37,12 +38,21 @@ class MetersRepository(BaseRepository):
             stmt = stmt.where(MeterRoom.meter_id.in_(meter_ids))
         return list(self.db.scalars(stmt.order_by(MeterRoom.id)))
 
-    def rooms_on_other_active_meters(self, hid: int, meter_type: str, room_ids: list[int],
-                                     except_meter_id: int | None) -> list[tuple[int, str]]:
+    def rooms_on_other_active_meters(
+        self, hid: int, meter_type: str, room_ids: list[int], except_meter_id: int | None
+    ) -> list[tuple[int, str]]:
         """(room_id, tên đồng hồ) của phòng đã gắn đồng hồ đang dùng khác cùng loại điện/nước."""
-        stmt = (select(MeterRoom.room_id, Meter.name).join(Meter, Meter.id == MeterRoom.meter_id)
-                .where(MeterRoom.household_id == hid, Meter.household_id == hid, Meter.meter_type == meter_type,
-                       Meter.active.is_(True), MeterRoom.room_id.in_(room_ids)))
+        stmt = (
+            select(MeterRoom.room_id, Meter.name)
+            .join(Meter, Meter.id == MeterRoom.meter_id)
+            .where(
+                MeterRoom.household_id == hid,
+                Meter.household_id == hid,
+                Meter.meter_type == meter_type,
+                Meter.active.is_(True),
+                MeterRoom.room_id.in_(room_ids),
+            )
+        )
         if except_meter_id is not None:
             stmt = stmt.where(Meter.id != except_meter_id)
         return [(r, n) for r, n in self.db.execute(stmt)]

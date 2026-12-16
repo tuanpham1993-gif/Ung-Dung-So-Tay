@@ -2,6 +2,7 @@
 
 CHỈ trỏ TEST_DATABASE_URL vào DB thử: mỗi test dọn sạch mọi bảng sau khi chạy.
 """
+
 import os
 import uuid
 
@@ -69,8 +70,10 @@ def new_owner(pg_client):
 
     def make(name: str = "Nha thu"):
         phone = "09" + uuid.uuid4().hex[:8]
-        tokens = pg_client.post("/api/v1/auth/register", json={
-            "household_name": name, "display_name": "Chu", "phone": phone, "password": PWD}).json()
+        tokens = pg_client.post(
+            "/api/v1/auth/register",
+            json={"household_name": name, "display_name": "Chu", "phone": phone, "password": PWD},
+        ).json()
         me = pg_client.get("/api/v1/auth/me", headers=bearer(tokens["access_token"])).json()
         hid = me["memberships"][0]["household_id"]
         return bearer(tokens["access_token"], hid), hid

@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-ROOM-02, BR-08, BR-16. Phụ trách: Tuấn.
 """
+
 from datetime import date
 
 from pydantic import BaseModel, ConfigDict, Field

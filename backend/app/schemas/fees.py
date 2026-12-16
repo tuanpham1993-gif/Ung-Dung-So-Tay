@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-SET-03, 04, 08, BR-02, BR-17. Phụ trách: Tuấn.
 """
+
 from datetime import date
 from typing import Literal
 

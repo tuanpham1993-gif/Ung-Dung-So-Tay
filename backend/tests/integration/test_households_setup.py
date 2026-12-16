@@ -1,12 +1,19 @@
 """Thiết lập nhà trên Postgres thật: chu kỳ, cấu trúc, phòng, loại xe, phân quyền, cách ly hộ (FR-SET-01,02,06,07,09)."""
+
 from tests.integration.conftest import bearer
 
 BASE = "/api/v1/households/current"
 
 
 def structure_two_levels():
-    return {"buildings": [{"name": None, "floors": [
-        {"name": f"Lầu {i}", "rooms": [{"code": f"P{i}{j}"} for j in (1, 2)]} for i in (1, 2)]}]}
+    return {
+        "buildings": [
+            {
+                "name": None,
+                "floors": [{"name": f"Lầu {i}", "rooms": [{"code": f"P{i}{j}"} for j in (1, 2)]} for i in (1, 2)],
+            }
+        ]
+    }
 
 
 def test_cai_dat_chu_ky_khong_co_gia_tri_mac_dinh_cua_nha_nao(pg_client, new_owner):
@@ -19,10 +26,24 @@ def test_cai_dat_chu_ky_khong_co_gia_tri_mac_dinh_cua_nha_nao(pg_client, new_own
 
 def test_sua_chu_ky_va_dieu_kien_hoan_coc(pg_client, new_owner, engine):
     h, hid = new_owner()
-    res = pg_client.patch(BASE, headers=h, json={
-        "closing_day": 5, "due_day": 10, "reminder_day": 8, "utility_bill_reminder_day": 28, "rounding": "thousand",
-        "collect_mode": "prepaid", "refund_notice_days": 30, "refund_min_stay_months": 6,
-        "electricity_max_unit_price": 4000, "bank_code": "TPB", "bank_account_no": "123", "bank_account_name": "A"})
+    res = pg_client.patch(
+        BASE,
+        headers=h,
+        json={
+            "closing_day": 5,
+            "due_day": 10,
+            "reminder_day": 8,
+            "utility_bill_reminder_day": 28,
+            "rounding": "thousand",
+            "collect_mode": "prepaid",
+            "refund_notice_days": 30,
+            "refund_min_stay_months": 6,
+            "electricity_max_unit_price": 4000,
+            "bank_code": "TPB",
+            "bank_account_no": "123",
+            "bank_account_name": "A",
+        },
+    )
     assert res.status_code == 200, res.text
     body = res.json()
     assert (body["closing_day"], body["refund_notice_days"], body["rounding"]) == (5, 30, "thousand")
@@ -48,16 +69,21 @@ def test_sinh_cau_truc_hai_cap_va_an_cap_khong_dung(pg_client, new_owner):
 
 def test_day_tro_mot_tang_khong_co_lau(pg_client, new_owner):
     h, _ = new_owner()
-    body = {"buildings": [{"name": None, "floors": [{"name": None, "rooms": [{"code": f"R{i}"} for i in range(1, 13)]}]}]}
+    body = {
+        "buildings": [{"name": None, "floors": [{"name": None, "rooms": [{"code": f"R{i}"} for i in range(1, 13)]}]}]
+    }
     st = pg_client.post(f"{BASE}/structure/bulk", headers=h, json=body).json()
     assert st["buildings"] == [] and st["floors"] == [] and len(st["rooms"]) == 12
 
 
 def test_khu_hai_day(pg_client, new_owner):
     h, _ = new_owner()
-    body = {"buildings": [
-        {"name": "Dãy A", "floors": [{"name": None, "rooms": [{"code": f"A{i}"} for i in range(1, 9)]}]},
-        {"name": "Dãy B", "floors": [{"name": None, "rooms": [{"code": f"B{i}"} for i in range(1, 7)]}]}]}
+    body = {
+        "buildings": [
+            {"name": "Dãy A", "floors": [{"name": None, "rooms": [{"code": f"A{i}"} for i in range(1, 9)]}]},
+            {"name": "Dãy B", "floors": [{"name": None, "rooms": [{"code": f"B{i}"} for i in range(1, 7)]}]},
+        ]
+    }
     st = pg_client.post(f"{BASE}/structure/bulk", headers=h, json=body).json()
     assert [b["name"] for b in st["buildings"]] == ["Dãy A", "Dãy B"] and len(st["rooms"]) == 14
 
@@ -119,10 +145,13 @@ def test_loai_xe_do_ho_tu_dat(pg_client, new_owner):
     tay_ga = pg_client.post(f"{BASE}/vehicle-types", headers=h, json={"name": "Xe tay ga", "monthly_price": 250_000})
     assert tay_ga.status_code == 201
     pg_client.post(f"{BASE}/vehicle-types", headers=h, json={"name": "Xe đạp", "monthly_price": 0})
-    assert pg_client.post(f"{BASE}/vehicle-types", headers=h,
-                          json={"name": "Xe tay ga", "monthly_price": 1}).status_code == 409
-    assert pg_client.post(f"{BASE}/vehicle-types", headers=h,
-                          json={"name": "Âm", "monthly_price": -1}).status_code == 422
+    assert (
+        pg_client.post(f"{BASE}/vehicle-types", headers=h, json={"name": "Xe tay ga", "monthly_price": 1}).status_code
+        == 409
+    )
+    assert (
+        pg_client.post(f"{BASE}/vehicle-types", headers=h, json={"name": "Âm", "monthly_price": -1}).status_code == 422
+    )
     upd = pg_client.patch(f"{BASE}/vehicle-types/{tay_ga.json()['id']}", headers=h, json={"monthly_price": 300_000})
     assert upd.json()["monthly_price"] == 300_000
     assert [v["name"] for v in pg_client.get(f"{BASE}/vehicle-types", headers=h).json()] == ["Xe tay ga", "Xe đạp"]
@@ -131,12 +160,21 @@ def test_loai_xe_do_ho_tu_dat(pg_client, new_owner):
 def test_nguoi_nha_chi_xem_khi_khong_co_quyen_sua(pg_client, new_owner):
     h, hid = new_owner()
     pg_client.post(f"{BASE}/structure/bulk", headers=h, json=structure_two_levels())
-    created = pg_client.post("/api/v1/auth/members", headers=h, json={"username": "xem.nha", "display_name": "X"}).json()
-    login = pg_client.post("/api/v1/auth/login", json={"login": "xem.nha", "password": created["temporary_password"]}).json()
+    created = pg_client.post(
+        "/api/v1/auth/members", headers=h, json={"username": "xem.nha", "display_name": "X"}
+    ).json()
+    login = pg_client.post(
+        "/api/v1/auth/login", json={"login": "xem.nha", "password": created["temporary_password"]}
+    ).json()
     t = login["access_token"]
-    pg_client.post("/api/v1/auth/change-password", headers=bearer(t), json={
-        "current_password": created["temporary_password"], "new_password": "mat-khau-moi-1"})
-    t = pg_client.post("/api/v1/auth/login", json={"login": "xem.nha", "password": "mat-khau-moi-1"}).json()["access_token"]
+    pg_client.post(
+        "/api/v1/auth/change-password",
+        headers=bearer(t),
+        json={"current_password": created["temporary_password"], "new_password": "mat-khau-moi-1"},
+    )
+    t = pg_client.post("/api/v1/auth/login", json={"login": "xem.nha", "password": "mat-khau-moi-1"}).json()[
+        "access_token"
+    ]
     fam = bearer(t)
     assert pg_client.get(f"{BASE}/structure", headers=fam).status_code == 200  # xem được
     assert pg_client.patch(BASE, headers=fam, json={"closing_day": 1}).status_code == 403

@@ -3,6 +3,7 @@
 Mọi endpoint nghiệp vụ PHẢI dùng một trong các dependency dưới đây; không tự kiểm tra quyền trong router.
 household_id luôn lấy từ membership của người gọi (đã kiểm tra), không tin giá trị client gửi.
 """
+
 from dataclasses import dataclass
 
 from fastapi import Depends, Header

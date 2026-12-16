@@ -3,6 +3,7 @@
 Mọi hàm nhận/trả int (đồng). Nhân trước, chia sau, làm tròn một lần (BR-18).
 Các test nghiệm thu nằm ở tests/unit/test_billing_calculator.py.
 """
+
 from datetime import date
 
 from app.core.money import round_half_up_div
@@ -39,8 +40,9 @@ def vehicle_fee(vehicles: dict[str, int], prices: dict[str, int]) -> int:
     return sum(count * prices[kind] for kind, count in vehicles.items())
 
 
-def deposit_refund(deposit: int, debt: int, damages: int, notice_days: int, months_stayed: int,
-                   min_notice_days: int, min_months: int) -> int | None:
+def deposit_refund(
+    deposit: int, debt: int, damages: int, notice_days: int, months_stayed: int, min_notice_days: int, min_months: int
+) -> int | None:
     """BR-06, BR-20: trả số tiền hoàn (có thể âm = còn nợ), hoặc None nếu không đủ điều kiện hoàn cọc.
 
     Đây là ĐỀ XUẤT; chủ nhà xác nhận hoặc du di (BR-22) ở service.

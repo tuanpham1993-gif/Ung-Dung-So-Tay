@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-EXP-01..04, BR-10, BR-12. Phụ trách: Lợi.
 """
+
 from fastapi import APIRouter
 
 router = APIRouter(prefix="/expenses", tags=["expenses"])

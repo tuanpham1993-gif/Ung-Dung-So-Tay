@@ -3,6 +3,7 @@
 Yêu cầu: FR-SET-01..09, BR-02, BR-13, BR-16, BR-17, BR-19. Phụ trách: Tuấn.
 Đọc: mọi thành viên của hộ. Ghi: chủ nhà hoặc người nhà có quyền sửa (SRS mục 4).
 """
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
@@ -36,14 +37,18 @@ def get_service(db: Session = Depends(get_db)) -> HouseholdsService:
 
 
 @router.get("", response_model=HouseholdOut)
-def get_settings(ctx: HouseholdContext = Depends(require_household_member),
-                 svc: HouseholdsService = Depends(get_service)):
+def get_settings(
+    ctx: HouseholdContext = Depends(require_household_member), svc: HouseholdsService = Depends(get_service)
+):
     return svc.get_settings(ctx.household_id)
 
 
 @router.patch("", response_model=HouseholdOut)
-def update_settings(data: HouseholdUpdate, ctx: HouseholdContext = Depends(require_can_edit),
-                    svc: HouseholdsService = Depends(get_service)):
+def update_settings(
+    data: HouseholdUpdate,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc: HouseholdsService = Depends(get_service),
+):
     return svc.update_settings(ctx.household_id, ctx.user.id, data)
 
 
@@ -53,84 +58,114 @@ def complete_setup(ctx: HouseholdContext = Depends(require_can_edit), svc: House
 
 
 @router.get("/structure", response_model=StructureOut)
-def get_structure(ctx: HouseholdContext = Depends(require_household_member),
-                  svc: HouseholdsService = Depends(get_service)):
+def get_structure(
+    ctx: HouseholdContext = Depends(require_household_member), svc: HouseholdsService = Depends(get_service)
+):
     return svc.get_structure(ctx.household_id)
 
 
 @router.post("/structure/bulk", response_model=StructureOut, status_code=status.HTTP_201_CREATED)
-def bulk_structure(data: StructureBulkIn, ctx: HouseholdContext = Depends(require_can_edit),
-                   svc: HouseholdsService = Depends(get_service)):
+def bulk_structure(
+    data: StructureBulkIn,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc: HouseholdsService = Depends(get_service),
+):
     return svc.bulk_structure(ctx.household_id, ctx.user.id, data)
 
 
 @router.post("/buildings", response_model=BuildingOut, status_code=status.HTTP_201_CREATED)
-def create_building(data: BuildingIn, ctx: HouseholdContext = Depends(require_can_edit),
-                    svc: HouseholdsService = Depends(get_service)):
+def create_building(
+    data: BuildingIn, ctx: HouseholdContext = Depends(require_can_edit), svc: HouseholdsService = Depends(get_service)
+):
     return svc.create_building(ctx.household_id, data)
 
 
 @router.patch("/buildings/{building_id}", response_model=BuildingOut)
-def rename_building(building_id: int, data: BuildingIn, ctx: HouseholdContext = Depends(require_can_edit),
-                    svc: HouseholdsService = Depends(get_service)):
+def rename_building(
+    building_id: int,
+    data: BuildingIn,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc: HouseholdsService = Depends(get_service),
+):
     return svc.rename_building(ctx.household_id, building_id, data)
 
 
 @router.delete("/buildings/{building_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_building(building_id: int, ctx: HouseholdContext = Depends(require_can_edit),
-                    svc: HouseholdsService = Depends(get_service)):
+def delete_building(
+    building_id: int, ctx: HouseholdContext = Depends(require_can_edit), svc: HouseholdsService = Depends(get_service)
+):
     svc.delete_building(ctx.household_id, building_id)
 
 
 @router.post("/floors", response_model=FloorOut, status_code=status.HTTP_201_CREATED)
-def create_floor(data: FloorIn, ctx: HouseholdContext = Depends(require_can_edit),
-                 svc: HouseholdsService = Depends(get_service)):
+def create_floor(
+    data: FloorIn, ctx: HouseholdContext = Depends(require_can_edit), svc: HouseholdsService = Depends(get_service)
+):
     return svc.create_floor(ctx.household_id, data)
 
 
 @router.patch("/floors/{floor_id}", response_model=FloorOut)
-def update_floor(floor_id: int, data: FloorUpdate, ctx: HouseholdContext = Depends(require_can_edit),
-                 svc: HouseholdsService = Depends(get_service)):
+def update_floor(
+    floor_id: int,
+    data: FloorUpdate,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc: HouseholdsService = Depends(get_service),
+):
     return svc.update_floor(ctx.household_id, floor_id, data)
 
 
 @router.delete("/floors/{floor_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_floor(floor_id: int, ctx: HouseholdContext = Depends(require_can_edit),
-                 svc: HouseholdsService = Depends(get_service)):
+def delete_floor(
+    floor_id: int, ctx: HouseholdContext = Depends(require_can_edit), svc: HouseholdsService = Depends(get_service)
+):
     svc.delete_floor(ctx.household_id, floor_id)
 
 
 @router.post("/rooms", response_model=RoomOut, status_code=status.HTTP_201_CREATED)
-def create_room(data: RoomIn, ctx: HouseholdContext = Depends(require_can_edit),
-                svc: HouseholdsService = Depends(get_service)):
+def create_room(
+    data: RoomIn, ctx: HouseholdContext = Depends(require_can_edit), svc: HouseholdsService = Depends(get_service)
+):
     return svc.create_room(ctx.household_id, data)
 
 
 @router.patch("/rooms/{room_id}", response_model=RoomOut)
-def update_room(room_id: int, data: RoomUpdate, ctx: HouseholdContext = Depends(require_can_edit),
-                svc: HouseholdsService = Depends(get_service)):
+def update_room(
+    room_id: int,
+    data: RoomUpdate,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc: HouseholdsService = Depends(get_service),
+):
     return svc.update_room(ctx.household_id, ctx.user.id, room_id, data)
 
 
 @router.delete("/rooms/{room_id}", status_code=status.HTTP_204_NO_CONTENT)
-def delete_room(room_id: int, ctx: HouseholdContext = Depends(require_can_edit),
-                svc: HouseholdsService = Depends(get_service)):
+def delete_room(
+    room_id: int, ctx: HouseholdContext = Depends(require_can_edit), svc: HouseholdsService = Depends(get_service)
+):
     svc.delete_room(ctx.household_id, ctx.user.id, room_id)
 
 
 @router.get("/vehicle-types", response_model=list[VehicleTypeOut])
-def list_vehicle_types(ctx: HouseholdContext = Depends(require_household_member),
-                       svc: HouseholdsService = Depends(get_service)):
+def list_vehicle_types(
+    ctx: HouseholdContext = Depends(require_household_member), svc: HouseholdsService = Depends(get_service)
+):
     return svc.list_vehicle_types(ctx.household_id)
 
 
 @router.post("/vehicle-types", response_model=VehicleTypeOut, status_code=status.HTTP_201_CREATED)
-def create_vehicle_type(data: VehicleTypeIn, ctx: HouseholdContext = Depends(require_can_edit),
-                        svc: HouseholdsService = Depends(get_service)):
+def create_vehicle_type(
+    data: VehicleTypeIn,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc: HouseholdsService = Depends(get_service),
+):
     return svc.create_vehicle_type(ctx.household_id, ctx.user.id, data)
 
 
 @router.patch("/vehicle-types/{vt_id}", response_model=VehicleTypeOut)
-def update_vehicle_type(vt_id: int, data: VehicleTypeUpdate, ctx: HouseholdContext = Depends(require_can_edit),
-                        svc: HouseholdsService = Depends(get_service)):
+def update_vehicle_type(
+    vt_id: int,
+    data: VehicleTypeUpdate,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc: HouseholdsService = Depends(get_service),
+):
     return svc.update_vehicle_type(ctx.household_id, ctx.user.id, vt_id, data)

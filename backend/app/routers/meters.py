@@ -3,6 +3,7 @@
 Yêu cầu: FR-SET-05, BR-13. Phụ trách: Tuấn.
 Đọc: mọi thành viên của hộ. Ghi: chủ nhà hoặc người nhà có quyền sửa (SRS mục 4).
 """
+
 from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
@@ -21,30 +22,43 @@ def get_service(db: Session = Depends(get_db)) -> MetersService:
 
 
 @router.get("", response_model=list[MeterOut])
-def list_meters(include_inactive: bool = False, ctx: HouseholdContext = Depends(require_household_member),
-                svc: MetersService = Depends(get_service)):
+def list_meters(
+    include_inactive: bool = False,
+    ctx: HouseholdContext = Depends(require_household_member),
+    svc: MetersService = Depends(get_service),
+):
     return svc.list_meters(ctx.household_id, include_inactive)
 
 
 @router.post("", response_model=MeterOut, status_code=status.HTTP_201_CREATED)
-def create_meter(data: MeterIn, ctx: HouseholdContext = Depends(require_can_edit),
-                 svc: MetersService = Depends(get_service)):
+def create_meter(
+    data: MeterIn, ctx: HouseholdContext = Depends(require_can_edit), svc: MetersService = Depends(get_service)
+):
     return svc.create_meter(ctx.household_id, ctx.user.id, data)
 
 
 @router.get("/{meter_id}", response_model=MeterOut)
-def get_meter(meter_id: int, ctx: HouseholdContext = Depends(require_household_member),
-              svc: MetersService = Depends(get_service)):
+def get_meter(
+    meter_id: int, ctx: HouseholdContext = Depends(require_household_member), svc: MetersService = Depends(get_service)
+):
     return svc.get_meter(ctx.household_id, meter_id)
 
 
 @router.patch("/{meter_id}", response_model=MeterOut)
-def update_meter(meter_id: int, data: MeterUpdate, ctx: HouseholdContext = Depends(require_can_edit),
-                 svc: MetersService = Depends(get_service)):
+def update_meter(
+    meter_id: int,
+    data: MeterUpdate,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc: MetersService = Depends(get_service),
+):
     return svc.update_meter(ctx.household_id, ctx.user.id, meter_id, data)
 
 
 @router.put("/{meter_id}/rooms", response_model=MeterOut)
-def set_rooms(meter_id: int, items: list[MeterRoomIn], ctx: HouseholdContext = Depends(require_can_edit),
-              svc: MetersService = Depends(get_service)):
+def set_rooms(
+    meter_id: int,
+    items: list[MeterRoomIn],
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc: MetersService = Depends(get_service),
+):
     return svc.set_rooms(ctx.household_id, ctx.user.id, meter_id, items)

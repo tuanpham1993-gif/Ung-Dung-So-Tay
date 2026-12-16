@@ -12,6 +12,7 @@ Bảng theo SRS mục 5 – mỗi file một nhóm:
 - subscription.py : subscriptions, subscription_payments
 - system.py       : notifications, audit_logs
 """
+
 from app.models.base import Base  # noqa: F401
 from app.models.billing import BillingPeriod  # noqa: F401
 from app.models.fee import FeePriceHistory, FeeTemplate, RoomFee  # noqa: F401

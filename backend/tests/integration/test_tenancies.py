@@ -1,4 +1,5 @@
 """Nhận người thuê vào ở trên Postgres thật (FR-ROOM-02, BR-08, BR-16)."""
+
 from datetime import date
 
 from tests.integration.conftest import bearer
@@ -15,17 +16,27 @@ def setup_house(c, h):
 
 
 def check_in(c, h, room_id, **extra):
-    body = {"room_id": room_id, "display_name": "Long", "people_count": 2, "start_date": "2026-12-10",
-            "deposit": 2800000, **extra}
+    body = {
+        "room_id": room_id,
+        "display_name": "Long",
+        "people_count": 2,
+        "start_date": "2026-12-10",
+        "deposit": 2800000,
+        **extra,
+    }
     return c.post(T, headers=h, json=body)
 
 
 def test_nhan_nguoi_thue_vao_o_kem_xe(pg_client, new_owner):
     h, _ = new_owner()
     rooms, scooter = setup_house(pg_client, h)
-    res = check_in(pg_client, h, rooms["P1"], phone=" 0900000001 ",
-                   vehicles=[{"vehicle_type_id": scooter["id"], "plate": "59A1-12345"},
-                             {"vehicle_type_id": scooter["id"]}])
+    res = check_in(
+        pg_client,
+        h,
+        rooms["P1"],
+        phone=" 0900000001 ",
+        vehicles=[{"vehicle_type_id": scooter["id"], "plate": "59A1-12345"}, {"vehicle_type_id": scooter["id"]}],
+    )
     assert res.status_code == 201, res.text
     body = res.json()
     assert body["deposit"] == 2800000 and body["phone"] == "0900000001" and body["end_date"] is None
@@ -59,8 +70,9 @@ def test_sua_thong_tin_va_xe(pg_client, new_owner):
     h, _ = new_owner()
     rooms, scooter = setup_house(pg_client, h)
     tid = check_in(pg_client, h, rooms["P1"]).json()["id"]
-    up = pg_client.patch(f"{T}/{tid}", headers=h, json={"display_name": "Long B", "people_count": 3,
-                                                       "deposit": 3000000, "phone": None})
+    up = pg_client.patch(
+        f"{T}/{tid}", headers=h, json={"display_name": "Long B", "people_count": 3, "deposit": 3000000, "phone": None}
+    )
     assert up.status_code == 200 and up.json()["people_count"] == 3 and up.json()["deposit"] == 3000000
     added = pg_client.post(f"{T}/{tid}/vehicles", headers=h, json={"vehicle_type_id": scooter["id"]})
     assert added.status_code == 201 and len(added.json()["vehicles"]) == 1
@@ -84,12 +96,17 @@ def test_ho_khac_khong_thay_luot_thue(pg_client, new_owner):
 def test_nguoi_nha_khong_co_quyen_sua_khong_nhan_duoc_nguoi_thue(pg_client, new_owner):
     h, hid = new_owner()
     rooms, _ = setup_house(pg_client, h)
-    created = pg_client.post("/api/v1/auth/members", headers=h, json={
-        "username": "em.gai", "display_name": "Em", "can_edit": False}).json()
-    tokens = pg_client.post("/api/v1/auth/login", json={
-        "login": "em.gai", "password": created["temporary_password"]}).json()
-    changed = pg_client.post("/api/v1/auth/change-password", headers=bearer(tokens["access_token"], hid), json={
-        "current_password": created["temporary_password"], "new_password": "mat-khau-moi-1"}).json()
+    created = pg_client.post(
+        "/api/v1/auth/members", headers=h, json={"username": "em.gai", "display_name": "Em", "can_edit": False}
+    ).json()
+    tokens = pg_client.post(
+        "/api/v1/auth/login", json={"login": "em.gai", "password": created["temporary_password"]}
+    ).json()
+    changed = pg_client.post(
+        "/api/v1/auth/change-password",
+        headers=bearer(tokens["access_token"], hid),
+        json={"current_password": created["temporary_password"], "new_password": "mat-khau-moi-1"},
+    ).json()
     viewer = bearer(changed["access_token"], hid)
     assert check_in(pg_client, viewer, rooms["P1"]).status_code == 403
     assert pg_client.get(T, headers=viewer).status_code == 200

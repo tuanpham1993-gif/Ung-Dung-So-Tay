@@ -3,6 +3,7 @@
 Yêu cầu: FR-SET-01, 02, 06, 07, 09, BR-19. Phụ trách: Tuấn.
 Quyền do dependency ở router kiểm tra; ở đây household_id luôn là của người gọi.
 """
+
 from datetime import UTC, datetime
 
 from app.core.errors import AppError, not_found
@@ -23,9 +24,20 @@ from app.schemas.households import (
 )
 
 SETTING_FIELDS = (
-    "name", "closing_day", "due_day", "reminder_day", "utility_bill_reminder_day", "collect_mode", "rounding",
-    "refund_notice_days", "refund_min_stay_months", "utility_variance_mode", "bank_code", "bank_account_no",
-    "bank_account_name", "electricity_max_unit_price",
+    "name",
+    "closing_day",
+    "due_day",
+    "reminder_day",
+    "utility_bill_reminder_day",
+    "collect_mode",
+    "rounding",
+    "refund_notice_days",
+    "refund_min_stay_months",
+    "utility_variance_mode",
+    "bank_code",
+    "bank_account_no",
+    "bank_account_name",
+    "electricity_max_unit_price",
 )
 
 
@@ -70,11 +82,14 @@ class HouseholdsService:
 
     # --- cấu trúc nhà (FR-SET-02) ---
     def get_structure(self, hid: int) -> StructureOut:
-        return StructureOut.model_validate({
-            "buildings": self.repo.list_buildings(hid),
-            "floors": self.repo.list_floors(hid),
-            "rooms": self.repo.list_rooms(hid),
-        }, from_attributes=True)
+        return StructureOut.model_validate(
+            {
+                "buildings": self.repo.list_buildings(hid),
+                "floors": self.repo.list_floors(hid),
+                "rooms": self.repo.list_rooms(hid),
+            },
+            from_attributes=True,
+        )
 
     def bulk_structure(self, hid: int, user_id: int, data: StructureBulkIn) -> StructureOut:
         codes = [r.code.strip() for b in data.buildings for f in b.floors for r in f.rooms]
@@ -88,8 +103,9 @@ class HouseholdsService:
             for f in b.floors:
                 floor = self._new_floor(hid, f.name.strip(), building.id if building else None) if f.name else None
                 for r in f.rooms:
-                    self.repo.add_room(hid, r.code.strip(), r.type, building.id if building else None,
-                                       floor.id if floor else None)
+                    self.repo.add_room(
+                        hid, r.code.strip(), r.type, building.id if building else None, floor.id if floor else None
+                    )
         self.repo.add_audit_log(hid, user_id, "bulk_structure", "rooms", None, after={"rooms": len(codes)})
         self.repo.commit()
         return self.get_structure(hid)
@@ -142,8 +158,10 @@ class HouseholdsService:
         changes = data.model_dump(exclude_unset=True)
         if changes.get("name") is not None:
             name = changes["name"].strip()
-            if any(f.name == name and f.building_id == floor.building_id and f.id != floor_id
-                   for f in self.repo.list_floors(hid)):
+            if any(
+                f.name == name and f.building_id == floor.building_id and f.id != floor_id
+                for f in self.repo.list_floors(hid)
+            ):
                 raise AppError(409, f"Lầu '{name}' đã tồn tại")
             floor.name = name
         if changes.get("sort_order") is not None:
@@ -206,8 +224,15 @@ class HouseholdsService:
         if changes.get("sort_order") is not None:
             room.sort_order = changes["sort_order"]
         if before["type"] != room.type or before["code"] != room.code:
-            self.repo.add_audit_log(hid, user_id, "update_room", "rooms", room.id, before=before,
-                                    after={"code": room.code, "type": room.type})
+            self.repo.add_audit_log(
+                hid,
+                user_id,
+                "update_room",
+                "rooms",
+                room.id,
+                before=before,
+                after={"code": room.code, "type": room.type},
+            )
         self.repo.commit()
         return room
 
@@ -228,8 +253,14 @@ class HouseholdsService:
         if self.repo.vehicle_name_taken(hid, name):
             raise AppError(409, f"Loại xe '{name}' đã tồn tại")
         vt = self.repo.add_vehicle_type(hid, name, data.monthly_price)
-        self.repo.add_audit_log(hid, user_id, "create_vehicle_type", "vehicle_types", vt.id,
-                                after={"name": name, "monthly_price": data.monthly_price})
+        self.repo.add_audit_log(
+            hid,
+            user_id,
+            "create_vehicle_type",
+            "vehicle_types",
+            vt.id,
+            after={"name": name, "monthly_price": data.monthly_price},
+        )
         self.repo.commit()
         return vt
 
@@ -246,7 +277,8 @@ class HouseholdsService:
         for key, value in changes.items():
             setattr(vt, key, value)
         if "monthly_price" in changes:
-            self.repo.add_audit_log(hid, user_id, "update_vehicle_price", "vehicle_types", vt.id, before=before,
-                                    after=changes)
+            self.repo.add_audit_log(
+                hid, user_id, "update_vehicle_price", "vehicle_types", vt.id, before=before, after=changes
+            )
         self.repo.commit()
         return vt

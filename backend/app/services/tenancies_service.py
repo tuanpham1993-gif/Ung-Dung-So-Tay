@@ -3,6 +3,7 @@
 Yêu cầu: FR-ROOM-02, FR-ROOM-09, BR-06, BR-08, BR-16, BR-20, BR-22. Phụ trách: Tuấn.
 Phần này: nhận người thuê vào ở và sửa thông tin/xe. Trả phòng và hoàn cọc làm ở đợt sau.
 """
+
 from datetime import date
 
 from app.core.errors import AppError, not_found
@@ -64,15 +65,30 @@ class TenanciesService:
             raise AppError(409, f"Phòng {room.code} đang có người ở")
         self._check_vehicle_types(hid, data.vehicles)
         tenancy = self.tenancies.add(
-            hid, room_id=room.id, display_name=data.display_name.strip(),
-            phone=(data.phone or "").strip() or None, people_count=data.people_count,
-            start_date=data.start_date, deposit=data.deposit)
+            hid,
+            room_id=room.id,
+            display_name=data.display_name.strip(),
+            phone=(data.phone or "").strip() or None,
+            people_count=data.people_count,
+            start_date=data.start_date,
+            deposit=data.deposit,
+        )
         for v in data.vehicles:
-            self.tenancies.add_vehicle(hid, tenancy_id=tenancy.id, vehicle_type_id=v.vehicle_type_id,
-                                       plate=(v.plate or "").strip() or None, start_date=data.start_date)
-        self.tenancies.add_audit_log(hid, user_id, "check_in", "tenancies", tenancy.id,
-                                     after={"room_id": room.id, "start_date": data.start_date.isoformat(),
-                                            "deposit": data.deposit})
+            self.tenancies.add_vehicle(
+                hid,
+                tenancy_id=tenancy.id,
+                vehicle_type_id=v.vehicle_type_id,
+                plate=(v.plate or "").strip() or None,
+                start_date=data.start_date,
+            )
+        self.tenancies.add_audit_log(
+            hid,
+            user_id,
+            "check_in",
+            "tenancies",
+            tenancy.id,
+            after={"room_id": room.id, "start_date": data.start_date.isoformat(), "deposit": data.deposit},
+        )
         self.tenancies.commit()
         return self.get(hid, tenancy.id)
 
@@ -99,20 +115,26 @@ class TenanciesService:
         for key, value in changes.items():
             setattr(tenancy, key, value)
         if changes:
-            self.tenancies.add_audit_log(hid, user_id, "update_tenancy", "tenancies", tenancy.id,
-                                         before=before, after=changes)
+            self.tenancies.add_audit_log(
+                hid, user_id, "update_tenancy", "tenancies", tenancy.id, before=before, after=changes
+            )
         self.tenancies.commit()
         return self.get(hid, tenancy.id)
 
-    def add_vehicle(self, hid: int, user_id: int, tenancy_id: int, data: TenancyVehicleIn,
-                    today: date) -> TenancyOut:
+    def add_vehicle(self, hid: int, user_id: int, tenancy_id: int, data: TenancyVehicleIn, today: date) -> TenancyOut:
         tenancy = self._tenancy(hid, tenancy_id)
         self._require_open(tenancy)
         self._check_vehicle_types(hid, [data])
-        self.tenancies.add_vehicle(hid, tenancy_id=tenancy.id, vehicle_type_id=data.vehicle_type_id,
-                                   plate=(data.plate or "").strip() or None, start_date=max(today, tenancy.start_date))
-        self.tenancies.add_audit_log(hid, user_id, "add_vehicle", "tenancies", tenancy.id,
-                                     after={"vehicle_type_id": data.vehicle_type_id})
+        self.tenancies.add_vehicle(
+            hid,
+            tenancy_id=tenancy.id,
+            vehicle_type_id=data.vehicle_type_id,
+            plate=(data.plate or "").strip() or None,
+            start_date=max(today, tenancy.start_date),
+        )
+        self.tenancies.add_audit_log(
+            hid, user_id, "add_vehicle", "tenancies", tenancy.id, after={"vehicle_type_id": data.vehicle_type_id}
+        )
         self.tenancies.commit()
         return self.get(hid, tenancy.id)
 
@@ -124,7 +146,8 @@ class TenanciesService:
         if vehicle is None:
             raise not_found("Không tìm thấy xe")
         vehicle.end_date = max(today, vehicle.start_date)
-        self.tenancies.add_audit_log(hid, user_id, "remove_vehicle", "tenancies", tenancy.id,
-                                     before={"vehicle_id": vehicle_id})
+        self.tenancies.add_audit_log(
+            hid, user_id, "remove_vehicle", "tenancies", tenancy.id, before={"vehicle_id": vehicle_id}
+        )
         self.tenancies.commit()
         return self.get(hid, tenancy.id)

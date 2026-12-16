@@ -3,6 +3,7 @@
 Yêu cầu: FR-SET-05, BR-09, BR-13, BR-14. Phụ trách: Tuấn.
 Phòng không gắn đồng hồ nào thì khoản đó tính theo người, theo phòng hoặc khoán (khai báo ở bảng phí).
 """
+
 from app.core.errors import AppError, not_found
 from app.models import Meter
 from app.repositories.households_repository import HouseholdsRepository
@@ -40,12 +41,24 @@ class MetersService:
         if self.meters.name_taken(hid, name):
             raise AppError(409, f"Đồng hồ '{name}' đã tồn tại")
         meter = self.meters.add_meter(
-            hid, name=name, meter_type=data.meter_type, kind=data.kind, split_method=data.split_method,
-            pricing_mode=data.pricing_mode, initial_reading=data.initial_reading)
+            hid,
+            name=name,
+            meter_type=data.meter_type,
+            kind=data.kind,
+            split_method=data.split_method,
+            pricing_mode=data.pricing_mode,
+            initial_reading=data.initial_reading,
+        )
         if data.rooms:
             self._set_rooms(hid, meter, data.rooms)
-        self.meters.add_audit_log(hid, user_id, "create_meter", "meters", meter.id,
-                                  after={"name": name, "meter_type": data.meter_type, "kind": data.kind})
+        self.meters.add_audit_log(
+            hid,
+            user_id,
+            "create_meter",
+            "meters",
+            meter.id,
+            after={"name": name, "meter_type": data.meter_type, "kind": data.kind},
+        )
         self.meters.commit()
         return self.get_meter(hid, meter.id)
 
@@ -64,8 +77,13 @@ class MetersService:
         for key, value in changes.items():
             setattr(meter, key, value)
         if "split_method" in changes:  # đổi cách chia thì tỉ lệ cũ không còn đúng
-            self._validate_ratios(meter, [MeterRoomIn(room_id=r.room_id, ratio_bp=r.ratio_bp)
-                                          for r in self.meters.list_meter_rooms(hid, [meter.id])])
+            self._validate_ratios(
+                meter,
+                [
+                    MeterRoomIn(room_id=r.room_id, ratio_bp=r.ratio_bp)
+                    for r in self.meters.list_meter_rooms(hid, [meter.id])
+                ],
+            )
         self.meters.add_audit_log(hid, user_id, "update_meter", "meters", meter.id, before=before, after=changes)
         self.meters.commit()
         return self.get_meter(hid, meter_id)
@@ -73,8 +91,9 @@ class MetersService:
     def set_rooms(self, hid: int, user_id: int, meter_id: int, items: list[MeterRoomIn]) -> MeterOut:
         meter = self._meter(hid, meter_id)
         self._set_rooms(hid, meter, items)
-        self.meters.add_audit_log(hid, user_id, "set_meter_rooms", "meters", meter.id,
-                                  after={"rooms": [i.model_dump() for i in items]})
+        self.meters.add_audit_log(
+            hid, user_id, "set_meter_rooms", "meters", meter.id, after={"rooms": [i.model_dump() for i in items]}
+        )
         self.meters.commit()
         return self.get_meter(hid, meter_id)
 

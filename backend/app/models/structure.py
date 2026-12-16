@@ -2,6 +2,7 @@
 
 Dãy và lầu là cấp tùy chọn: rooms.building_id, rooms.floor_id cho phép NULL.
 """
+
 from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, Integer, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 
@@ -26,8 +27,13 @@ class Building(TimestampMixin, Base):
 class Floor(TimestampMixin, Base):
     __tablename__ = "floors"
     __table_args__ = (
-        UniqueConstraint("household_id", "building_id", "name", name="uq_floors_household_building_name",
-                         postgresql_nulls_not_distinct=True),
+        UniqueConstraint(
+            "household_id",
+            "building_id",
+            "name",
+            name="uq_floors_household_building_name",
+            postgresql_nulls_not_distinct=True,
+        ),
         Index("ix_floors_household_id", "household_id"),
     )
 

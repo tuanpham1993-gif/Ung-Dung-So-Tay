@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-TEN-01..04. Phụ trách: Lợi.
 """
+
 from fastapi import APIRouter
 
 router = APIRouter(prefix="/tenant-portal", tags=["tenant_portal"])

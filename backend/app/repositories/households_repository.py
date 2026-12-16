@@ -3,6 +3,7 @@
 Yêu cầu: FR-SET-01, 02, 06, 09, BR-19. Phụ trách: Tuấn.
 Mọi truy vấn PHẢI lọc theo household_id của người gọi.
 """
+
 from sqlalchemy import delete, func, select
 from sqlalchemy.exc import IntegrityError
 
@@ -27,12 +28,14 @@ class HouseholdsRepository(BaseRepository):
 
     # --- dãy ---
     def list_buildings(self, hid: int) -> list[Building]:
-        return list(self.db.scalars(select(Building).where(Building.household_id == hid)
-                                    .order_by(Building.sort_order, Building.id)))
+        return list(
+            self.db.scalars(
+                select(Building).where(Building.household_id == hid).order_by(Building.sort_order, Building.id)
+            )
+        )
 
     def get_building(self, hid: int, building_id: int) -> Building | None:
-        return self.db.scalars(select(Building).where(Building.household_id == hid,
-                                                      Building.id == building_id)).first()
+        return self.db.scalars(select(Building).where(Building.household_id == hid, Building.id == building_id)).first()
 
     def add_building(self, hid: int, name: str) -> Building:
         obj = Building(household_id=hid, name=name, sort_order=self._next_order(Building, hid))
@@ -41,16 +44,19 @@ class HouseholdsRepository(BaseRepository):
         return obj
 
     def count_children_of_building(self, hid: int, building_id: int) -> int:
-        floors = self.db.scalar(select(func.count()).select_from(Floor)
-                                .where(Floor.household_id == hid, Floor.building_id == building_id))
-        rooms = self.db.scalar(select(func.count()).select_from(Room)
-                               .where(Room.household_id == hid, Room.building_id == building_id))
+        floors = self.db.scalar(
+            select(func.count()).select_from(Floor).where(Floor.household_id == hid, Floor.building_id == building_id)
+        )
+        rooms = self.db.scalar(
+            select(func.count()).select_from(Room).where(Room.household_id == hid, Room.building_id == building_id)
+        )
         return (floors or 0) + (rooms or 0)
 
     # --- lầu ---
     def list_floors(self, hid: int) -> list[Floor]:
-        return list(self.db.scalars(select(Floor).where(Floor.household_id == hid)
-                                    .order_by(Floor.sort_order, Floor.id)))
+        return list(
+            self.db.scalars(select(Floor).where(Floor.household_id == hid).order_by(Floor.sort_order, Floor.id))
+        )
 
     def get_floor(self, hid: int, floor_id: int) -> Floor | None:
         return self.db.scalars(select(Floor).where(Floor.household_id == hid, Floor.id == floor_id)).first()
@@ -62,8 +68,12 @@ class HouseholdsRepository(BaseRepository):
         return obj
 
     def count_rooms_of_floor(self, hid: int, floor_id: int) -> int:
-        return self.db.scalar(select(func.count()).select_from(Room)
-                              .where(Room.household_id == hid, Room.floor_id == floor_id)) or 0
+        return (
+            self.db.scalar(
+                select(func.count()).select_from(Room).where(Room.household_id == hid, Room.floor_id == floor_id)
+            )
+            or 0
+        )
 
     # --- phòng ---
     def list_rooms(self, hid: int) -> list[Room]:
@@ -84,8 +94,14 @@ class HouseholdsRepository(BaseRepository):
         return self.db.scalars(stmt).first() is not None
 
     def add_room(self, hid: int, code: str, type_: str, building_id: int | None, floor_id: int | None) -> Room:
-        obj = Room(household_id=hid, code=code, type=type_, building_id=building_id, floor_id=floor_id,
-                   sort_order=self._next_order(Room, hid))
+        obj = Room(
+            household_id=hid,
+            code=code,
+            type=type_,
+            building_id=building_id,
+            floor_id=floor_id,
+            sort_order=self._next_order(Room, hid),
+        )
         self.db.add(obj)
         self.db.flush()
         return obj
@@ -96,8 +112,11 @@ class HouseholdsRepository(BaseRepository):
             with self.db.begin_nested():
                 self.db.execute(delete(RoomFee).where(RoomFee.household_id == hid, RoomFee.room_id == room.id))
                 self.db.execute(delete(MeterRoom).where(MeterRoom.household_id == hid, MeterRoom.room_id == room.id))
-                self.db.execute(delete(FeePriceHistory).where(FeePriceHistory.household_id == hid,
-                                                              FeePriceHistory.room_id == room.id))
+                self.db.execute(
+                    delete(FeePriceHistory).where(
+                        FeePriceHistory.household_id == hid, FeePriceHistory.room_id == room.id
+                    )
+                )
                 self.db.delete(room)
                 self.db.flush()
         except IntegrityError as exc:
@@ -111,8 +130,9 @@ class HouseholdsRepository(BaseRepository):
         return list(self.db.scalars(stmt.order_by(VehicleType.sort_order, VehicleType.id)))
 
     def get_vehicle_type(self, hid: int, vt_id: int) -> VehicleType | None:
-        return self.db.scalars(select(VehicleType).where(VehicleType.household_id == hid,
-                                                         VehicleType.id == vt_id)).first()
+        return self.db.scalars(
+            select(VehicleType).where(VehicleType.household_id == hid, VehicleType.id == vt_id)
+        ).first()
 
     def vehicle_name_taken(self, hid: int, name: str, except_id: int | None = None) -> bool:
         stmt = select(VehicleType.id).where(VehicleType.household_id == hid, VehicleType.name == name)
@@ -121,8 +141,9 @@ class HouseholdsRepository(BaseRepository):
         return self.db.scalars(stmt).first() is not None
 
     def add_vehicle_type(self, hid: int, name: str, monthly_price: int) -> VehicleType:
-        obj = VehicleType(household_id=hid, name=name, monthly_price=monthly_price,
-                          sort_order=self._next_order(VehicleType, hid))
+        obj = VehicleType(
+            household_id=hid, name=name, monthly_price=monthly_price, sort_order=self._next_order(VehicleType, hid)
+        )
         self.db.add(obj)
         self.db.flush()
         return obj

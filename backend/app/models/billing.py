@@ -1,4 +1,5 @@
 """Bảng: billing_periods (đợt 2); invoices, invoice_lines (đợt 3, Lợi). Căn cứ SRS mục 5, BR-11."""
+
 from sqlalchemy import BigInteger, CheckConstraint, ForeignKey, Index, SmallInteger, String, UniqueConstraint
 from sqlalchemy.orm import Mapped, mapped_column
 

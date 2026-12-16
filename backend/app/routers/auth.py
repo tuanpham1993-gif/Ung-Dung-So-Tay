@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-AUTH-01..05. Phụ trách: Tuấn.
 """
+
 from fastapi import APIRouter, Depends, status
 
 from app.api.deps import (
@@ -61,8 +62,13 @@ def change_password(
 @router.get("/me", response_model=MeOut)
 def me(user: User = Depends(get_user_allow_password_change), repo: AuthRepository = Depends(get_auth_repository)):
     return MeOut(
-        id=user.id, display_name=user.display_name, username=user.username, phone=user.phone, email=user.email,
-        is_system_admin=user.is_system_admin, must_change_password=user.must_change_password,
+        id=user.id,
+        display_name=user.display_name,
+        username=user.username,
+        phone=user.phone,
+        email=user.email,
+        is_system_admin=user.is_system_admin,
+        must_change_password=user.must_change_password,
         memberships=[MembershipOut.model_validate(m) for m in repo.list_memberships(user.id)],
     )
 
@@ -84,6 +90,3 @@ def set_can_edit(
     service: AuthService = Depends(get_auth_service),
 ):
     service.set_can_edit(ctx.user, ctx.household_id, user_id, can_edit)
-
-
-

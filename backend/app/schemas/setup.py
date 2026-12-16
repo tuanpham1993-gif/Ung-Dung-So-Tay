@@ -2,6 +2,7 @@
 
 Yêu cầu: FR-SET-01. Phụ trách: Tuấn.
 """
+
 from datetime import date
 
 from pydantic import BaseModel, Field

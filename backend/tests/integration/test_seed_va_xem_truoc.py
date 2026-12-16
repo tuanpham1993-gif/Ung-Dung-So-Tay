@@ -1,4 +1,5 @@
 """Nghiệm thu thiết lập nhà (SRS mục 7): nhà mẫu P3 = 3.692.000đ và một nhà khác hẳn, không sửa code/schema."""
+
 from app.models import Room
 from scripts.seed_nha_mau import DEMO_PASSWORD, seed_day_tro, seed_nha_mau
 from tests.integration.conftest import bearer
@@ -38,9 +39,18 @@ def test_hoa_don_mau_P3_ra_dung_3_692_000(pg_client, session_factory):
     h = login(pg_client, "0900000001")
     rooms = rooms_of(pg_client, h)
     vehicle = pg_client.get(f"{H}/vehicle-types", headers=h).json()[0]
-    res = pg_client.post(PREVIEW, headers=h, json={
-        "room_id": rooms["P3"]["id"], "period": "2026-12-01", "electric_units": 92, "water_units": 5,
-        "people": 2, "vehicles": {str(vehicle["id"]): 2}})
+    res = pg_client.post(
+        PREVIEW,
+        headers=h,
+        json={
+            "room_id": rooms["P3"]["id"],
+            "period": "2026-12-01",
+            "electric_units": 92,
+            "water_units": 5,
+            "people": 2,
+            "vehicles": {str(vehicle["id"]): 2},
+        },
+    )
     assert res.status_code == 200, res.text
     body = res.json()
     assert body["total"] == 3_692_000 and body["incomplete"] is False
@@ -61,8 +71,9 @@ def test_gia_phong_khac_nhau_va_phong_nguoi_nha_khong_co_dong_ho_rieng(pg_client
     # P8 dùng đồng hồ chung (chia đều): khoản điện theo chỉ số vẫn thuộc cách tính cố định của đồng hồ chung
     meters = pg_client.get("/api/v1/meters", headers=h).json()
     shared = [m for m in meters if m["kind"] == "shared"]
-    assert len(shared) == 2 and all({r["room_id"] for r in m["rooms"]} == {rooms["P8"]["id"], rooms["P10"]["id"]}
-                                    for m in shared)
+    assert len(shared) == 2 and all(
+        {r["room_id"] for r in m["rooms"]} == {rooms["P8"]["id"], rooms["P10"]["id"]} for m in shared
+    )
 
 
 def test_doi_gia_tu_ky_sau_xem_truoc_ky_truoc_khong_doi(pg_client, session_factory):
@@ -71,7 +82,9 @@ def test_doi_gia_tu_ky_sau_xem_truoc_ky_truoc_khong_doi(pg_client, session_facto
     h = login(pg_client, "0900000001")
     rooms = rooms_of(pg_client, h)
     elec = next(f for f in pg_client.get("/api/v1/fees", headers=h).json() if f["name"] == "Điện")
-    pg_client.put(f"/api/v1/fees/{elec['id']}/prices", headers=h, json={"unit_price": 4_000, "effective_from": "2027-02-10"})
+    pg_client.put(
+        f"/api/v1/fees/{elec['id']}/prices", headers=h, json={"unit_price": 4_000, "effective_from": "2027-02-10"}
+    )
     body = {"room_id": rooms["P3"]["id"], "electric_units": 100}
     jan = pg_client.post(PREVIEW, headers=h, json={**body, "period": "2027-01-01"}).json()
     feb = pg_client.post(PREVIEW, headers=h, json={**body, "period": "2027-02-01"}).json()
@@ -89,8 +102,11 @@ def test_nha_khac_hang_day_tro_12_phong_khong_nuoc_khong_sua_code(pg_client, ses
     assert len(meters) == 12 and all(m["meter_type"] == "electric" for m in meters)  # không có đồng hồ nước
     r1 = rooms_of(pg_client, h)["R1"]
     vehicle = pg_client.get(f"{H}/vehicle-types", headers=h).json()[0]
-    body = pg_client.post(PREVIEW, headers=h, json={"room_id": r1["id"], "period": "2026-12-01", "people": 3,
-                                                    "vehicles": {str(vehicle["id"]): 1}}).json()
+    body = pg_client.post(
+        PREVIEW,
+        headers=h,
+        json={"room_id": r1["id"], "period": "2026-12-01", "people": 3, "vehicles": {str(vehicle["id"]): 1}},
+    ).json()
     lines = lines_by_name(body)
     assert lines["Nước"]["amount"] == 300_000 and lines["Nước"]["quantity"] == 3  # 100.000đ/người
     assert lines["Điện"]["amount"] is None and "hóa đơn điện lực" in lines["Điện"]["note"]
@@ -117,14 +133,31 @@ def test_dong_ho_dung_cach_tinh_gia_khong_tinh_dien_hai_lan(pg_client, new_owner
     h, _ = new_owner()
     body = {"buildings": [{"name": None, "floors": [{"name": None, "rooms": [{"code": "A"}, {"code": "B"}]}]}]}
     rooms = {r["code"]: r["id"] for r in pg_client.post(f"{H}/structure/bulk", headers=h, json=body).json()["rooms"]}
-    pg_client.post("/api/v1/fees", headers=h, json={"name": "Điện cố định", "calc_method": "meter",
-                                                    "meter_type": "electric", "unit_price": 3_500})
-    pg_client.post("/api/v1/fees", headers=h, json={"name": "Điện hóa đơn", "calc_method": "utility_bill_split",
-                                                    "meter_type": "electric"})
-    pg_client.post("/api/v1/meters", headers=h, json={"name": "A", "meter_type": "electric", "pricing_mode": "fixed",
-                                                      "rooms": [{"room_id": rooms["A"]}]})
-    pg_client.post("/api/v1/meters", headers=h, json={"name": "B", "meter_type": "electric",
-                                                      "pricing_mode": "utility_bill", "rooms": [{"room_id": rooms["B"]}]})
+    pg_client.post(
+        "/api/v1/fees",
+        headers=h,
+        json={"name": "Điện cố định", "calc_method": "meter", "meter_type": "electric", "unit_price": 3_500},
+    )
+    pg_client.post(
+        "/api/v1/fees",
+        headers=h,
+        json={"name": "Điện hóa đơn", "calc_method": "utility_bill_split", "meter_type": "electric"},
+    )
+    pg_client.post(
+        "/api/v1/meters",
+        headers=h,
+        json={"name": "A", "meter_type": "electric", "pricing_mode": "fixed", "rooms": [{"room_id": rooms["A"]}]},
+    )
+    pg_client.post(
+        "/api/v1/meters",
+        headers=h,
+        json={
+            "name": "B",
+            "meter_type": "electric",
+            "pricing_mode": "utility_bill",
+            "rooms": [{"room_id": rooms["B"]}],
+        },
+    )
     a = lines_by_name(pg_client.post(PREVIEW, headers=h, json={"room_id": rooms["A"], "electric_units": 10}).json())
     b = lines_by_name(pg_client.post(PREVIEW, headers=h, json={"room_id": rooms["B"]}).json())
     assert list(a) == ["Điện cố định"] and a["Điện cố định"]["amount"] == 35_000
@@ -134,6 +167,13 @@ def test_dong_ho_dung_cach_tinh_gia_khong_tinh_dien_hai_lan(pg_client, new_owner
 def test_mau_co_san_khong_chua_don_gia(pg_client, new_owner):
     h, _ = new_owner()
     presets = pg_client.get("/api/v1/setup/presets", headers=h).json()
-    assert {k for f in presets["fees"] for k in f} == {"name", "calc_method", "meter_type", "is_rent", "prorate", "hint"}
+    assert {k for f in presets["fees"] for k in f} == {
+        "name",
+        "calc_method",
+        "meter_type",
+        "is_rent",
+        "prorate",
+        "hint",
+    }
     assert all(isinstance(v, str) for v in presets["vehicle_types"])  # chỉ có tên, không có giá
     assert {t["key"] for t in presets["house_types"]} >= {"multi_floor", "single_row"}

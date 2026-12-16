@@ -3,6 +3,7 @@
 Yêu cầu: FR-AUTH-01..05, NFR-04, NFR-07. Phụ trách: Tuấn.
 Chưa làm (cần bảng tenancies): cấp/đặt lại/khóa tài khoản PHÒNG (FR-AUTH-03 phần phòng, FR-AUTH-04 đặt lại, FR-AUTH-05).
 """
+
 import re
 import secrets
 from datetime import UTC, datetime, timedelta
@@ -77,8 +78,9 @@ class AuthService:
         email = normalize_login(data.email) if data.email else None
         if self.repo.login_taken(phone, email):
             raise AppError(409, "Số điện thoại hoặc email đã được đăng ký")
-        user = self.repo.add_user(display_name=data.display_name.strip(), phone=phone, email=email,
-                                  password_hash=hash_password(data.password))
+        user = self.repo.add_user(
+            display_name=data.display_name.strip(), phone=phone, email=email, password_hash=hash_password(data.password)
+        )
         household = self.repo.add_household(data.household_name.strip())
         self.repo.add_membership(user.id, household.id, role="owner", can_edit=True)
         self.repo.add_audit_log(household.id, user.id, "register", "households", household.id)
@@ -132,18 +134,29 @@ class AuthService:
         self.repo.commit()
         return _tokens(user)
 
-    def create_family_account(self, owner: User, household_id: int,
-                              data: CreateFamilyAccountRequest) -> CreatedAccountOut:
+    def create_family_account(
+        self, owner: User, household_id: int, data: CreateFamilyAccountRequest
+    ) -> CreatedAccountOut:
         """FR-AUTH-03: chủ nhà cấp tài khoản người nhà. Quyền chủ nhà do dependency kiểm tra."""
         username = normalize_login(data.username)
         if self.repo.login_taken(username):
             raise AppError(409, "Tên đăng nhập đã tồn tại")
         temp = secrets.token_urlsafe(9)
-        user = self.repo.add_user(username=username, display_name=data.display_name.strip(),
-                                  password_hash=hash_password(temp), must_change_password=True)
+        user = self.repo.add_user(
+            username=username,
+            display_name=data.display_name.strip(),
+            password_hash=hash_password(temp),
+            must_change_password=True,
+        )
         membership = self.repo.add_membership(user.id, household_id, role="family", can_edit=data.can_edit)
-        self.repo.add_audit_log(household_id, owner.id, "create_member", "memberships", membership.id,
-                                after={"user_id": user.id, "role": "family", "can_edit": data.can_edit})
+        self.repo.add_audit_log(
+            household_id,
+            owner.id,
+            "create_member",
+            "memberships",
+            membership.id,
+            after={"user_id": user.id, "role": "family", "can_edit": data.can_edit},
+        )
         self.repo.commit()
         return CreatedAccountOut(user_id=user.id, username=username, temporary_password=temp)
 
@@ -156,6 +169,13 @@ class AuthService:
             raise forbidden("Không đổi quyền của chủ nhà")
         before = {"can_edit": membership.can_edit}
         membership.can_edit = can_edit
-        self.repo.add_audit_log(household_id, owner.id, "set_can_edit", "memberships", membership.id,
-                                before=before, after={"can_edit": can_edit})
+        self.repo.add_audit_log(
+            household_id,
+            owner.id,
+            "set_can_edit",
+            "memberships",
+            membership.id,
+            before=before,
+            after={"can_edit": can_edit},
+        )
         self.repo.commit()

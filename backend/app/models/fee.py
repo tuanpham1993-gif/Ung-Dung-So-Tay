@@ -3,6 +3,7 @@
 Giá lưu hoàn toàn trong fee_price_history (một nguồn duy nhất). Phân giải giá của phòng ở kỳ P:
 bản ghi mới nhất có effective_from <= P, ưu tiên cấp phòng > lầu > dãy > chung của hộ.
 """
+
 from datetime import date
 
 from sqlalchemy import (
@@ -44,8 +45,10 @@ class FeeTemplate(TimestampMixin, Base):
             name="ck_fee_templates_meter_type",
         ),
         CheckConstraint("meter_type IN ('electric', 'water')", name="ck_fee_templates_meter_type_value"),
-        CheckConstraint("calc_method <> 'utility_bill_split' OR meter_type = 'electric'",
-                        name="ck_fee_templates_utility_bill_electric"),
+        CheckConstraint(
+            "calc_method <> 'utility_bill_split' OR meter_type = 'electric'",
+            name="ck_fee_templates_utility_bill_electric",
+        ),
         CheckConstraint("NOT is_rent OR calc_method = 'per_room'", name="ck_fee_templates_rent_per_room"),
         Index("ix_fee_templates_household_id", "household_id"),
         Index("uq_fee_templates_one_rent", "household_id", unique=True, postgresql_where=text("is_rent")),
@@ -86,8 +89,15 @@ class FeePriceHistory(TimestampMixin, Base):
 
     __tablename__ = "fee_price_history"
     __table_args__ = (
-        UniqueConstraint("fee_template_id", "building_id", "floor_id", "room_id", "effective_from",
-                         name="uq_fee_price_history_target_period", postgresql_nulls_not_distinct=True),
+        UniqueConstraint(
+            "fee_template_id",
+            "building_id",
+            "floor_id",
+            "room_id",
+            "effective_from",
+            name="uq_fee_price_history_target_period",
+            postgresql_nulls_not_distinct=True,
+        ),
         CheckConstraint("unit_price >= 0", name="ck_fee_price_history_price"),
         CheckConstraint("EXTRACT(DAY FROM effective_from) = 1", name="ck_fee_price_history_first_day"),
         CheckConstraint("num_nonnulls(building_id, floor_id, room_id) <= 1", name="ck_fee_price_history_one_target"),

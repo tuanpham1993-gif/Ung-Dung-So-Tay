@@ -1,4 +1,5 @@
 """Kiểm tra luật schema chung (CLAUDE.md): không float cho tiền, bảng nghiệp vụ có household_id."""
+
 from sqlalchemy import Float, Numeric
 
 from app.models import Base

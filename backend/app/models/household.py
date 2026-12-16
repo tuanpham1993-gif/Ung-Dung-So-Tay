@@ -1,4 +1,5 @@
 """Bảng: households, users, memberships. Căn cứ SRS mục 5, FR-AUTH, FR-SET-07, NFR-04."""
+
 from datetime import datetime
 
 from sqlalchemy import (
