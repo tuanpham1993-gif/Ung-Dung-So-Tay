@@ -54,6 +54,9 @@ class TenancyOut(BaseModel):
     refund_decision: str | None = None
     refund_waived: bool = False
     refund_note: str | None = None
+    refund_amount: int | None = None
+    damage_deduction: int = 0
+    damage_note: str | None = None
     vehicles: list[TenancyVehicleOut] = []
 
 
@@ -79,7 +82,30 @@ class RefundProposalOut(BaseModel):
     deposit: int
 
 
+class MoveOutReadingIn(BaseModel):
+    meter_id: int
+    reading: int = Field(ge=0, le=10**12)
+
+
 class MoveOutIn(BaseModel):
     end_date: date
     waived: bool = False  # chủ nhà du di: hoàn cọc dù chưa đủ điều kiện (BR-22)
     note: str | None = Field(default=None, max_length=1000)
+    readings: list[MoveOutReadingIn] = Field(default_factory=list, max_length=20)  # chỉ số ngày trả phòng
+    damage_deduction: int = Field(default=0, ge=0, le=10**10)  # khấu trừ hư hỏng (BR-06)
+    damage_note: str | None = Field(default=None, max_length=1000)
+
+
+class MoveOutResult(BaseModel):
+    """Kết quả tất toán (BR-06, BR-20). refund_amount: số tiền trả lại người thuê; still_owed: người thuê còn nợ."""
+
+    tenancy: "TenancyOut"
+    final_invoice_id: int
+    final_invoice_total: int
+    deposit: int
+    damage_deduction: int
+    refund_amount: int
+    still_owed: int
+
+
+MoveOutResult.model_rebuild()

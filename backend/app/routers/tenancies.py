@@ -12,24 +12,27 @@ from sqlalchemy.orm import Session
 from app.api.deps import HouseholdContext, require_can_edit, require_household_member
 from app.core.clock import today_vn
 from app.core.database import get_db
+from app.repositories.billing_repository import BillingRepository
 from app.repositories.households_repository import HouseholdsRepository
 from app.repositories.tenancies_repository import TenanciesRepository
 from app.schemas.tenancies import (
     MoveOutIn,
     MoveOutNoticeIn,
+    MoveOutResult,
     RefundProposalOut,
     TenancyIn,
     TenancyOut,
     TenancyUpdate,
     TenancyVehicleIn,
 )
+from app.services.billing_service import BillingService
 from app.services.tenancies_service import TenanciesService
 
 router = APIRouter(prefix="/tenancies", tags=["tenancies"])
 
 
 def get_service(db: Session = Depends(get_db)) -> TenanciesService:
-    return TenanciesService(TenanciesRepository(db), HouseholdsRepository(db))
+    return TenanciesService(TenanciesRepository(db), HouseholdsRepository(db), BillingService(BillingRepository(db)))
 
 
 @router.get("", response_model=list[TenancyOut])
@@ -108,7 +111,7 @@ def get_refund_proposal(
     return svc.refund_proposal(ctx.household_id, tenancy_id, end_date)
 
 
-@router.post("/{tenancy_id}/move-out", response_model=TenancyOut)
+@router.post("/{tenancy_id}/move-out", response_model=MoveOutResult)
 def move_out(
     tenancy_id: int,
     data: MoveOutIn,

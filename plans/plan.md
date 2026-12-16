@@ -16,7 +16,7 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 |---|---|---|---|---|---|---|
 | [F01](features/F01-tai-khoan-phan-quyen.md) | Tài khoản và phân quyền | Tuấn | 1 | Đang làm | 11/19 | `feature/f01-tai-khoan-phan-quyen` |
 | [F02](features/F02-thiet-lap-nha.md) | Thiết lập nhà | Tuấn | 2 | Chờ review | 17/17 | `feature/f02-thiet-lap-nha` |
-| [F03](features/F03-nguoi-thue-tra-phong.md) | Người thuê, trả phòng, hoàn cọc, du di | Tuấn | 3, 5 | Đang làm | 12/15 | `feature/f03-nguoi-thue-tra-phong` |
+| [F03](features/F03-nguoi-thue-tra-phong.md) | Người thuê, trả phòng, hoàn cọc, du di | Tuấn | 3, 5 | Đang làm | 15/16 | `feature/f03-nguoi-thue-tra-phong` |
 | [F04](features/F04-so-chi-tieu.md) | Sổ chi tiêu (hộ và người thuê) | Tuấn | 4 | Chưa bắt đầu | 0/10 | `feature/f04-so-chi-tieu` |
 | [F05](features/F05-bao-cao-xuat-excel.md) | Báo cáo, xuất Excel | Tuấn | 6 | Chưa bắt đầu | 0/4 | `feature/f05-bao-cao-xuat-excel` |
 | [F06](features/F06-du-lieu-nha-mau.md) | Dữ liệu nhà mẫu (seed) | Tuấn | 2 | Đang làm | 2/4 | `feature/f06-du-lieu-nha-mau` |

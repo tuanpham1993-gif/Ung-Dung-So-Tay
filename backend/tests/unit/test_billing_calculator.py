@@ -2,6 +2,8 @@
 
 from datetime import date
 
+import pytest
+
 from app.services import billing_calculator as calc
 
 
@@ -137,3 +139,27 @@ def test_ngay_sai_thu_tu_bi_tu_choi():
         calc.months_stayed(date(2026, 7, 1), date(2026, 6, 30))
     with pytest.raises(ValueError):
         calc.notice_days(date(2026, 7, 2), date(2026, 7, 1))
+
+
+# --- tất toán khi trả phòng (BR-06) ---
+@pytest.mark.parametrize(
+    ("deposit", "final_total", "damage", "refund", "expected"),
+    [
+        (2_800_000, 422_000, 0, True, (2_378_000, 0)),  # nghiệm thu SRS mục 7: cọc trừ nợ cuối kỳ
+        (2_800_000, -1_961_290, 300_000, True, (4_461_290, 0)),  # thu trước dư: trả lại cả phần chưa ở
+        (2_800_000, 500_000, 3_000_000, True, (0, 700_000)),  # khấu trừ vượt cọc: còn nợ
+        (2_800_000, 2_800_000, 0, True, (0, 0)),  # vừa đủ
+        (2_800_000, 500_000, 0, False, (0, 500_000)),  # không hoàn: giữ cọc, thu hóa đơn
+        (2_800_000, -1_000_000, 0, False, (1_000_000, 0)),  # không hoàn nhưng thu trước dư vẫn trả lại
+        (0, 0, 0, True, (0, 0)),
+    ],
+)
+def test_settle_deposit(deposit, final_total, damage, refund, expected):
+    assert calc.settle_deposit(deposit, final_total, damage, refund) == expected
+
+
+def test_settle_deposit_tu_choi_so_am():
+    with pytest.raises(ValueError):
+        calc.settle_deposit(-1, 0, 0, True)
+    with pytest.raises(ValueError):
+        calc.settle_deposit(0, 0, -1, True)

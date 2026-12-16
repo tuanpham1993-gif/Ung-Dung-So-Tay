@@ -13,6 +13,7 @@ from tests.integration.test_tenancies import T, check_in, setup_house
 
 def house_with_tenant(c, h, start="2025-01-10", rules=True):
     rooms, scooter = setup_house(c, h)
+    c.patch(H, headers=h, json={"closing_day": 10})  # cần ngày chốt để lập hóa đơn cuối kỳ
     if rules:
         c.patch(H, headers=h, json={"refund_notice_days": 30, "refund_min_stay_months": 6})
     t = check_in(c, h, rooms["P1"], start_date=start, vehicles=[{"vehicle_type_id": scooter["id"]}]).json()
@@ -39,7 +40,7 @@ def test_o_8_thang_bao_truoc_30_ngay_thi_de_xuat_hoan(pg_client, new_owner):
     assert (p["eligible"], p["notice_days"], p["months_stayed"], p["deposit"]) == (True, 30, 8, 2800000)
     res = move_out(pg_client, h, t["id"], "2025-09-10")
     assert res.status_code == 200, res.text
-    body = res.json()
+    body = res.json()["tenancy"]
     assert (body["end_date"], body["refund_decision"], body["refund_waived"]) == ("2025-09-10", "refund", False)
     assert pg_client.get(T, headers=h).json() == []  # phòng trống, nhận được người mới
 
@@ -50,7 +51,7 @@ def test_bao_truoc_10_ngay_thi_khong_hoan(pg_client, new_owner):
     notice(pg_client, h, t["id"], "2025-08-31")
     p = proposal(pg_client, h, t["id"], "2025-09-10").json()
     assert p["eligible"] is False and p["notice_days"] == 10 and len(p["reasons"]) == 1
-    assert move_out(pg_client, h, t["id"], "2025-09-10").json()["refund_decision"] == "no_refund"
+    assert move_out(pg_client, h, t["id"], "2025-09-10").json()["tenancy"]["refund_decision"] == "no_refund"
 
 
 def test_o_4_thang_du_bao_truoc_30_ngay_van_khong_hoan(pg_client, new_owner):
@@ -69,7 +70,7 @@ def test_du_di_phai_co_ghi_chu_va_ghi_audit_log(pg_client, new_owner, session_fa
     assert move_out(pg_client, h, t["id"], "2025-09-10", waived=True, note="   ").status_code == 422
     res = move_out(pg_client, h, t["id"], "2025-09-10", waived=True, note="Chuyển công tác gấp")
     assert res.status_code == 200, res.text
-    body = res.json()
+    body = res.json()["tenancy"]
     assert (body["refund_decision"], body["refund_waived"], body["refund_note"]) == (
         "refund",
         True,

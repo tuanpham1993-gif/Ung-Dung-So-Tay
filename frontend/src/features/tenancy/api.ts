@@ -1,4 +1,5 @@
 // Gọi API lượt thuê (FR-ROOM-02). Kiểu dữ liệu khớp schemas/tenancies.py của backend.
+import type { ReadingRow } from "@/features/billing/api";
 import { api } from "@/lib/api";
 
 export type TenancyVehicle = {
@@ -20,6 +21,9 @@ export type Tenancy = {
   refund_decision: "refund" | "no_refund" | null;
   refund_waived: boolean;
   refund_note: string | null;
+  refund_amount: number | null;
+  damage_deduction: number;
+  damage_note: string | null;
   vehicles: TenancyVehicle[];
 };
 export type RefundProposal = {
@@ -69,8 +73,29 @@ export const recordMoveOutNotice = (id: number, notice_date: string) =>
   api<Tenancy>(`/tenancies/${id}/move-out-notice`, json("POST", { notice_date }));
 export const getRefundProposal = (id: number, end_date: string) =>
   api<RefundProposal>(`/tenancies/${id}/refund-proposal?end_date=${encodeURIComponent(end_date)}`);
-export const moveOut = (id: number, data: { end_date: string; waived: boolean; note: string | null }) =>
-  api<Tenancy>(`/tenancies/${id}/move-out`, json("POST", data));
+export type MoveOutInput = {
+  end_date: string;
+  waived: boolean;
+  note: string | null;
+  readings: { meter_id: number; reading: number }[];
+  damage_deduction: number;
+  damage_note: string | null;
+};
+/** Kết quả tất toán (BR-06): refund_amount trả lại người thuê, still_owed người thuê còn nợ. */
+export type MoveOutResult = {
+  tenancy: Tenancy;
+  final_invoice_id: number;
+  final_invoice_total: number;
+  deposit: number;
+  damage_deduction: number;
+  refund_amount: number;
+  still_owed: number;
+};
+export const moveOut = (id: number, data: MoveOutInput) =>
+  api<MoveOutResult>(`/tenancies/${id}/move-out`, json("POST", data));
+/** Đồng hồ riêng của phòng kèm chỉ số cũ, để ghi chỉ số ngày trả phòng. */
+export const getFinalMeters = (id: number, end_date: string) =>
+  api<ReadingRow[]>(`/billing/tenancies/${id}/final-meters?end_date=${encodeURIComponent(end_date)}`);
 
 /** Ngày hôm nay theo giờ máy, dạng YYYY-MM-DD (ngày vào ở mặc định). */
 export function today(): string {
