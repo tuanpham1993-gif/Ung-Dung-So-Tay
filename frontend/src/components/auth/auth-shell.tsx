@@ -3,8 +3,8 @@ import { BackButton } from "../BackButton";
 import { BrandMark } from "../brand-mark";
 import { Icon } from "../ui/icons";
 
-// Khung trang đăng nhập/đổi mật khẩu: thẻ chia đôi, bên trái lời chào nền xanh cắt chéo, bên phải biểu mẫu.
-// Điện thoại: lời chào thành dải trên cùng, cạnh dưới chéo. CSS: src/styles/auth.css.
+// Khung trang đăng nhập/đổi mật khẩu: lời chào nền xanh có cạnh dưới chéo ở trên, biểu mẫu ở dưới.
+// Mọi cỡ màn hình dùng chung một bố cục. CSS: src/styles/auth.css.
 export function AuthShell({
   children,
   eyebrow,

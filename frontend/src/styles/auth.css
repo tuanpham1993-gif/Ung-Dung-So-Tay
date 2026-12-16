@@ -1,4 +1,5 @@
-/* Trang đăng nhập/đổi mật khẩu (components/auth/auth-shell.tsx): thẻ chia đôi, lời chào cắt chéo, ô nhập gạch chân. */
+/* Trang đăng nhập/đổi mật khẩu (components/auth/auth-shell.tsx): lời chào nền xanh cạnh dưới chéo ở trên, biểu mẫu ô gạch chân ở dưới.
+   Máy tính dùng cùng bố cục với điện thoại (theo ý anh Tuấn), thẻ đặt giữa màn hình. */
 @layer components {
   .auth-page {
     display: flex;
@@ -12,6 +13,7 @@
   }
   .auth-wrap {
     display: flex;
+    justify-content: center;
     width: 100%;
     max-width: 440px;
     min-width: 0;
@@ -119,43 +121,5 @@
   }
   .auth-card .btn-primary:hover:not(:disabled) {
     background: linear-gradient(90deg, var(--brand), var(--brand-dark));
-  }
-
-  /* Máy tính: chia đôi, lời chào bên trái cắt chéo sang phải. */
-  @media (min-width: 768px) {
-    .auth-wrap {
-      max-width: 880px;
-      justify-content: center;
-    }
-    .auth-card {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      min-height: 500px;
-    }
-    .auth-welcome {
-      justify-content: space-between;
-      padding: 2rem 4.5rem 2.5rem 2.25rem;
-      clip-path: polygon(0 0, 100% 0, 78% 100%, 0 100%);
-    }
-    .auth-welcome-text {
-      margin-bottom: auto;
-      margin-top: 2.5rem;
-    }
-    .auth-title {
-      font-size: 2.125rem;
-    }
-    .auth-badge {
-      position: static;
-      align-self: flex-start;
-    }
-    .auth-form {
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 2.25rem 2.5rem 2.25rem 1rem;
-    }
-    .auth-footer {
-      margin-top: 0;
-    }
   }
 }
