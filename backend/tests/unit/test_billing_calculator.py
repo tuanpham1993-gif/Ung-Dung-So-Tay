@@ -163,3 +163,11 @@ def test_settle_deposit_tu_choi_so_am():
         calc.settle_deposit(-1, 0, 0, True)
     with pytest.raises(ValueError):
         calc.settle_deposit(0, 0, -1, True)
+
+
+def test_deposit_penalty_nua_coc():
+    assert calc.deposit_penalty(3_000_000, 50) == 1_500_000
+    assert calc.deposit_penalty(2_800_001, 50) == 1_400_000  # làm tròn xuống đồng
+    assert calc.deposit_penalty(3_000_000, 0) == 0 and calc.deposit_penalty(3_000_000, 100) == 3_000_000
+    with pytest.raises(ValueError):
+        calc.deposit_penalty(3_000_000, 101)

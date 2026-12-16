@@ -25,6 +25,8 @@ class HouseholdOut(BaseModel):
     refund_notice_days: int | None
     refund_min_stay_months: int | None
     move_out_cleaning_fee: int
+    no_notice_penalty_percent: int | None
+    justified_exit_fee: int
     utility_variance_mode: Literal["owner_bears", "split_by_usage"]
     bank_code: str | None
     bank_account_no: str | None
@@ -46,6 +48,8 @@ class HouseholdUpdate(BaseModel):
     refund_notice_days: int | None = Field(default=None, ge=0, le=365)
     refund_min_stay_months: int | None = Field(default=None, ge=0, le=120)
     move_out_cleaning_fee: int | None = Field(default=None, ge=0, le=100_000_000)
+    no_notice_penalty_percent: int | None = Field(default=None, ge=0, le=100)
+    justified_exit_fee: int | None = Field(default=None, ge=0, le=100_000_000)
     utility_variance_mode: Literal["owner_bears", "split_by_usage"] | None = None
     bank_code: str | None = Field(default=None, max_length=20)
     bank_account_no: str | None = Field(default=None, max_length=30)
@@ -54,7 +58,14 @@ class HouseholdUpdate(BaseModel):
 
     @model_validator(mode="after")
     def _not_null_for_required(self):
-        for field in ("name", "collect_mode", "rounding", "utility_variance_mode", "move_out_cleaning_fee"):
+        for field in (
+            "name",
+            "collect_mode",
+            "rounding",
+            "utility_variance_mode",
+            "move_out_cleaning_fee",
+            "justified_exit_fee",
+        ):
             if field in self.model_fields_set and getattr(self, field) is None:
                 raise ValueError(f"{field} không được để trống")
         return self

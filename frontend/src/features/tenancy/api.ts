@@ -24,10 +24,15 @@ export type Tenancy = {
   refund_amount: number | null;
   damage_deduction: number;
   damage_note: string | null;
+  penalty_amount: number;
   vehicles: TenancyVehicle[];
 };
 export type RefundProposal = {
   eligible: boolean;
+  /** full: hoàn cọc; late_notice: ở đủ tháng nhưng báo trễ, trừ `penalty` rồi hoàn; forfeit: mất cọc */
+  outcome: "full" | "late_notice" | "forfeit";
+  penalty: number;
+  justified_fee: number;
   reasons: string[];
   notice_date: string;
   end_date: string;
@@ -88,6 +93,7 @@ export type MoveOutResult = {
   final_invoice_id: number;
   final_invoice_total: number;
   deposit: number;
+  penalty_amount: number;
   damage_deduction: number;
   refund_amount: number;
   still_owed: number;

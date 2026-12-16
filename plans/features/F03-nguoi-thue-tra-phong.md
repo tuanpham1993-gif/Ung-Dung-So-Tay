@@ -55,6 +55,13 @@ Chia hai phần vì hóa đơn cuối kỳ thuộc F07:
 1. Phần 1 (đã làm): báo trả phòng, đề xuất hoàn cọc theo cài đặt hộ, chốt trả phòng, du di có ghi chú và audit log, khóa tài khoản người thuê.
 2. Phần 2 (đã làm, sau F07): chốt trả phòng = tất toán trong một transaction: ghi chỉ số ngày trả phòng (đồng hồ riêng), lập và gửi hóa đơn cuối kỳ, khấu trừ hư hỏng (bắt buộc ghi lý do, migration 0005), tính tiền trả lại hoặc còn nợ. Thiếu chỉ số thì 409, không đổi gì.
 
+Cách nhà anh Tuấn tính (chốt 16/12/2026, đều là cài đặt của hộ):
+- Ở đủ tháng, báo trước đủ ngày: hoàn cọc; cọc trừ hóa đơn cuối kỳ, dư trả lại.
+- Ở đủ tháng, báo trước chưa đủ: trừ `no_notice_penalty_percent`% cọc (nhà anh 50%), phần còn lại tính như trên. Để trống thì mất cọc.
+- Có lý do chính đáng (chủ nhà đánh dấu, bắt buộc ghi lý do): chỉ trừ `justified_exit_fee` (nhà anh 200.000đ phí môi giới).
+- Ở chưa đủ tháng: mất cọc, hóa đơn cuối kỳ thu riêng, không trả lại tiền đã thu trước cho ngày chưa ở.
+- Tính tiền phòng hết ngày dọn đi; dọn đi đúng ngày chốt thì coi như ở hết kỳ trước.
+
 Công thức tất toán (BR-06): hoàn cọc thì trả lại = cọc − hóa đơn cuối kỳ − hư hỏng (âm thì người thuê còn nợ). Không hoàn cọc thì nhà giữ cọc, không khấu trừ hư hỏng vào cọc, chỉ tính hóa đơn cuối kỳ; nhà thu trước dư (hóa đơn âm) thì vẫn trả lại phần đó. Phí vệ sinh khi trả phòng là cài đặt của hộ (`households.move_out_cleaning_fee`), cộng thành một dòng của hóa đơn cuối kỳ; chủ nhà đánh dấu "trả phòng sạch như ban đầu" thì miễn. Hạn chế: nợ chỉ gồm hóa đơn cuối kỳ; hóa đơn tháng chưa trả sẽ trừ thêm khi F08 ghi nhận thanh toán.
 
 Quy ước: số tháng ở đếm theo tháng lịch tròn (vào 10/1 thì đủ 6 tháng từ 10/7; vào ngày 31 thì mốc là ngày cuối tháng đích). Số ngày báo trước = ngày trả phòng − ngày báo. Chỉ chốt trả phòng khi ngày trả không sau hôm nay (giờ Việt Nam).

@@ -73,19 +73,60 @@ def test_khau_tru_lon_hon_coc_thi_nguoi_thue_con_no(pg_client, session_factory):
     assert res["still_owed"] == 9_000_000 + res["final_invoice_total"] - DEPOSIT
 
 
-def test_khong_hoan_coc_nha_giu_coc_van_tra_lai_phan_thu_truoc(pg_client, session_factory):
-    h, _, tid = prepare(pg_client, session_factory, notice_date="2026-12-05")  # báo trước 10 ngày
+def test_mat_coc_thi_hoa_don_cuoi_thu_rieng_khong_tra_lai_ngay_chua_o(pg_client, session_factory):
+    h, _, tid = prepare(pg_client, session_factory, notice_date="2026-12-05")  # báo trước 10 ngày, hộ chưa cài % trừ
     assert (
         move_out(
             pg_client, h, tid, readings=readings(pg_client, h, tid), damage_deduction=100_000, damage_note="x"
         ).status_code
         == 422
-    )  # không hoàn cọc thì không khấu trừ vào cọc
+    )  # mất cọc thì không khấu trừ vào cọc
     res = move_out(pg_client, h, tid, readings=readings(pg_client, h, tid))
     assert res.status_code == 200, res.text
     body = res.json()
     assert body["tenancy"]["refund_decision"] == "no_refund"
-    assert body["refund_amount"] == -body["final_invoice_total"] and body["still_owed"] == 0
+    inv = pg_client.get(f"{B}/invoices/{body['final_invoice_id']}", headers=h).json()
+    assert all(ln["amount"] >= 0 for ln in inv["lines"])  # không trả lại tiền phòng đã thu trước
+    assert body["refund_amount"] == 0 and body["still_owed"] == inv["total"] > 0
+
+
+def test_o_du_thang_bao_tre_tru_nua_coc_hoan_phan_con_lai(pg_client, session_factory):
+    h, _, tid = prepare(pg_client, session_factory, notice_date="2026-12-05")
+    pg_client.patch(H, headers=h, json={"no_notice_penalty_percent": 50, "justified_exit_fee": 200_000})
+    p = pg_client.get(f"{T}/{tid}/refund-proposal", headers=h, params={"end_date": "2026-12-15"}).json()
+    assert (p["outcome"], p["penalty"], p["justified_fee"]) == ("late_notice", 1_400_000, 200_000)
+    body = move_out(pg_client, h, tid, readings=readings(pg_client, h, tid)).json()
+    assert body["tenancy"]["refund_decision"] == "refund" and body["penalty_amount"] == 1_400_000
+    assert body["refund_amount"] == DEPOSIT - 1_400_000 - body["final_invoice_total"]
+
+
+def test_co_ly_do_chinh_dang_chi_tru_phi_moi_gioi(pg_client, session_factory):
+    h, hid, tid = prepare(pg_client, session_factory, notice_date="2026-12-05")
+    pg_client.patch(H, headers=h, json={"no_notice_penalty_percent": 50, "justified_exit_fee": 200_000})
+    assert move_out(pg_client, h, tid, readings=readings(pg_client, h, tid), waived=True).status_code == 422
+    body = move_out(
+        pg_client, h, tid, readings=readings(pg_client, h, tid), waived=True, note="Người nhà nằm viện, phải về quê"
+    ).json()
+    assert body["penalty_amount"] == 200_000 and body["tenancy"]["refund_waived"] is True
+    assert body["refund_amount"] == DEPOSIT - 200_000 - body["final_invoice_total"]
+
+
+def test_tra_phong_dung_ngay_chot_khong_tinh_ngay_cua_ky_moi(pg_client, session_factory):
+    h, _, _, tenancies = setup(pg_client, session_factory, collect_mode="postpaid")
+    tid = tenancies["P3"]["id"]
+    rows = pg_client.get(f"{B}/tenancies/{tid}/final-meters", headers=h, params={"end_date": "2026-12-03"}).json()
+    res = pg_client.post(
+        f"{B}/tenancies/{tid}/final-invoice",
+        headers=h,
+        json={
+            "end_date": "2026-12-03",
+            "readings": [{"meter_id": r["meter_id"], "reading": r["previous_reading"] + 1} for r in rows],
+        },
+    )
+    assert res.status_code == 200, res.text
+    inv = res.json()
+    rent = next(ln for ln in inv["lines"] if ln["label"] == "Tiền phòng")
+    assert rent["amount"] == 2_800_000  # trọn kỳ 03/11 → 02/12, không thêm ngày 03/12
 
 
 def test_khau_tru_phai_co_ly_do(pg_client, session_factory):

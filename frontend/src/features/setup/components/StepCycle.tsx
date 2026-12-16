@@ -41,6 +41,8 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
     refund_notice_days: String(household.refund_notice_days ?? ""),
     refund_min_stay_months: String(household.refund_min_stay_months ?? ""),
     move_out_cleaning_fee: household.move_out_cleaning_fee ? String(household.move_out_cleaning_fee) : "",
+    no_notice_penalty_percent: String(household.no_notice_penalty_percent ?? ""),
+    justified_exit_fee: household.justified_exit_fee ? String(household.justified_exit_fee) : "",
     collect_mode: household.collect_mode,
     rounding: household.rounding,
     utility_variance_mode: household.utility_variance_mode,
@@ -80,6 +82,8 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
         refund_notice_days: toNum(form.refund_notice_days),
         refund_min_stay_months: toNum(form.refund_min_stay_months),
         move_out_cleaning_fee: Number(form.move_out_cleaning_fee || 0),
+        no_notice_penalty_percent: toNum(form.no_notice_penalty_percent),
+        justified_exit_fee: Number(form.justified_exit_fee || 0),
         collect_mode: form.collect_mode,
         rounding: form.rounding,
         utility_variance_mode: form.utility_variance_mode,
@@ -177,6 +181,18 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
           {numField("refund_notice_days", "Báo trước tối thiểu (ngày)")}
           {numField("refund_min_stay_months", "Ở tối thiểu (tháng)")}
         </div>
+        {numField(
+          "no_notice_penalty_percent",
+          "Ở đủ tháng nhưng báo trước chưa đủ ngày: trừ bao nhiêu % cọc",
+          "Phần còn lại vẫn hoàn. Để trống: mất hết cọc.",
+        )}
+        <MoneyField
+          label="Có lý do chính đáng: chỉ trừ (đồng)"
+          value={form.justified_exit_fee}
+          onChange={(v) => set("justified_exit_fee", v)}
+          hint="Ví dụ phí môi giới tìm người mới. Chủ nhà chọn khi chốt trả phòng, phải ghi lý do."
+          optional
+        />
         <MoneyField
           label="Phí vệ sinh khi trả phòng (đồng)"
           value={form.move_out_cleaning_fee}

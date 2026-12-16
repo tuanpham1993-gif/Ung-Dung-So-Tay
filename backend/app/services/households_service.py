@@ -34,6 +34,8 @@ SETTING_FIELDS = (
     "refund_notice_days",
     "refund_min_stay_months",
     "move_out_cleaning_fee",
+    "no_notice_penalty_percent",
+    "justified_exit_fee",
     "utility_variance_mode",
     "bank_code",
     "bank_account_no",

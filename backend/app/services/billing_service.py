@@ -506,12 +506,19 @@ class BillingService:
                 previous = max(previous, r.reading)
         return previous
 
+    def _last_billed_day(self, hid: int, tenancy, end: date) -> date:
+        """Ngày cuối tính tiền khi trả phòng: tính hết ngày dọn đi. Riêng dọn đi đúng ngày chốt (ngày đầu kỳ mới)
+        thì coi như ở hết kỳ trước, không tính thêm ngày nào của kỳ mới."""
+        if end > tenancy.start_date and self._period_of_day(hid, end).start_date == end:
+            return end - ONE
+        return end
+
     def final_meters(self, hid: int, tenancy_id: int, end_date: date) -> list[MeterReadingRow]:
         """Đồng hồ riêng của phòng kèm chỉ số cũ, để nhập chỉ số ngày trả phòng."""
         tenancy = self.repo.get_tenancy(hid, tenancy_id)
         if tenancy is None:
             raise not_found("Không tìm thấy lượt thuê")
-        period = self._period_of_day(hid, max(tenancy.start_date, end_date - ONE))
+        period = self._period_of_day(hid, self._last_billed_day(hid, tenancy, end_date))
         ctx = self._context(hid, None, {})
         rows = [
             self._row(m, self._move_out_previous(hid, m, period, end_date), None)
@@ -520,7 +527,9 @@ class BillingService:
         self.repo.commit()
         return rows
 
-    def build_final_invoice(self, hid: int, user_id: int, tenancy_id: int, data: FinalInvoiceIn, today: date):
+    def build_final_invoice(
+        self, hid: int, user_id: int, tenancy_id: int, data: FinalInvoiceIn, today: date, credit_unused: bool = True
+    ):
         """Hóa đơn cuối kỳ: điện nước từ chỉ số kỳ trước đến chỉ số ghi ngày trả phòng, phí cố định
         tính đến ngày trả phòng trừ phần đã thu trước của kỳ đó (kiểu thu trước có thể ra số âm = trả lại).
 
@@ -538,7 +547,7 @@ class BillingService:
         if existing is not None and existing.status != "draft":
             raise AppError(409, "Hóa đơn cuối kỳ đã gửi; muốn sửa hãy lập bản điều chỉnh")
         house = self.repo.get_household(hid)
-        last_day = max(tenancy.start_date, end - ONE)
+        last_day = self._last_billed_day(hid, tenancy, end)
         period = self._period_of_day(hid, last_day)
         if period.status != "open":
             raise AppError(409, "Kỳ chứa ngày trả phòng đã khóa")
@@ -583,7 +592,7 @@ class BillingService:
 
         # 2. phí cố định đến ngày trả phòng, trừ phần đã thu cho kỳ này
         period_days = (period.end_date - period.start_date).days + 1
-        span = ib.Span(max(tenancy.start_date, period.start_date), end)
+        span = ib.Span(max(tenancy.start_date, period.start_date), last_day + ONE)
         vehicles = self.repo.vehicles_of(hid, [tenancy.id])
         due = ib.fixed_fee_lines(
             self._fees_for_room(ctx, room, period.start_date),
@@ -606,10 +615,13 @@ class BillingService:
             if diff != 0:
                 ln.amount = diff
                 if diff < 0:
+                    if not credit_unused:  # mất cọc: không trả lại tiền đã thu trước cho ngày chưa ở
+                        continue
                     ln.label = f"{ln.label} (trả lại ngày chưa ở)"
                 lines.append(ln)
         for label, amount in billed.items():  # khoản đã thu trước mà nay không còn (vd đã gỡ xe)
-            lines.append(ib.Line(None, f"{label} (trả lại)", 1, -amount, -amount))
+            if credit_unused:
+                lines.append(ib.Line(None, f"{label} (trả lại)", 1, -amount, -amount))
         fee = house.move_out_cleaning_fee or 0
         if fee > 0 and not data.cleaning_waived:  # phí vệ sinh khi trả phòng, cài theo hộ
             lines.append(ib.Line(None, CLEANING_LABEL, 1, fee, fee, sort_order=900))

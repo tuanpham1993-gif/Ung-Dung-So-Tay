@@ -4,6 +4,7 @@ Yêu cầu: FR-ROOM-02, BR-08, BR-16. Phụ trách: Tuấn.
 """
 
 from datetime import date
+from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -57,6 +58,7 @@ class TenancyOut(BaseModel):
     refund_amount: int | None = None
     damage_deduction: int = 0
     damage_note: str | None = None
+    penalty_amount: int = 0
     vehicles: list[TenancyVehicleOut] = []
 
 
@@ -66,12 +68,16 @@ class MoveOutNoticeIn(BaseModel):
 
 
 class RefundProposalOut(BaseModel):
-    """Đề xuất của app; chủ nhà xác nhận hoặc du di khi chốt trả phòng.
+    """Đề xuất của app; chủ nhà xác nhận hoặc du di (có lý do chính đáng) khi chốt trả phòng.
 
-    Nợ hóa đơn cuối kỳ và số tiền hoàn cụ thể tính ở bước tất toán (làm cùng F07).
+    outcome: full = hoàn cọc; late_notice = ở đủ tháng nhưng báo trước chưa đủ, trừ `penalty` rồi hoàn phần còn lại;
+    forfeit = mất cọc. Du di (có lý do chính đáng) thì chỉ trừ `justified_fee` thay cho `penalty`.
     """
 
     eligible: bool
+    outcome: Literal["full", "late_notice", "forfeit"]
+    penalty: int
+    justified_fee: int
     reasons: list[str]
     notice_date: date
     end_date: date
@@ -104,6 +110,7 @@ class MoveOutResult(BaseModel):
     final_invoice_id: int
     final_invoice_total: int
     deposit: int
+    penalty_amount: int
     damage_deduction: int
     refund_amount: int
     still_owed: int

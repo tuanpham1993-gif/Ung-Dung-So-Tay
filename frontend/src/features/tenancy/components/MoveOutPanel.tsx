@@ -47,7 +47,7 @@ export function MoveOutPanel({ tenancy, onNoticed, onMovedOut }: Props) {
   const check = useSave();
   const settle = useSave();
   const noteMissing = waived && !note.trim();
-  const refund = proposal ? proposal.eligible || waived : false;
+  const refund = proposal ? proposal.outcome !== "forfeit" || waived : false;
   const damageAmount = refund ? Number(damage || 0) : 0;
   const damageNoteMissing = damageAmount > 0 && !damageNote.trim();
   const readingError = (m: ReadingRow) => {
@@ -79,6 +79,14 @@ export function MoveOutPanel({ tenancy, onNoticed, onMovedOut }: Props) {
                 : `${formatVnd(result.deposit)} – không hoàn`}
             </dd>
           </div>
+          {result.penalty_amount > 0 && (
+            <div>
+              <dt>
+                {result.tenancy.refund_waived ? "Phí (có lý do chính đáng)" : "Trừ cọc vì báo trước chưa đủ ngày"}
+              </dt>
+              <dd>{formatVnd(result.penalty_amount)}</dd>
+            </div>
+          )}
           {result.damage_deduction > 0 && (
             <div>
               <dt>Khấu trừ hư hỏng</dt>
@@ -184,13 +192,21 @@ export function MoveOutPanel({ tenancy, onNoticed, onMovedOut }: Props) {
             Báo trước {proposal.notice_days} ngày (cần {proposal.min_notice_days}) · ở {proposal.months_stayed} tháng
             (cần {proposal.min_stay_months}) · cọc {formatVnd(proposal.deposit)}
           </p>
-          {proposal.eligible ? (
+          {proposal.outcome === "full" ? (
             <p className={styles.ok}>Đề xuất: hoàn cọc (trừ hóa đơn cuối kỳ và hư hỏng nếu có).</p>
           ) : (
             <>
-              <p className="alert-error">Đề xuất: không hoàn cọc. {proposal.reasons.join(". ")}.</p>
+              <p className="alert-error">
+                {proposal.reasons.join(". ")}.{" "}
+                {proposal.outcome === "late_notice"
+                  ? `Đề xuất: trừ ${formatVnd(proposal.penalty)} tiền cọc, hoàn phần còn lại.`
+                  : "Đề xuất: không hoàn cọc, hóa đơn cuối kỳ thu riêng."}
+              </p>
               <label className={styles.vehicle}>
-                <span>Du di: vẫn hoàn cọc</span>
+                <span>
+                  Có lý do chính đáng (người nhà mất, nằm viện…):{" "}
+                  {proposal.justified_fee > 0 ? `chỉ trừ ${formatVnd(proposal.justified_fee)}` : "hoàn cọc"}
+                </span>
                 <input
                   type="checkbox"
                   checked={waived}
@@ -200,7 +216,7 @@ export function MoveOutPanel({ tenancy, onNoticed, onMovedOut }: Props) {
               </label>
               {waived && (
                 <label className="field-label">
-                  Lý do du di *
+                  Lý do *
                   <textarea
                     className="input"
                     value={note}
@@ -209,7 +225,7 @@ export function MoveOutPanel({ tenancy, onNoticed, onMovedOut }: Props) {
                     aria-invalid={noteMissing}
                     onChange={(e) => setNote(e.target.value)}
                   />
-                  {noteMissing && <span className="alert-error">Phải ghi lý do khi du di</span>}
+                  {noteMissing && <span className="alert-error">Phải ghi lý do</span>}
                 </label>
               )}
             </>
