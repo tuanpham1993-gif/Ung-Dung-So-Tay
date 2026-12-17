@@ -26,8 +26,8 @@ Tài liệu mô tả yêu cầu để thiết kế, lập trình và kiểm th�
 | Ngày chốt | Ngày đọc chỉ số điện nước hằng tháng, do chủ hộ quy định, ghi ở lần chốt số đầu tiên (BR-27). Chỉ dùng cho điện nước |
 | Đồng hồ (meter) | Đồng hồ điện hoặc nước; riêng một phòng hoặc chung nhiều phòng; có seri |
 | Kỳ chốt số | Từ lần chốt số trước đến lần chốt số này. Điện nước và hóa đơn điện lực tính theo kỳ chốt số. Chữ "kỳ" trong tài liệu luôn là kỳ chốt số; riêng trang "Việc của kỳ" và ô chọn "Kỳ 11/2026" trên giao diện là tháng tính tiền |
-| Nợ kỳ cuối | Khi trả phòng: điện nước từ lần chốt gần nhất đến chỉ số cuối, cộng các hóa đơn còn chưa trả |
-| Hóa đơn | Số tiền một phòng phải trả, gồm nhiều dòng phí. Có 3 loại: vào ở, tháng (hóa đơn tổng gồm tiền phòng và điện nước), cuối (trả phòng) |
+| Nợ kỳ cuối | Khi trả phòng: điện nước từ lần chốt có số gần nhất đến chỉ số cuối (gồm phần chưa thu do "Gửi trước tiền phòng"), cộng các hóa đơn còn chưa trả. Tất cả nằm trên hóa đơn cuối |
+| Hóa đơn | Số tiền một phòng phải trả, gồm nhiều dòng phí. Có 4 loại: vào ở; tháng (hóa đơn tổng gồm tiền phòng và điện nước); cuối (trả phòng); điều chỉnh (sửa hóa đơn đã gửi, BR-03) |
 | Mã chuyển khoản | Mã ngắn, duy nhất của mỗi hóa đơn, nằm sẵn trong nội dung VietQR |
 | Bản cam kết bàn giao | Danh sách đồ đạc kèm ảnh và giá đền, hai bên ký lúc nhận phòng |
 | Giá đền | Phí sửa khi hư và tiền đền khi mất của từng món đồ |
@@ -105,7 +105,7 @@ Mức ưu tiên:
 | FR-ROOM-01 (1.1) | Trang Phòng và người thuê: bảng mọi phòng; lọc theo tình trạng; **tìm theo số phòng, số điện thoại (từ 3 số) hoặc tên, có dấu hay không dấu**; khung chi tiết phòng bên phải; cột Thao tác có nút "Trả phòng" (phòng có người) hoặc "Nhận người" (phòng trống) | MVP-1 |
 | FR-ROOM-02 (1.1) | Nhận người vào ở 5 phần: người thuê; ngày vào và thời hạn ở tùy chọn (BR-35); giá phòng và cọc; chụp đồng hồ lúc nhận phòng; kiểm đồ đạc và bản cam kết (BR-31). Hóa đơn vào ở gồm tiền cọc, tiền phòng và phí cố định của tháng vào ở (BR-11, BR-15) | MVP-1 |
 | FR-ROOM-03 (1.1) | Nhập chỉ số cả bảng cho mọi phòng (điện cũ → mới, nước cũ → mới, số dùng); kiểm theo BR-01; ô thiếu số tô đỏ; ngày dạng dd/mm/yyyy. Lần nhập đầu tiên ghi ngày chốt (BR-27) | MVP-1 |
-| FR-ROOM-04 (1.1) | Mỗi phòng cho thuê một **hóa đơn tổng mỗi tháng**: tiền phòng và phí cố định theo tháng lịch được ghi sẵn vào hóa đơn nháp (thu trước, tính theo ngày nếu vào hoặc ra giữa tháng, BR-15); ngày chốt nhập chỉ số thì điện nước tự thêm vào cùng hóa đơn; xem trước rồi gửi một lần. Phòng chưa có số: chờ nhập số, hoặc chủ hộ bấm "Gửi trước tiền phòng" và điện nước cộng vào hóa đơn tháng sau. Không nhân đôi khi bấm lập hai lần (ràng buộc duy nhất phòng + tháng + loại hóa đơn) | MVP-1 |
+| FR-ROOM-04 (1.1) | Mỗi phòng cho thuê một **hóa đơn tổng mỗi tháng**: tiền phòng và phí cố định theo tháng lịch được ghi sẵn vào hóa đơn nháp (thu trước, tính theo ngày nếu vào hoặc ra giữa tháng, BR-15); ngày chốt nhập chỉ số thì điện nước tự thêm vào cùng hóa đơn; xem trước rồi gửi một lần. \1gộp một dòng vào hóa đơn tháng sau, tính theo đơn giá của kỳ sau; trả phòng trước đó thì tính vào hóa đơn cuối. Không nhân đôi khi bấm lập hai lần (ràng buộc duy nhất phòng + tháng + loại hóa đơn) | MVP-1 |
 | FR-ROOM-05 (1.1) | Hóa đơn có mã VietQR, mã chuyển khoản duy nhất (BR-05), đường dẫn xem không cần đăng nhập và nút "Gửi qua Zalo" (BR-30) | MVP-1 |
 | FR-ROOM-06 (1.1) | Trang Thu tiền: ghi tiền mặt; tổng đã thu, còn phải thu; danh sách tiền vào; còn nợ theo phòng | MVP-1 |
 | FR-ROOM-07 (1.1) | Kết nối ngân hàng, tự ghép tiền theo mã chuyển khoản; hàng chờ ghép có gợi ý theo số tiền và số điện thoại (BR-38) | MVP-2 |
@@ -276,7 +276,7 @@ Dữ liệu tách theo hộ. Tiền lưu bằng số nguyên đồng (BIGINT), k
 | meter_readings | đồng hồ, ngày chốt, chỉ số cũ, chỉ số mới, lý do và chỉ số đầu nếu thay đồng hồ, người nhập, lịch sử sửa | đổi | Gắn ngày chốt, không gắn tháng |
 | meter_photos | đồng hồ, ngày chốt, người chụp, ảnh, số đọc được, độ chắc chắn, trạng thái (tự cập nhật / chờ duyệt / đã duyệt) | mới (MVP-2) | BR-37 |
 | utility_bills | hộ, tổng tiền, tổng số điện, ngày đầu, ngày cuối, phần chênh lệch, ảnh hóa đơn | đổi | BR-14 |
-| invoices | phòng, lượt thuê, tháng, loại (vào ở / tháng / cuối), tổng tiền, đã trả, trạng thái (nháp / đã gửi / trả một phần / đã thu / đã hủy), hạn đóng, `transfer_code` duy nhất, `public_token` | đổi | Quá hạn là trường tính (BR-04, BR-05, BR-30) |
+| invoices | phòng, lượt thuê, tháng, loại (vào ở / tháng / cuối / điều chỉnh), tổng tiền, đã trả, trạng thái (nháp / đã gửi / trả một phần / đã thu / đã hủy), hạn đóng, `transfer_code` duy nhất, `public_token` | đổi | Quá hạn là trường tính (BR-04, BR-05, BR-30) |
 | invoice_lines | hóa đơn, tên khoản, số lượng, đơn giá, số ngày tính, thành tiền |  | Lưu ảnh chụp giá tại thời điểm lập |
 | payments | hóa đơn, số tiền, nguồn (tiền mặt / chuyển khoản tự ghép / chủ hộ ghép), thời điểm, người xác nhận | đổi | BR-38 |
 | bank_transactions | mã giao dịch, số tiền, nội dung, trạng thái khớp, gợi ý hóa đơn | đổi | Chống trùng theo mã giao dịch |
@@ -363,8 +363,9 @@ Hóa đơn và tháng tính tiền
 - ☐ Ngày chốt 31 gặp tháng 2 thì chốt số vào ngày cuối tháng 2
 - ☐ Bấm lập hóa đơn hai lần không sinh hai hóa đơn cho một phòng trong một tháng
 - ☐ Phòng người nhà không sinh hóa đơn tiền phòng
+- ☐ P8 "Gửi trước tiền phòng" ở lần chốt 10/3 rồi trả phòng 31/3: hóa đơn cuối có điện nước từ chỉ số có gần nhất (10/2) đến chỉ số lúc trả phòng
 - ☐ Ngày chốt, P3 nhận **một** hóa đơn tổng gồm tiền phòng, phí cố định và điện nước; không có hóa đơn tiền phòng riêng
-- ☐ P8 chưa có chỉ số ở ngày chốt: hóa đơn nháp chờ số. Chủ hộ bấm "Gửi trước tiền phòng" thì hóa đơn có 2.800.000đ + 30.000đ; điện nước của lần chốt đó xuất hiện ở hóa đơn tổng tháng sau với dòng "Điện nước tháng trước"; tháng đó P8 chỉ có một hóa đơn
+\1hóa đơn tổng tháng sau có một dòng điện nước gộp hai kỳ chốt, tính theo đơn giá của kỳ sau; tháng đó P8 chỉ có một hóa đơn
 - ☐ Đồng hồ chung chia 3 phòng: tổng các phần bằng đúng tổng
 - ☐ Hóa đơn điện lực 1.000.000đ, tổng tiền điện thu từ các phòng 900.000đ: app hiển thị chênh lệch 100.000đ
 

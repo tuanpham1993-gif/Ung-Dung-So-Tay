@@ -119,8 +119,8 @@ Hạng mục 4 là sửa code cho khớp bản 1.1:
 - **Hạn đóng:** code đang lưu hạn đóng theo ngày trong tháng. Đổi sang `due_days`, số ngày sau khi gửi hóa đơn (nhà mẫu 3 ngày).
 - **Hóa đơn vào ở:** gồm cọc, tiền phòng và phí cố định của tháng vào ở, tính theo ngày nếu vào giữa tháng.
 - **Lần chốt trong tháng vào ở:** không lập điện nước; số dùng cộng vào lần chốt tháng sau.
-- **Hóa đơn tổng hằng tháng:** hóa đơn nháp tạo sẵn với tiền phòng và phí cố định; nhập chỉ số thì thêm dòng điện nước vào cùng hóa đơn. Thêm nút "Gửi trước tiền phòng" cho phòng thiếu số; điện nước chưa thu chuyển thành dòng "Điện nước tháng trước" ở hóa đơn tháng sau.
-- **Loại hóa đơn:** vào ở, tháng, cuối. Ràng buộc chống lập trùng tính theo phòng + tháng + loại.
+- **Hóa đơn tổng hằng tháng:** hóa đơn nháp tạo sẵn với tiền phòng và phí cố định; nhập chỉ số thì thêm dòng điện nước vào cùng hóa đơn. Thêm nút "Gửi trước tiền phòng" cho phòng thiếu số; lần chốt sau tính một dòng điện nước gộp hai kỳ theo đơn giá của kỳ sau; trả phòng trước đó thì tính vào hóa đơn cuối.
+- **Loại hóa đơn (4 loại):** vào ở, tháng, cuối, điều chỉnh (code đã có loại điều chỉnh cho BR-03, giữ nguyên). Ràng buộc chống lập trùng tính theo phòng + tháng + loại.
 - **Làm tròn:** 3 cách, nửa lên (BR-18).
 - **Tất toán:** 3 mức phạt; ở chưa đủ thời gian tối thiểu thì mất cọc và trả riêng nợ (BR-20); số hoàn âm thành khoản nợ.
 - **Tài khoản:** người thuê đăng nhập bằng số điện thoại.
