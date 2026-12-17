@@ -160,7 +160,7 @@ Mã có (1.1) là mới hoặc viết lại.
 
 ### 3.8 Trang quản trị hệ thống (ADM)
 
-Giữ nguyên FR-ADM-01 đến FR-ADM-10 của bản 1.0, chuyển hết sang **MVP-2**.
+Giữ nguyên FR-ADM-01 đến FR-ADM-10 của bản 1.0, chuyển hết sang **MVP-2**. Thiết kế: trang 17 của canvas.
 
 Thêm FR-ADM-11 (1.1): quản trị không đặt và không sửa bảng giá đền của bất kỳ hộ nào (BR-33).
 
@@ -382,7 +382,7 @@ Bản thiết kế: [canvas "Khung giao diện máy tính"](https://claude.ai/ar
 | Đã thu | #DCFCE7 | #166534 |
 | Quá hạn | #FEE2E2 | #991B1B |
 
-**16 trang**
+**17 trang**
 
 1. Trang chủ – Việc của kỳ
 2. Phòng và người thuê
@@ -400,3 +400,4 @@ Bản thiết kế: [canvas "Khung giao diện máy tính"](https://claude.ai/ar
 14. Quên mật khẩu
 15. Giá đền đồ đạc
 16. Người thuê nhận đề nghị đổi giá (điện thoại)
+17. Quản trị hệ thống (MVP-2): menu màu tối, tài khoản riêng; 7 mục Tổng quan, Danh sách hộ, Kích hoạt và gia hạn tay, Đối soát tiền gói, Hỗ trợ tài khoản, Bảng giá gói, Nhật ký quản trị
