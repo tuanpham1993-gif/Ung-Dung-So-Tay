@@ -4,7 +4,7 @@ Bản 1.1 · 17/12/2026 · @TuanPham
 
 Đặc tả yêu cầu phần mềm. Quy tắc nghiệp vụ (mã BR-xx), quy trình và mô hình kinh doanh nằm trong [BA.md](BA.md). Danh sách thay đổi nằm trong [THAY-DOI-1.1.md](THAY-DOI-1.1.md).
 
-**Bản 1.1 (17/12/2026)** thay đổi so với bản 1.0:
+**Bản 1.1 (17/12/2026, sửa sau rà soát cùng ngày)** thay đổi so với bản 1.0:
 - Chia MVP-1 và MVP-2.
 - Thêm các phân hệ: Việc của kỳ, gửi hóa đơn qua Zalo, thu tiền và ghép tiền, trả phòng 5 bước, giá đền đồ đạc, sổ thu chi riêng từng người, thông báo, quên mật khẩu, giao diện sáng/tối.
 - Thêm phụ lục thiết kế giao diện (mục 8).
@@ -22,8 +22,8 @@ Tài liệu mô tả yêu cầu để thiết kế, lập trình và kiểm th�
 | Người nhà | Tài khoản được chủ hộ mời, dùng chung gói, có quyền theo cấp |
 | Phòng | Đơn vị cho thuê hoặc phòng người nhà |
 | Lượt thuê (tenancy) | Một người hoặc nhóm thuê ở một phòng, từ ngày vào đến ngày ra |
-| Kỳ | Từ ngày chốt đến trước ngày chốt tháng sau (BR-11) |
-| Ngày chốt | Ngày ghi chỉ số hằng tháng, ghi ở lần chốt số đầu tiên (BR-27) |
+| Tháng tính tiền | Tháng lịch, từ ngày 1 đến ngày cuối tháng. Tiền phòng và phí cố định tính theo tháng này (BR-11) |
+| Ngày chốt | Ngày đọc chỉ số điện nước hằng tháng, do chủ hộ quy định, ghi ở lần chốt số đầu tiên (BR-27). Chỉ dùng cho điện nước |
 | Đồng hồ (meter) | Đồng hồ điện hoặc nước; riêng một phòng hoặc chung nhiều phòng; có seri |
 | Hóa đơn | Tổng tiền một phòng phải trả trong một kỳ, gồm nhiều dòng phí |
 | Mã chuyển khoản | Mã ngắn, duy nhất của mỗi hóa đơn, nằm sẵn trong nội dung VietQR |
@@ -60,21 +60,22 @@ Mức ưu tiên:
 - **MVP-2:** mở cho xóm.
 - **Để sau:** chưa làm trong bản 1.
 
-Mã có (1.1) là mới hoặc viết lại.
+**Quy ước mã:** mã của bản 1.0 giữ nguyên nghĩa và số, vì code, `plans/` và skill đang dùng. Yêu cầu mới đánh số tiếp từ cuối dãy. Mã có (1.1) là mới hoặc viết lại nội dung. Mã đã bỏ vẫn giữ dòng, ghi "Bỏ", không dùng lại số đó.
 
 ### 3.1 Tài khoản và xác thực (AUTH)
 
 | Mã | Yêu cầu | Ưu tiên |
 | --- | --- | --- |
-| FR-AUTH-01 (1.1) | Trang giới thiệu và bảng giá trước khi đăng nhập. Đăng ký hai nhánh: "Tôi có nhà cho thuê" (Gói 1) và "Chỉ ghi thu chi" (Gói 2). Đăng ký bằng họ tên, số điện thoại, email (không bắt buộc), mật khẩu | MVP-1 (bảng giá MVP-2) |
+| FR-AUTH-01 (1.1) | Đăng ký hai nhánh: "Tôi có nhà cho thuê" (Gói 1) và "Chỉ ghi thu chi" (Gói 2). Đăng ký bằng họ tên, số điện thoại, email (không bắt buộc), mật khẩu | MVP-1 |
 | FR-AUTH-02 | Đăng nhập, đăng xuất, nhớ đăng nhập trên thiết bị | MVP-1 |
-| FR-AUTH-03 (1.1) | Chủ hộ mời người nhà và cấp quyền: xem, thu tiền, nhập chỉ số, lập hóa đơn. Người thuê có tài khoản đăng nhập bằng **số điện thoại**, app tạo khi nhận người | MVP-1 |
+| FR-AUTH-03 (1.1) | Chủ hộ mời người nhà và cấp quyền theo từng việc: xem; thu tiền; nhập chỉ số; lập và gửi hóa đơn; nhận người và trả phòng. Người thuê có tài khoản đăng nhập bằng **số điện thoại**, app tạo khi nhận người | MVP-1 |
 | FR-AUTH-04 | Bắt đổi mật khẩu ở lần đăng nhập đầu; chủ hộ đặt lại mật khẩu cho người nhà và người thuê | MVP-1 |
 | FR-AUTH-05 | Khi trả phòng, tài khoản người thuê chuyển sang chỉ xem lịch sử | MVP-1 |
 | FR-AUTH-06 (1.1) | Đổi mật khẩu trong Cài đặt → Tài khoản: mật khẩu hiện tại, mật khẩu mới, nhập lại; ít nhất 8 ký tự, có chữ và số, khác mật khẩu cũ. Đổi xong thì đăng xuất mọi máy khác | MVP-1 |
-| FR-AUTH-07 (1.1) | Quên mật khẩu qua SMS hoặc email: 3 bước nhận mã → nhập mã → mật khẩu mới (BR-41) | MVP-2 |
+| FR-AUTH-07 (1.1) | Quên mật khẩu qua SMS hoặc email: nhận mã → nhập mã → mật khẩu mới (BR-41) | MVP-2 |
 | FR-AUTH-08 (1.1) | Đổi số điện thoại hoặc email đăng ký, có xác thực mã (BR-41) | MVP-2 |
 | FR-AUTH-09 (1.1) | Tài khoản quản trị hệ thống tách riêng khỏi tài khoản người nhà (BR-23) | MVP-2 |
+| FR-AUTH-10 (1.1) | Trang giới thiệu và bảng giá trước khi đăng nhập | MVP-2 |
 
 ### 3.2 Thiết lập nhà và cài đặt (SET)
 
@@ -87,59 +88,65 @@ Mã có (1.1) là mới hoặc viết lại.
 | FR-SET-05 | Đồng hồ riêng, chung, không có đồng hồ (BR-13) | MVP-1 |
 | FR-SET-06 | Loại xe và giá giữ xe (BR-16) | MVP-1 |
 | FR-SET-07 (1.1) | Cài đặt "Hóa đơn và thu tiền": hạn đóng, làm tròn 3 cách (BR-18), tài khoản nhận tiền VietQR, chia chênh lệch điện (BR-21) | MVP-1 |
-| FR-SET-08 (1.1) | Đổi giá phí áp dụng từ kỳ sau; ghi ai đổi, lúc nào; báo chủ hộ và người nhà (BR-17) | MVP-1 |
+| FR-SET-08 (1.1) | Đổi giá phí áp dụng từ tháng sau; ghi ai đổi, lúc nào; báo chủ hộ và người nhà (BR-17) | MVP-1 |
 | FR-SET-09 | Loại phòng: cho thuê, người nhà, trống, ngưng sử dụng | MVP-1 |
-| FR-SET-10 (1.1) | Cài đặt "Trả phòng và cọc": số ngày phải báo trước, thời gian ở tối thiểu, mức phạt 100/50/20%, cách hoàn tiền phòng trả trước (BR-20, BR-24, BR-26) | MVP-1 |
-| FR-SET-11 (1.1) | Trang Cài đặt nhà gồm 9 mục: Thông tin nhà, Giá điện nước và phí, Hóa đơn và thu tiền, Trả phòng và cọc, Người nhà dùng chung, Gói đang dùng, Tài khoản và mật khẩu, Giao diện, Hiệu ứng | MVP-1 |
-| FR-SET-12 (1.1) | Giao diện Sáng / Tối / Theo máy, chọn riêng cho từng tài khoản. Màu trạng thái hóa đơn giữ nguyên ý nghĩa ở cả hai chế độ | MVP-1 (chế độ Tối áp dụng sau khi duyệt bảng màu tối) |
-| FR-SET-13 (1.1) | Hiệu ứng bật/tắt: ngày thường bong bóng; Noel 20–26/12 bông tuyết; Tết Dương 31/12–2/1 pháo hoa; Tết Nguyên Đán pháo hoa và con giáp. Máy bật giảm chuyển động thì tự tắt | MVP-1 |
-| FR-SET-14 | Nhập danh sách phòng từ Excel | Để sau |
+| FR-SET-10 | Nhập danh sách phòng từ Excel | Để sau |
+| FR-SET-11 (1.1) | Cài đặt "Trả phòng và cọc": số ngày phải báo trước, thời gian ở tối thiểu, mức phạt 100/50/20%, cách hoàn tiền phòng trả trước, phí vệ sinh khi trả phòng (BR-20, BR-24, BR-26) | MVP-1 |
+| FR-SET-12 (1.1) | Trang Cài đặt nhà gồm 9 mục: Thông tin nhà, Giá điện nước và phí, Hóa đơn và thu tiền, Trả phòng và cọc, Người nhà dùng chung, Gói đang dùng, Tài khoản và mật khẩu, Giao diện, Hiệu ứng | MVP-1 |
+| FR-SET-13 (1.1) | Giao diện Sáng / Tối / Theo máy, chọn riêng cho từng tài khoản. Màu trạng thái hóa đơn giữ nguyên ý nghĩa ở cả hai chế độ | MVP-1 (chế độ Tối áp dụng sau khi duyệt bảng màu tối) |
+| FR-SET-14 (1.1) | Hiệu ứng bật/tắt: ngày thường bong bóng; Noel 20–26/12 bông tuyết; Tết Dương 31/12–2/1 pháo hoa; Tết Nguyên Đán pháo hoa và con giáp. Máy bật giảm chuyển động thì tự tắt | MVP-1 |
 
 ### 3.3 Sổ tiền phòng (ROOM)
 
 | Mã | Yêu cầu | Ưu tiên |
 | --- | --- | --- |
-| FR-ROOM-01 (1.1) | Trang chủ chủ hộ "Việc của kỳ": 4 ô số liệu (phải thu, đã thu, còn phải thu, phòng trống); danh sách 5 bước của kỳ (chốt số → hóa đơn điện lực → lập hóa đơn → gửi → theo dõi thu), bước nào xong thì tự đánh dấu; mục "Cần để ý"; bảng phòng chưa đóng tiền | MVP-1 |
-| FR-ROOM-02 (1.1) | Trang Phòng và người thuê: bảng mọi phòng; lọc theo tình trạng; **tìm theo số phòng, số điện thoại (từ 3 số) hoặc tên, có dấu hay không dấu**; khung chi tiết phòng bên phải; cột Thao tác có nút "Trả phòng" (phòng có người) hoặc "Nhận người" (phòng trống) | MVP-1 |
-| FR-ROOM-03 (1.1) | Nhận người vào ở 5 phần: người thuê; ngày vào và thời hạn ở tùy chọn (BR-35); giá phòng và cọc; chụp đồng hồ lúc nhận phòng; kiểm đồ đạc và bản cam kết (BR-31) | MVP-1 |
-| FR-ROOM-04 (1.1) | Nhập chỉ số cả bảng cho mọi phòng (điện cũ → mới, nước cũ → mới, số dùng); kiểm theo BR-01; ô thiếu số tô đỏ; ngày dạng dd/mm/yyyy | MVP-1 |
-| FR-ROOM-05 (1.1) | Lập hóa đơn cho phòng đã đủ số, tính theo ngày (BR-15), xem trước rồi gửi. Không nhân đôi khi bấm lập hai lần (ràng buộc duy nhất phòng + kỳ + loại) | MVP-1 |
-| FR-ROOM-06 (1.1) | Hóa đơn có mã VietQR, mã chuyển khoản duy nhất (BR-05), đường dẫn xem không cần đăng nhập và nút "Gửi qua Zalo" (BR-30) | MVP-1 |
-| FR-ROOM-07 (1.1) | Trang Hóa đơn: bảng hóa đơn có chú thích màu trạng thái (BR-04); chọn nhiều để gửi; khung chi tiết từng dòng phí | MVP-1 |
-| FR-ROOM-08 (1.1) | Trang Thu tiền: tổng đã thu, còn phải thu; ghi tiền mặt; danh sách tiền vào; còn nợ theo phòng; nút nhắc qua Zalo | MVP-1 |
-| FR-ROOM-09 (1.1) | Trả phòng 5 bước mở từ nút trên dòng phòng: người làm thủ tục; báo trước hay không báo (BR-36); kiểm đồ đạc đối chiếu ảnh trước/sau (BR-31); chốt số cuối; tất toán (BR-06, BR-24, BR-25, BR-26). Chỉ xác nhận được khi đã có người kiểm phía chủ nhà và người thuê xác nhận | MVP-1 (nâng từ Nên có) |
+| FR-ROOM-01 (1.1) | Trang Phòng và người thuê: bảng mọi phòng; lọc theo tình trạng; **tìm theo số phòng, số điện thoại (từ 3 số) hoặc tên, có dấu hay không dấu**; khung chi tiết phòng bên phải; cột Thao tác có nút "Trả phòng" (phòng có người) hoặc "Nhận người" (phòng trống) | MVP-1 |
+| FR-ROOM-02 (1.1) | Nhận người vào ở 5 phần: người thuê; ngày vào và thời hạn ở tùy chọn (BR-35); giá phòng và cọc; chụp đồng hồ lúc nhận phòng; kiểm đồ đạc và bản cam kết (BR-31). Hóa đơn vào ở chỉ gồm tiền cọc | MVP-1 |
+| FR-ROOM-03 (1.1) | Nhập chỉ số cả bảng cho mọi phòng (điện cũ → mới, nước cũ → mới, số dùng); kiểm theo BR-01; ô thiếu số tô đỏ; ngày dạng dd/mm/yyyy. Lần nhập đầu tiên ghi ngày chốt (BR-27) | MVP-1 |
+| FR-ROOM-04 (1.1) | Lập hóa đơn tháng cho phòng đã đủ số: tiền phòng theo tháng lịch, tính theo ngày nếu vào hoặc ra giữa tháng (BR-15); điện nước theo lần chốt số; xem trước rồi gửi. Không nhân đôi khi bấm lập hai lần (ràng buộc duy nhất phòng + tháng + loại hóa đơn) | MVP-1 |
+| FR-ROOM-05 (1.1) | Hóa đơn có mã VietQR, mã chuyển khoản duy nhất (BR-05), đường dẫn xem không cần đăng nhập và nút "Gửi qua Zalo" (BR-30) | MVP-1 |
+| FR-ROOM-06 (1.1) | Trang Thu tiền: ghi tiền mặt; tổng đã thu, còn phải thu; danh sách tiền vào; còn nợ theo phòng | MVP-1 |
+| FR-ROOM-07 (1.1) | Kết nối ngân hàng, tự ghép tiền theo mã chuyển khoản; hàng chờ ghép có gợi ý theo số tiền và số điện thoại (BR-38) | MVP-2 |
+| FR-ROOM-08 (1.1) | Nhắc phòng chưa đóng: chuông trong app và nút "Nhắc qua Zalo" (thao tác tay). Tự gửi qua Zalo làm ở MVP-2 | MVP-1 |
+| FR-ROOM-09 (1.1) | Trả phòng 5 bước mở từ nút trên dòng phòng: người làm thủ tục; báo trước hay không báo (BR-36); kiểm đồ đạc đối chiếu ảnh trước/sau (BR-31); chốt số cuối; tất toán (BR-06, BR-20, BR-24, BR-25, BR-26). Chỉ xác nhận được khi đã có người kiểm phía chủ nhà và người thuê xác nhận | MVP-1 (nâng từ Nên có) |
 | FR-ROOM-10 | Lưu ảnh hợp đồng, nhắc xem giá sau 12 tháng (BR-07) | Để sau |
 | FR-ROOM-11 | Chia tiền điện theo hóa đơn điện lực, có ngày đầu và ngày cuối; hiển thị chênh lệch (BR-14, BR-21) | MVP-1 |
-| FR-ROOM-12 (1.1) | Kết nối ngân hàng, tự ghép tiền theo mã chuyển khoản; hàng chờ ghép có gợi ý theo số tiền và số điện thoại (BR-38) | MVP-2 |
+| FR-ROOM-12 | Báo sự cố từ người thuê; thông báo chung cho cả nhà trọ | Để sau |
 | FR-ROOM-13 (1.1) | Người thuê chụp đồng hồ, app đọc số; chủ nhà duyệt số chưa chắc chắn hoặc bất thường; nhắc phòng chưa gửi (BR-37) | MVP-2 |
-| FR-ROOM-14 (1.1) | Trang Giá đền đồ đạc: chủ hộ đặt giá mua, năm mua, hao mòn, mức giữ tối thiểu, phí sửa; app tính tiền đền khi mất (BR-32) | MVP-1 |
-| FR-ROOM-15 (1.1) | Khóa bảng giá đền 365 ngày sau mỗi lần đổi, có thông báo đỏ đếm ngược; được thêm món mới trong lúc khóa; không có chức năng giảm giá riêng (BR-32) | MVP-1 |
-| FR-ROOM-16 (1.1) | Khi lưu giá đền: chọn "chỉ áp cho người thuê mới" hoặc "đề nghị người đang ở đồng ý"; người thuê trả lời trên điện thoại; 7 ngày không trả lời thì giữ giá cũ; nhật ký thay đổi giá không xóa được (BR-34) | MVP-1 |
-| FR-ROOM-17 | Báo sự cố từ người thuê; thông báo chung cho cả nhà trọ | Để sau |
+| FR-ROOM-14 (1.1) | Trang chủ chủ hộ "Việc của kỳ": 4 ô số liệu (phải thu, đã thu, còn phải thu, phòng trống); danh sách 5 bước (chốt số → hóa đơn điện lực → lập hóa đơn → gửi → theo dõi thu), bước nào xong thì tự đánh dấu; mục "Cần để ý"; bảng phòng chưa đóng tiền | MVP-1 |
+| FR-ROOM-15 (1.1) | Trang Hóa đơn: bảng hóa đơn có chú thích màu trạng thái (BR-04); chọn nhiều để gửi; khung chi tiết từng dòng phí | MVP-1 |
+| FR-ROOM-16 (1.1) | Trang Giá đền đồ đạc: chủ hộ đặt giá mua, năm mua, hao mòn, mức giữ tối thiểu, phí sửa; app tính tiền đền khi mất (BR-32) | MVP-1 |
+| FR-ROOM-17 (1.1) | Khóa bảng giá đền 365 ngày sau mỗi lần đổi, có thông báo đỏ đếm ngược; được thêm món mới trong lúc khóa; không có chức năng giảm giá riêng (BR-32) | MVP-1 |
+| FR-ROOM-18 (1.1) | Khi lưu giá đền: chọn "chỉ áp cho người thuê mới" hoặc "đề nghị người đang ở đồng ý"; người thuê trả lời trên điện thoại; 7 ngày không trả lời thì giữ giá cũ; nhật ký thay đổi giá không xóa được (BR-34) | MVP-1 |
 
 ### 3.4 Sổ thu chi (EXP)
 
 | Mã | Yêu cầu | Ưu tiên |
 | --- | --- | --- |
 | FR-EXP-01 (1.1) | Mỗi tài khoản một sổ riêng (BR-29). Ghi khoản Chi (giờ, mua gì, nhóm, số tiền) và khoản Thu (ai gửi, nguồn, số tiền) | MVP-1 |
-| FR-EXP-02 (1.1) | Thay thế FR-EXP-02 cũ (tiền phòng tự vào sổ). Tự tổng kết ngày lúc 22:00 và gửi thông báo | MVP-1 |
+| FR-EXP-02 | **Bỏ** (tiền phòng tự vào sổ; BR-12 đã bỏ). Tiền phòng xem ở FR-REP-03 | — |
 | FR-EXP-03 (1.1) | Tổng tháng: thu, chi, còn dư; lịch tháng có chấm màu theo ngày; **lọc theo tháng** bằng nút ‹ › và ô chọn tháng; không chọn được tháng chưa tới | MVP-1 |
-| FR-EXP-04 (1.1) | Khoản đã ghi sửa được trong 3 ngày, sau đó khóa; ghi lại mọi lần sửa (BR-28) | MVP-1 |
-| FR-EXP-05 | Báo cáo tháng theo nhóm chi | MVP-1 |
-| FR-EXP-06 | Bật "chia sẻ với gia đình" để có báo cáo chung | Để sau |
-| FR-EXP-07 | Ngân sách tháng, quỹ tiết kiệm, ghi bằng giọng nói | Để sau |
+| FR-EXP-04 | Nhóm chi tự đặt; khoản chi định kỳ | Để sau |
+| FR-EXP-05 | Ngân sách tháng, quỹ tiết kiệm | Để sau |
+| FR-EXP-06 | Ghi chi tiêu bằng giọng nói | Để sau |
+| FR-EXP-07 (1.1) | Tự tổng kết ngày lúc 22:00 và gửi thông báo | MVP-1 |
+| FR-EXP-08 (1.1) | Khoản đã ghi sửa được trong 3 ngày, sau đó khóa; ghi lại mọi lần sửa (BR-28) | MVP-1 |
+| FR-EXP-09 (1.1) | Báo cáo tháng theo nhóm chi | MVP-1 |
+| FR-EXP-10 (1.1) | Bật "chia sẻ với gia đình" để có báo cáo chung | Để sau |
 
 ### 3.5 Phía người thuê (TEN)
 
 | Mã | Yêu cầu | Ưu tiên |
 | --- | --- | --- |
-| FR-TEN-01 (1.1) | Trang người thuê tập trung vào hóa đơn và trả tiền: hóa đơn kỳ này, lịch sử, cọc, bản cam kết bàn giao, nhật ký giá đền áp cho phòng mình | MVP-1 |
+| FR-TEN-01 (1.1) | Trang người thuê tập trung vào hóa đơn và trả tiền. Sổ thu chi riêng của người thuê chuyển sang FR-TEN-09 | MVP-1 |
 | FR-TEN-02 | Xem hóa đơn chi tiết (chỉ số cũ, mới, từng khoản, số ngày tính), quét QR để trả | MVP-1 |
-| FR-TEN-03 (1.1) | Ký bản cam kết bàn giao và xác nhận biên bản trả phòng bằng mã | MVP-1 |
-| FR-TEN-04 (1.1) | Trả lời đề nghị đổi giá đền: xem giá đã ký và giá mới, chọn Đồng ý (xác nhận bằng mã) hoặc Không đồng ý (BR-34) | MVP-1 |
-| FR-TEN-05 (1.1) | Báo trả phòng trên điện thoại | MVP-1 |
-| FR-TEN-06 (1.1) | Chụp đồng hồ gửi số điện nước (BR-37) | MVP-2 |
-| FR-TEN-07 | Sổ thu chi riêng của người thuê | Để sau (hạ từ Phải có) |
+| FR-TEN-03 | Lịch sử hóa đơn, trạng thái, tải PDF cả năm | Để sau |
+| FR-TEN-04 (1.1) | Xem tiền cọc, bản cam kết bàn giao, nhật ký giá đền áp cho phòng mình | MVP-1 |
+| FR-TEN-05 (1.1) | Ký bản cam kết bàn giao và xác nhận biên bản trả phòng bằng mã | MVP-1 |
+| FR-TEN-06 (1.1) | Trả lời đề nghị đổi giá đền: xem giá đã ký và giá mới, chọn Đồng ý (xác nhận bằng mã) hoặc Không đồng ý (BR-34) | MVP-1 |
+| FR-TEN-07 (1.1) | Báo trả phòng trên điện thoại | MVP-1 |
+| FR-TEN-08 (1.1) | Chụp đồng hồ gửi số điện nước (BR-37) | MVP-2 |
+| FR-TEN-09 (1.1) | Sổ thu chi riêng của người thuê | Để sau (hạ từ Phải có) |
 
 ### 3.6 Gói và thanh toán gói (SUB)
 
@@ -149,20 +156,34 @@ Mã có (1.1) là mới hoặc viết lại.
 | FR-SUB-02 (1.1) | Hiện số ngày dùng thử còn lại và số phòng đang dùng / tối đa; nhắc khi còn 7 ngày và 1 ngày | MVP-2 |
 | FR-SUB-03 (1.1) | Chọn gói và thời hạn theo bảng giá BA 6.2; thanh toán VietQR, tự kích hoạt | MVP-2 |
 | FR-SUB-04 (1.1) | Hết thử chưa mua: chỉ xem và xuất Excel | MVP-2 |
-| FR-SUB-05 (1.1) | Vượt số phòng thì chặn tạo phòng và mời nâng gói; nâng gói tính theo ngày còn lại; nâng Gói 2 lên Gói 1 giữ sổ cũ (BA 6.3) | MVP-2 |
+| FR-SUB-05 | Trang quản trị gói: xem mục 3.8 | MVP-2 |
+| FR-SUB-06 (1.1) | Vượt số phòng thì chặn tạo phòng và mời nâng gói; nâng gói tính theo ngày còn lại; nâng Gói 2 lên Gói 1 giữ sổ cũ (BA 6.3) | MVP-2 |
 
 ### 3.7 Báo cáo và sao lưu (REP)
 
 | Mã | Yêu cầu | Ưu tiên |
 | --- | --- | --- |
 | FR-REP-01 | Xuất Excel dữ liệu của hộ hoặc của sổ thu chi | MVP-1 |
-| FR-REP-02 (1.1) | Báo cáo tiền phòng theo tháng, theo năm (thay cho việc ghi tiền phòng vào sổ thu chi) | MVP-1 |
+| FR-REP-02 | Báo cáo năm: thu nhập cho thuê, chi phí sửa chữa | Để sau |
+| FR-REP-03 (1.1) | Báo cáo tiền phòng theo tháng (thay cho việc ghi tiền phòng vào sổ thu chi) | MVP-1 |
 
 ### 3.8 Trang quản trị hệ thống (ADM)
 
-Giữ nguyên FR-ADM-01 đến FR-ADM-10 của bản 1.0, chuyển hết sang **MVP-2**. Thiết kế: trang 17 của canvas.
+Thiết kế: trang 17 của canvas. Toàn bộ mục này thuộc **MVP-2**.
 
-Thêm FR-ADM-11 (1.1): quản trị không đặt và không sửa bảng giá đền của bất kỳ hộ nào (BR-33).
+| Mã | Yêu cầu | Ưu tiên |
+| --- | --- | --- |
+| FR-ADM-01 (1.1) | Chỉ tài khoản quản trị riêng vào được trang quản trị; tách khỏi tài khoản trong hộ (BR-23, FR-AUTH-09) | MVP-2 |
+| FR-ADM-02 (1.1) | Tổng quan: số tài khoản theo trạng thái (dùng thử, trả phí, hết thử chỉ xem), doanh thu gói trong tháng, hộ sắp hết hạn trong 7 ngày, số tài khoản theo gói | MVP-2 |
+| FR-ADM-03 | Danh sách hộ: tìm theo tên hộ hoặc số điện thoại chủ hộ, lọc theo trạng thái; chi tiết hộ gồm chủ hộ, gói, ngày hết hạn, số phòng đang dùng / tối đa, lịch sử trả tiền gói (BR-23) | MVP-2 |
+| FR-ADM-04 | Kích hoạt hoặc gia hạn gói bằng tay (chọn gói, thời hạn, số tiền đã nhận), bắt buộc ghi lý do | MVP-2 |
+| FR-ADM-05 | Đối soát tiền gói: danh sách giao dịch vào tài khoản của app, trạng thái khớp; khớp tay giao dịch chưa khớp với một hộ | MVP-2 |
+| FR-ADM-06 | Nhật ký quản trị: xem và lọc mọi thao tác của quản trị (người làm, thời điểm, hộ, lý do); không sửa, không xóa được | MVP-2 |
+| FR-ADM-07 | Hỗ trợ tài khoản: đặt lại mật khẩu chủ hộ (mật khẩu tạm qua SMS, hết hạn 24 giờ, bắt đổi), khóa và mở khóa tài khoản khi vi phạm | MVP-2 |
+| FR-ADM-08 (1.1) | Bảng giá gói: sửa giá 1 tháng, số phòng tối đa, mức giảm 3/6/12 tháng, số ngày dùng thử; giá mới chỉ áp cho lần mua sau | MVP-2 |
+| FR-ADM-09 | Doanh thu theo tháng và theo gói, xuất Excel | Để sau |
+| FR-ADM-10 | Gửi thông báo hệ thống tới mọi chủ hộ (bảo trì, cập nhật) | Để sau |
+| FR-ADM-11 (1.1) | Quản trị không xem hóa đơn, người thuê, sổ thu chi, giá đền; không đặt và không sửa giá của hộ nào (BR-23, BR-33). Máy chủ từ chối các yêu cầu đó | MVP-2 |
 
 ### 3.9 Thông báo (NOTI)
 
@@ -209,10 +230,11 @@ Mọi yêu cầu đến API đều được kiểm tra quyền ở máy chủ, k
 | Chức năng | Chủ hộ | Người nhà | Người thuê | Quản trị hệ thống |
 | --- | --- | --- | --- | --- |
 | Thiết lập nhà, bảng phí, cài đặt trả phòng | Có | Không | Không | Không |
-| Nhập chỉ số, lập và gửi hóa đơn | Có | Khi được cấp quyền | Gửi ảnh chỉ số (MVP-2) | Không |
-| Ghi nhận tiền, ghép tiền | Có | Khi được cấp quyền | Không | Không |
-| Xem tất cả phòng, hóa đơn | Có | Có | Chỉ phòng mình | Không |
-| Nhận người, trả phòng | Có | Khi được cấp quyền | Ký, xác nhận | Không |
+| Nhập chỉ số | Có | Khi được cấp quyền "nhập chỉ số" | Gửi ảnh chỉ số (MVP-2) | Không |
+| Lập và gửi hóa đơn | Có | Khi được cấp quyền "lập và gửi hóa đơn" | Không | Không |
+| Ghi nhận tiền, ghép tiền | Có | Khi được cấp quyền "thu tiền" | Không | Không |
+| Xem tất cả phòng, hóa đơn | Có | Có (mọi người nhà đều có quyền xem) | Chỉ phòng mình | Không |
+| Nhận người, trả phòng, tất toán cọc | Có | Khi được cấp quyền "nhận người và trả phòng" | Ký, xác nhận | Không |
 | **Bảng giá đền đồ đạc** | **Sửa** | **Chỉ xem** | **Chỉ xem giá áp cho mình** | **Không** |
 | Sổ thu chi | Chỉ sổ của mình | Chỉ sổ của mình | Chỉ sổ của mình (để sau) | Không |
 | Mời người nhà, cấp quyền | Có | Không | Không | Không |
@@ -230,32 +252,46 @@ Mọi yêu cầu đến API đều được kiểm tra quyền ở máy chủ, k
 
 ## 5. Yêu cầu dữ liệu
 
-Dữ liệu tách theo hộ. Tiền lưu bằng số nguyên đồng (BIGINT). Bảng dưới đây chỉ liệt kê phần **thêm hoặc đổi** so với bản 1.0. Các thực thể khác giữ như cũ. ERD chi tiết cập nhật ở hạng mục 4 (sửa code).
+Dữ liệu tách theo hộ. Tiền lưu bằng số nguyên đồng (BIGINT), không dùng số thực. Cột "1.1" ghi: **mới**, **đổi** hoặc để trống nếu giữ như bản 1.0. ERD chi tiết (`docs/database/ERD.md`) cập nhật ở hạng mục 4 (sửa code).
 
-| Thực thể | Thay đổi | Ghi chú |
-| --- | --- | --- |
-| users | Bỏ `birth_date`, `gender` (migration mới); thêm `email` không bắt buộc, `theme` (sáng/tối/theo máy), `effects_on` | Người thuê đăng nhập bằng số điện thoại |
-| households | Bỏ ngày chốt khỏi thiết lập (ghi ở lần chốt đầu); thêm `rounding_mode` (none/total/line), `notice_days`, `min_stay_months`, `prepaid_refund_mode`, `checkout_cleaning_fee`, cấu hình kết nối ngân hàng mã hóa (MVP-2) | BR-18, BR-20, BR-26 |
-| memberships | Quyền chi tiết: xem, thu tiền, nhập chỉ số, lập hóa đơn | FR-AUTH-03 |
-| meters | Thêm `serial` | BR-37 |
-| tenancies | Thêm `term_months` (trống = chưa xác định), `notice_type` (báo/không báo), `notice_date`, `penalty_percent`, `penalty_reason`, `settled_by`, `checkout_person` (người làm thủ tục) | BR-24, BR-35, BR-36 |
-| handover_items (mới) | lượt thuê, tên đồ, số lượng, tình trạng lúc nhận, ghi chú lỗi có sẵn, ảnh lúc nhận, phí sửa và tiền đền lúc ký, tình trạng lúc trả, ảnh lúc trả, tiền tính | BR-31 |
-| handover_agreements (mới) | lượt thuê, loại (nhận phòng/trả phòng), chữ ký chủ hộ, chữ ký người thuê, thời điểm, mã xác nhận, tệp PDF, khóa | BR-31 |
-| damage_prices (mới) | hộ, tên đồ, giá mua mới, năm mua, hao mòn %/năm, giữ tối thiểu %, phí sửa, ghi chú | BR-32 |
-| damage_price_locks (mới) | hộ, ngày khóa, ngày mở | Khóa 365 ngày |
-| damage_price_changes (mới) | hộ, người sửa, thời điểm, món, trường, giá cũ, giá mới, cách áp dụng | Nhật ký không xóa được (BR-34) |
-| damage_price_proposals (mới) | thay đổi, lượt thuê, trạng thái (chờ/đồng ý/không đồng ý/hết hạn), hạn trả lời, thời điểm trả lời | BR-34 |
-| meter_photos (mới, MVP-2) | đồng hồ, kỳ, người chụp, ảnh, số đọc được, độ chắc chắn, trạng thái (tự cập nhật/chờ duyệt/đã duyệt) | BR-37 |
-| utility_bills | Thêm ngày đầu, ngày cuối | BR-14 |
-| invoices | Thêm `transfer_code` duy nhất, `public_token`, trạng thái Đã hủy; Quá hạn là trường tính | BR-04, BR-05, BR-30 |
-| payments | Thêm nguồn (tiền mặt / chuyển khoản tự ghép / chủ hộ ghép), người ghép | BR-38 |
-| bank_transactions | Thêm trạng thái hàng chờ, gợi ý hóa đơn | BR-38 |
-| tenancy_balances (mới) | lượt thuê, số dư (trả thừa), lịch sử | BR-04 |
-| expense_books | Gắn `owner_user_id`, bỏ gắn hộ | BR-29 |
-| transactions | Thêm `direction` (thu/chi), `payer_name` cho khoản thu, `locked_at` (sau 3 ngày), lịch sử sửa | BR-28 |
-| daily_summaries (mới) | sổ, ngày, tổng thu, tổng chi | Tổng kết 22:00 |
-| notifications | Thêm `group`, `level`, `channel`, `quiet_hours_delivered_at` | BR-39 |
-| password_reset_codes (mới, MVP-2) | người dùng, kênh, mã băm, hết hạn, số lần sai | BR-41 |
+| Thực thể | Trường chính | 1.1 | Ghi chú |
+| --- | --- | --- | --- |
+| households | tên, hạn đóng, ngày chốt (ghi ở lần chốt đầu), `rounding_mode` (none/total/line), `notice_days`, `min_stay_months`, `prepaid_refund_mode`, `checkout_cleaning_fee`, cách xử lý chênh lệch điện, tài khoản nhận tiền; cấu hình kết nối ngân hàng mã hóa (MVP-2) | đổi | BR-18, BR-20, BR-26, BR-27 |
+| users | số điện thoại (đăng nhập), email (không bắt buộc), mật khẩu đã băm, trạng thái, `theme`, `effects_on`, cờ quản trị hệ thống; bỏ `birth_date`, `gender` | đổi | Một người có thể thuộc nhiều hộ |
+| memberships | user, household, vai trò, các quyền: xem, thu tiền, nhập chỉ số, lập và gửi hóa đơn, nhận người và trả phòng | đổi | FR-AUTH-03 |
+| buildings, floors | tên dãy/khu, tên lầu, thứ tự |  | Cả hai cấp đều tùy chọn |
+| rooms | mã phòng, dãy/lầu (có thể trống), loại (cho thuê / người nhà / trống / ngưng sử dụng), thứ tự |  | Giá phòng nằm ở room_fees và lịch sử giá |
+| tenancies | phòng, tài khoản người thuê, tên hiển thị, số người, ngày vào, `term_months` (trống = chưa xác định), `notice_type` (báo/không báo), `notice_date`, ngày ra, tiền cọc, `penalty_percent`, `penalty_reason`, kết quả tất toán, `checkout_person`, `settled_by` | đổi | BR-24, BR-35, BR-36 |
+| tenancy_balances | lượt thuê, số dư (trả thừa), lịch sử | mới | BR-04 |
+| vehicle_types | hộ, tên loại xe, giá giữ xe/tháng |  | BR-16 |
+| tenancy_vehicles | lượt thuê, loại xe, biển số (tùy chọn), ngày bắt đầu, ngày kết thúc |  |  |
+| fee_templates | tên khoản, cách tính, đơn giá, phạm vi áp dụng, tính theo ngày |  | Có thêm cách tính "khi trả phòng" |
+| room_fees | phòng, khoản phí, đơn giá riêng, bật/tắt |  | BR-02 |
+| fee_price_history | khoản phí hoặc giá riêng phòng, đơn giá, áp dụng từ tháng, người đổi | đổi | BR-17 |
+| billing_periods | tháng, năm, trạng thái | đổi | Tháng lịch (BR-11) |
+| meters | hộ, loại (điện/nước), kiểu (riêng/chung), cách chia, cách tính giá, `serial` | đổi | BR-37 |
+| meter_rooms | đồng hồ, phòng, tỉ lệ |  |  |
+| meter_readings | đồng hồ, ngày chốt, chỉ số cũ, chỉ số mới, lý do và chỉ số đầu nếu thay đồng hồ, người nhập, lịch sử sửa | đổi | Gắn ngày chốt, không gắn tháng |
+| meter_photos | đồng hồ, ngày chốt, người chụp, ảnh, số đọc được, độ chắc chắn, trạng thái (tự cập nhật / chờ duyệt / đã duyệt) | mới (MVP-2) | BR-37 |
+| utility_bills | hộ, tổng tiền, tổng số điện, ngày đầu, ngày cuối, phần chênh lệch, ảnh hóa đơn | đổi | BR-14 |
+| invoices | phòng, lượt thuê, tháng, loại (vào ở / tháng / cuối), tổng tiền, đã trả, trạng thái (nháp / đã gửi / trả một phần / đã thu / đã hủy), hạn đóng, `transfer_code` duy nhất, `public_token` | đổi | Quá hạn là trường tính (BR-04, BR-05, BR-30) |
+| invoice_lines | hóa đơn, tên khoản, số lượng, đơn giá, số ngày tính, thành tiền |  | Lưu ảnh chụp giá tại thời điểm lập |
+| payments | hóa đơn, số tiền, nguồn (tiền mặt / chuyển khoản tự ghép / chủ hộ ghép), thời điểm, người xác nhận | đổi | BR-38 |
+| bank_transactions | mã giao dịch, số tiền, nội dung, trạng thái khớp, gợi ý hóa đơn | đổi | Chống trùng theo mã giao dịch |
+| handover_items | lượt thuê, tên đồ, số lượng, tình trạng lúc nhận, ghi chú lỗi có sẵn, ảnh lúc nhận, phí sửa và tiền đền lúc ký, tình trạng lúc trả, ảnh lúc trả, tiền tính | mới | BR-31 |
+| handover_agreements | lượt thuê, loại (nhận phòng / trả phòng), chữ ký chủ hộ, chữ ký người thuê, thời điểm, mã xác nhận, tệp PDF, khóa | mới | BR-31 |
+| damage_prices | hộ, tên đồ, giá mua mới, năm mua, hao mòn %/năm, giữ tối thiểu %, phí sửa, ghi chú | mới | BR-32 |
+| damage_price_locks | hộ, ngày khóa, ngày mở | mới | Khóa 365 ngày |
+| damage_price_changes | hộ, người sửa, thời điểm, món, trường, giá cũ, giá mới, cách áp dụng | mới | Không xóa được (BR-34) |
+| damage_price_proposals | thay đổi, lượt thuê, trạng thái (chờ / đồng ý / không đồng ý / hết hạn), hạn trả lời, thời điểm trả lời | mới | BR-34 |
+| expense_books | `owner_user_id`, tên sổ | đổi | Gắn với người, không gắn hộ (BR-29) |
+| transactions, categories | sổ, `direction` (thu/chi), số tiền, nhóm, ngày, giờ, ghi chú, `payer_name` cho khoản thu, `locked_at`, lịch sử sửa; bỏ nguồn "từ tiền phòng" | đổi | BR-28 |
+| daily_summaries | sổ, ngày, tổng thu, tổng chi | mới | Tổng kết 22:00 |
+| subscriptions, subscription_payments | tài khoản hoặc hộ, gói, bắt đầu, hết hạn, dùng thử, số tiền, mã thanh toán |  | MVP-2 |
+| plans | tên gói, giá 1 tháng, mức giảm, số phòng tối đa, số ngày dùng thử, ngày áp dụng | đổi | FR-ADM-08 |
+| notifications | người nhận, nhóm, loại, mức, kênh, nội dung, đã đọc, thời điểm gửi gộp | đổi | BR-39 |
+| password_reset_codes | người dùng, kênh, mã băm, hết hạn, số lần sai | mới (MVP-2) | BR-41 |
+| audit_logs | ai, làm gì, bản ghi nào, giá trị trước/sau, thời điểm, lý do |  | NFR-07 |
 
 ## 6. Yêu cầu phi chức năng
 
@@ -263,7 +299,7 @@ Dữ liệu tách theo hộ. Tiền lưu bằng số nguyên đồng (BIGINT). B
 | --- | --- | --- |
 | NFR-01 | Hiệu năng | Trang mở dưới 2 giây; lập hóa đơn cho 10 phòng dưới 3 giây |
 | NFR-02 (1.1) | Tương thích | **Giai đoạn hiện tại:** Chrome và Edge trên máy tính, màn 1440px và 1280px. Điện thoại (Chrome Android, Safari iPhone, PWA) kiểm sau |
-| NFR-03 (1.1) | Dễ dùng | Tiếng Việt; chữ thân tối thiểu 15–16px; nút cao tối thiểu 44px; tương phản chữ tối thiểu 4,5:1. 5 việc chính và số thao tác tối đa: nhập chỉ số (3), gửi hóa đơn (2), ghi đã thu (2), xem ai chưa đóng (1), ghi một khoản chi (3) |
+| NFR-03 (1.1) | Dễ dùng | Tiếng Việt; chữ thân tối thiểu **15px trên máy tính, 16px trên điện thoại**; nút cao tối thiểu 44px; tương phản chữ tối thiểu 4,5:1. 5 việc chính và số thao tác tối đa: nhập chỉ số (3), gửi hóa đơn (2), ghi đã thu (2), xem ai chưa đóng (1), ghi một khoản chi (3) |
 | NFR-04 | Bảo mật | HTTPS; mật khẩu băm bằng bcrypt hoặc Argon2; token có hạn; khóa tạm sau 5 lần đăng nhập sai; xác thực chữ ký thông báo tiền về |
 | NFR-05 (1.1) | Riêng tư | Chỉ thu thông tin cần thiết (bỏ ngày sinh, giới tính); có điều khoản sử dụng và chính sách bảo mật trước MVP-2; ảnh đồ đạc, ảnh đồng hồ chỉ người trong hộ và người thuê của phòng đó xem được |
 | NFR-06 (1.1) | Sao lưu | Sao lưu tự động hằng ngày ra nơi lưu trữ khác máy chủ, giữ 30 bản; thử khôi phục mỗi tháng |
@@ -278,40 +314,60 @@ Dữ liệu tách theo hộ. Tiền lưu bằng số nguyên đồng (BIGINT). B
 
 **MVP-1** (nhà mình dùng thật) gồm:
 - AUTH-01 đến 06;
-- SET-01 đến 13;
-- ROOM-01 đến 09, ROOM-11, ROOM-14 đến 16;
-- EXP-01 đến 05;
-- TEN-01 đến 05;
-- REP-01, 02;
+- SET-01 đến 09, SET-11 đến 14;
+- ROOM-01 đến 06, ROOM-08, 09, 11, ROOM-14 đến 18;
+- EXP-01, 03, 07, 08, 09;
+- TEN-01, 02, 04 đến 07;
+- REP-01, 03;
 - NOTI-01, 02.
 
 **MVP-2** (mở cho xóm) gồm:
-- AUTH-07 đến 09;
-- ROOM-12, 13;
-- TEN-06;
-- SUB-01 đến 05;
-- ADM;
-- NOTI-03;
-- bảng giá trước đăng nhập.
+- AUTH-07 đến 10;
+- ROOM-07, 13;
+- TEN-08;
+- SUB-01 đến 06;
+- ADM-01 đến 08 và 11;
+- NOTI-03.
 
-**Tiêu chí nghiệm thu (dữ liệu nhà mẫu của bản thiết kế)**
+**Số liệu kiểm thử tháng 11/2026**
 
-Hóa đơn và kỳ
+Điện 3.500đ/số, nước 15.000đ/khối, rác wifi 30.000đ. Hộ bật **làm tròn từng dòng đến 1.000đ, nửa lên**. Chênh lệch điện đã phân bổ sẵn cho từng phòng (phép phân bổ kiểm ở tiêu chí riêng). P4 là phòng người nhà nên không có hóa đơn; P8 chưa đủ chỉ số; P10 trống.
 
-- ☐ Hóa đơn P3 kỳ 11/2026 (150 số điện × 3.500đ, 9 khối nước × 15.000đ, rác wifi 30.000đ, chênh lệch điện 2.000đ) ra đúng 3.692.000đ
-- ☐ Tổng phải thu kỳ 11/2026 của 8 hóa đơn ra 23.751.500đ
-- ☐ Hộ chốt ngày 10, tiền phòng 2.000.000đ, vào ở 16/1: kỳ 10/1–9/2 (31 ngày), ở 25 ngày, tiền phòng 1.612.903đ (không làm tròn) hoặc 1.613.000đ (tròn từng dòng)
-- ☐ Ngày chốt 31 gặp tháng 2 thì lấy ngày cuối tháng 2
-- ☐ Bấm lập hóa đơn hai lần không sinh hai hóa đơn cho một phòng
+| Phòng | Tiền phòng | Điện: số → tiền | Nước: khối → tiền | Rác, wifi | Chênh lệch điện | Tổng |
+| --- | --- | --- | --- | --- | --- | --- |
+| P1 | 2.800.000 | 86 → 301.000 | 6 → 90.000 | 30.000 | 1.000 | **3.222.000** |
+| P2 | 2.000.000 | 71 → 249.000 | 5 → 75.000 | 30.000 | 1.000 | **2.355.000** |
+| P3 | 3.000.000 | 150 → 525.000 | 9 → 135.000 | 30.000 | 2.000 | **3.692.000** |
+| P5 | 2.400.000 | 81 → 284.000 | 5 → 75.000 | 30.000 | 1.000 | **2.790.000** |
+| P6 | 3.500.000 | 185 → 648.000 | 11 → 165.000 | 30.000 | 2.000 | **4.345.000** |
+| P7 | 2.800.000 | 99 → 347.000 | 7 → 105.000 | 30.000 | 1.000 | **3.283.000** |
+| P9 | 2.200.000 | 68 → 238.000 | 5 → 75.000 | 30.000 | 1.000 | **2.544.000** |
+| **Cộng 7 hóa đơn** |  |  |  |  |  | **22.231.000** |
+
+Số liệu trên canvas (8 hóa đơn, tổng 23.751.500đ, có hóa đơn cho P4) chỉ để minh họa giao diện. Khi dựng dữ liệu mẫu ở hạng mục 4, canvas và dữ liệu mẫu dùng đúng bảng này.
+
+**Tiêu chí nghiệm thu**
+
+Hóa đơn và tháng tính tiền
+
+- ☐ Bảng số liệu kiểm thử ở trên ra đúng từng hóa đơn và tổng 22.231.000đ
+- ☐ P2 dùng 71 số điện: 71 × 3.500 = 248.500đ, làm tròn từng dòng nửa lên ra 249.000đ
+- ☐ Tiền phòng 2.000.000đ, vào ở 16/1 (tháng 31 ngày): ở 16 ngày, tiền phòng tháng 1 = 1.032.258đ (không làm tròn) hoặc 1.032.000đ (tròn từng dòng)
+- ☐ Vào ở 20/12, chủ hộ chốt số lần đầu ngày 10/1:
+  - hóa đơn vào ở chỉ có tiền cọc;
+  - hóa đơn đầu tiên có tiền phòng 20/12–31/12 (12 ngày) = 2.000.000 × 12 ÷ 31 = 774.194đ và điện nước từ chỉ số lúc nhận phòng đến chỉ số ngày 10/1;
+  - từ tháng 1 tiền phòng tính tròn tháng
+- ☐ Ngày chốt 31 gặp tháng 2 thì chốt số vào ngày cuối tháng 2
+- ☐ Bấm lập hóa đơn hai lần không sinh hai hóa đơn cho một phòng trong một tháng
 - ☐ Phòng người nhà không sinh hóa đơn tiền phòng
 - ☐ Đồng hồ chung chia 3 phòng: tổng các phần bằng đúng tổng
 - ☐ Hóa đơn điện lực 1.000.000đ, tổng tiền điện thu từ các phòng 900.000đ: app hiển thị chênh lệch 100.000đ
 
 Thu tiền
 
-- ☐ Ghi tiền mặt 1.000.000đ cho hóa đơn 2.650.000đ: hóa đơn chuyển Trả một phần, còn nợ 1.650.000đ
+- ☐ Ghi tiền mặt 1.000.000đ cho hóa đơn 2.790.000đ: hóa đơn chuyển Trả một phần, còn nợ 1.790.000đ
 - ☐ Quá hạn đóng mà chưa thu đủ: hóa đơn hiện cờ Quá hạn màu đỏ
-- ☐ Trả thừa 50.000đ: số dư 50.000đ tự trừ vào hóa đơn kỳ sau
+- ☐ Trả thừa 50.000đ: số dư 50.000đ tự trừ vào hóa đơn tháng sau
 - ☐ (MVP-2) Chuyển khoản đúng mã: hóa đơn chuyển Đã thu trong 1 phút. Chuyển sai nội dung: vào hàng chờ, có gợi ý phòng
 
 Trả phòng
@@ -320,10 +376,11 @@ Trả phòng
 - ☐ Cùng trường hợp nhưng không báo, phạt 100%: hoàn 0đ, người thuê trả thêm 572.000đ
 - ☐ Không báo, có lý do, phạt 50%: hoàn 828.000đ; chọn 50% mà không ghi lý do thì không xác nhận được
 - ☐ Thêm máy lạnh hư (phí sửa 300.000đ) vào trường hợp đầu: hoàn 1.928.000đ
-- ☐ Ở 4 tháng (P9, cọc 2.200.000đ, nợ 275.000đ, phí vệ sinh 150.000đ): không hoàn cọc, không hiện mức phạt, người thuê trả thêm 425.000đ
+- ☐ Ở 4 tháng (P9, cọc 2.200.000đ, nợ 275.000đ, phí vệ sinh 150.000đ): mất toàn bộ cọc, không hiện mức phạt; nợ và phí trả riêng, người thuê trả thêm 425.000đ (BR-20)
 - ☐ Tủ lạnh có "Lỗi có sẵn" lúc nhận: không tính đền khi trả phòng
 - ☐ Chưa đánh dấu người thuê đã cùng kiểm đồ đạc thì nút Xác nhận trả phòng bị khóa
-- ☐ Trả trước kỳ 1/3–31/3 2.000.000đ, trả phòng 20/3, hộ chọn hoàn theo ngày: dòng hoàn −774.194đ
+- ☐ Trả trước tháng 3 (2.000.000đ), trả phòng 20/3, hộ chọn hoàn theo ngày: ở 1/3–19/3 (19 ngày), dòng hoàn −774.194đ cho 12 ngày còn lại
+- ☐ Người nhà không có quyền "nhận người và trả phòng" gọi API trả phòng bị từ chối
 
 Giá đền
 
