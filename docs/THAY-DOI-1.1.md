@@ -102,9 +102,9 @@ Sửa sau lần rà thứ ba (17/12/2026):
 
 | # | Vấn đề | Cách sửa |
 | --- | --- | --- |
-| 1 | Phòng thiếu chỉ số (P8) thì chưa thu được tiền phòng | Hóa đơn tháng không chờ chỉ số; điện nước lập hóa đơn bổ sung khi có số (BA 4.1, 5.6, BR-11; FR-ROOM-04; tiêu chí P8) |
+| 1 | Phòng thiếu chỉ số (P8) thì chưa thu được tiền phòng | Chủ dự án chốt: **mỗi tháng một hóa đơn tổng**. Tiền phòng ghi sẵn vào hóa đơn nháp, ngày chốt thêm điện nước rồi gửi một lần. Phòng thiếu số: chờ số, hoặc "Gửi trước tiền phòng" và điện nước cộng vào hóa đơn tháng sau. Không có hóa đơn thứ hai (BA 4.1, 5.6, BR-11; FR-ROOM-04) |
 | 2 | Nghiệm thu trả phòng không nói còn tiền trả trước hay không | Thêm giả định chung: trả phòng ngày cuối tháng, tiền phòng tháng đó đã thu đủ |
-| 3 | Danh sách sửa code thiếu kiểu thu, hạn đóng | Bổ sung mục 4: bỏ lựa chọn kiểu thu, hạn đóng theo số ngày, hóa đơn vào ở, hóa đơn bổ sung, loại hóa đơn |
+| 3 | Danh sách sửa code thiếu kiểu thu, hạn đóng | Bổ sung mục 4: bỏ lựa chọn kiểu thu, hạn đóng theo số ngày, hóa đơn vào ở, hóa đơn tổng, loại hóa đơn |
 | 4 | Chữ "kỳ" không còn định nghĩa | Định nghĩa "kỳ chốt số", "nợ kỳ cuối", 4 loại hóa đơn (SRS mục 1, BA 5.6, BR-14) |
 | 5 | BA mục 2 ghi 9 phòng đang thuê | Sửa thành 8 (P1–P3, P5–P9); P4 là phòng người nhà, P10 trống |
 
@@ -119,8 +119,8 @@ Hạng mục 4 là sửa code cho khớp bản 1.1:
 - **Hạn đóng:** code đang lưu hạn đóng theo ngày trong tháng. Đổi sang `due_days`, số ngày sau khi gửi hóa đơn (nhà mẫu 3 ngày).
 - **Hóa đơn vào ở:** gồm cọc, tiền phòng và phí cố định của tháng vào ở, tính theo ngày nếu vào giữa tháng.
 - **Lần chốt trong tháng vào ở:** không lập điện nước; số dùng cộng vào lần chốt tháng sau.
-- **Hóa đơn bổ sung điện nước:** thêm loại hóa đơn mới. Hóa đơn tháng không chờ chỉ số; phòng thiếu số lập hóa đơn bổ sung khi có số.
-- **Loại hóa đơn:** vào ở, tháng, bổ sung điện nước, cuối. Ràng buộc chống lập trùng tính theo phòng + tháng + loại.
+- **Hóa đơn tổng hằng tháng:** hóa đơn nháp tạo sẵn với tiền phòng và phí cố định; nhập chỉ số thì thêm dòng điện nước vào cùng hóa đơn. Thêm nút "Gửi trước tiền phòng" cho phòng thiếu số; điện nước chưa thu chuyển thành dòng "Điện nước tháng trước" ở hóa đơn tháng sau.
+- **Loại hóa đơn:** vào ở, tháng, cuối. Ràng buộc chống lập trùng tính theo phòng + tháng + loại.
 - **Làm tròn:** 3 cách, nửa lên (BR-18).
 - **Tất toán:** 3 mức phạt; ở chưa đủ thời gian tối thiểu thì mất cọc và trả riêng nợ (BR-20); số hoàn âm thành khoản nợ.
 - **Tài khoản:** người thuê đăng nhập bằng số điện thoại.
