@@ -3,7 +3,7 @@
 File luật gốc cho mọi AI viết code (Claude Code, Codex…) và cho người. `CLAUDE.md` chỉ nhúng file này và thêm phần riêng của Claude.
 
 ## Đọc trước khi làm
-- Yêu cầu: `docs/SRS.md` (mã FR-xx, NFR-xx) và `docs/BA.md` (quy tắc nghiệp vụ BR-01..BR-23). Bản Word gốc ở `docs/goc/` chỉ để lưu, không đọc.
+- Yêu cầu: `docs/SRS.md` (mã FR-xx, NFR-xx) và `docs/BA.md` (quy tắc nghiệp vụ BR-01..BR-41; BR-12 đã bỏ; danh sách thay đổi ở `docs/THAY-DOI-1.1.md`). Bản Word gốc ở `docs/goc/` chỉ để lưu, không đọc.
 - Kế hoạch: `plans/plan.md` (14 tính năng F01..F14, ai làm, trạng thái) và `plans/features/Fxx-*.md` (việc cụ thể của từng tính năng).
 - Thứ tự làm và điểm nối giữa các tính năng: `docs/PHAN-CONG.md`. Sơ đồ dữ liệu: `docs/database/ERD.md`.
 - Nếu SRS/BA và code khác nhau: làm theo SRS/BA, ghi lại chỗ khác vào mục "Vấn đề còn mở" của `plans/plan.md` và báo người dùng.
@@ -14,7 +14,7 @@ File luật gốc cho mọi AI viết code (Claude Code, Codex…) và cho ngư�
 - Tiền là số nguyên đồng (`int`, cột `BIGINT`). Cấm `float` cho tiền.
 - Mọi truy vấn nghiệp vụ lọc theo `household_id` lấy từ người gọi; kiểm tra quyền ở máy chủ bằng dependency trong `backend/app/api/deps.py`.
 - Mỗi thay đổi công thức tiền phải có test trong `backend/tests/unit/`. API mới phải có test phân quyền.
-- Giao diện tiếng Việt, chữ thân ≥ 16px, nút cao ≥ 44px, việc chính ≤ 3 thao tác. Ô bắt buộc có dấu `*` và báo lỗi tại chỗ.
+- Giao diện tiếng Việt, chữ thân ≥ 15px trên máy tính và ≥ 16px trên điện thoại, nút cao ≥ 44px, việc chính ≤ 3 thao tác. Ô bắt buộc có dấu `*` và báo lỗi tại chỗ.
 - Frontend: đọc `frontend/AGENTS.md` trước khi viết code Next.js (phiên bản mới, khác dữ liệu huấn luyện).
 - Không đọc, in ra hay commit `.env`. Biến mới thì thêm vào `.env.example`.
 - Chỉ sửa trong phạm vi tính năng đang làm. Cần đổi bảng hoặc hàm điểm nối của tính năng khác (`docs/PHAN-CONG.md` mục 2) thì báo người dùng trước.
