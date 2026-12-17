@@ -422,7 +422,7 @@ Sổ thu chi, tài khoản, quyền
 
 ## 8. Phụ lục: thiết kế giao diện (đã duyệt 17/12/2026)
 
-Bản thiết kế: [canvas "Khung giao diện máy tính"](https://claude.ai/artifact/JTdrepmcEWeLxebbrpAqxg). Mọi trang mới dựng trên khung này.
+Bản thiết kế: [canvas "Khung giao diện máy tính"](https://claude.ai/artifact/JTdrepmcEWeLxebbrpAqxg). Mọi trang mới dựng trên khung này. Ảnh chụp 17 trang và mã nguồn lưu trong repo ở `docs/thiet-ke/` (xem `docs/thiet-ke/README.md`).
 
 **Khung chung**
 - Menu trái cố định, chia 3 nhóm:

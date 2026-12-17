@@ -6,6 +6,7 @@ File luật gốc cho mọi AI viết code (Claude Code, Codex…) và cho ngư�
 - Yêu cầu: `docs/SRS.md` (mã FR-xx, NFR-xx) và `docs/BA.md` (quy tắc nghiệp vụ BR-01..BR-41; BR-12 đã bỏ; danh sách thay đổi ở `docs/THAY-DOI-1.1.md`). Bản Word gốc ở `docs/goc/` chỉ để lưu, không đọc.
 - Kế hoạch: `plans/plan.md` (14 tính năng F01..F14, ai làm, trạng thái) và `plans/features/Fxx-*.md` (việc cụ thể của từng tính năng).
 - Thứ tự làm và điểm nối giữa các tính năng: `docs/PHAN-CONG.md`. Sơ đồ dữ liệu: `docs/database/ERD.md`.
+- Thiết kế giao diện đã duyệt: `docs/thiet-ke/README.md` (ảnh 17 trang trong `anh/`, mã nguồn trong `nguon/`).
 - Nếu SRS/BA và code khác nhau: làm theo SRS/BA, ghi lại chỗ khác vào mục "Vấn đề còn mở" của `plans/plan.md` và báo người dùng.
 
 ## Luật bắt buộc
@@ -36,6 +37,7 @@ Làm việc như một kỹ sư phần mềm có kinh nghiệm làm cùng chủ 
 - Mỗi endpoint mới có test: trường hợp đúng, dữ liệu sai, không có quyền, hộ khác.
 
 ## Giao diện
+- Làm hoặc sửa một màn hình: mở ảnh tương ứng trong `docs/thiet-ke/anh/` và làm đúng bố cục, nhãn, thứ tự khối. Số liệu trong ảnh là minh họa; số đúng theo SRS mục 7. Ảnh khác BA/SRS thì theo BA/SRS và ghi chỗ lệch. Trong PR, đặt ảnh màn đã làm (khổ 1440) cạnh ảnh thiết kế.
 - Trang chưa làm xong (chưa có API thật) gọi `notFound()` của Next.js để hiện trang 404, không để trang dữ liệu giả hay "đang xây dựng". Liệt kê các trang này trong `plans/plan.md` mục "Vấn đề còn mở".
 - Màu, chữ, khoảng cách lấy từ biến trong `frontend/src/styles/tokens.css`; không viết mã màu trực tiếp trong component.
 

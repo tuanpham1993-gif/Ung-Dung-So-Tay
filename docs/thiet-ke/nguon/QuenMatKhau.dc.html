@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Quên mật khẩu</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#0F7A57}a:hover{color:#0B5C42}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #DCE9E3;border-radius:14px;background:#FFFFFF}
+.t th,.t td{padding:12px 14px;border-bottom:1px solid #EAF1ED;text-align:left;font-size:15px;vertical-align:middle}
+.t thead th{background:#F5FBF8;font-size:13px;font-weight:700;color:#4D5F57}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5FBF8; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #10241C; display: flex; flex-direction: column">
+<header style="max-width: 1100px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px"><div style="display: flex; align-items: center; gap: 10px"><div style="width: 40px; height: 40px; border-radius: 12px; background: #0F7A57; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M7 12.5h10v7H7z"></path><path d="M12 12.5v7"></path></svg></div><span style="font-size: 18px; font-weight: 800">Sổ tay Nhà mình</span></div><a href="#" style="font-size: 15px; font-weight: 700">Quay lại đăng nhập</a></header>
+<main style="max-width: 640px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 16px 32px 56px; display: flex; flex-direction: column; gap: 22px">
+  <div style="display: flex; flex-direction: column; gap: 8px"><h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.01em">Quên mật khẩu</h1><p style="margin: 0; font-size: 16px; color: #2F3D36">Xác thực qua số điện thoại hoặc email đã đăng ký, rồi đặt mật khẩu mới.</p></div>
+  <ol style="list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 18px"><li style="display: flex; align-items: center; gap: 8px"><span style="{{s1.dot}}; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">1</span><span style="{{s1.txt}}; font-size: 14px">Nhận mã</span></li><li style="display: flex; align-items: center; gap: 8px"><span style="{{s2.dot}}; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">2</span><span style="{{s2.txt}}; font-size: 14px">Nhập mã</span></li><li style="display: flex; align-items: center; gap: 8px"><span style="{{s3.dot}}; width: 28px; height: 28px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 800">3</span><span style="{{s3.txt}}; font-size: 14px">Mật khẩu mới</span></li></ol>
+  <section style="background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 18px">
+  <sc-if value="{{step1}}" hint-placeholder-val="{{true}}">
+    <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Số điện thoại hoặc email đã đăng ký *</span><input value="0901 000 111" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px; background: #FFFFFF"></label>
+    <div style="display: flex; flex-direction: column; gap: 10px"><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Gửi mã xác thực qua</span>
+    <div role="radiogroup" aria-label="Cách nhận mã" style="display: flex; flex-wrap: wrap; gap: 12px"><button onClick="{{c_sms.pick}}" style="{{c_sms.style}}; flex: 1 1 220px; text-align: left; display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 14px; font: inherit; color: #10241C; cursor: pointer"><span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #E3F5EC; color: #0F7A57; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 2h10v20H7z"></path><path d="M11 18h2"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">Tin nhắn SMS</span><span style="font-size: 14px; color: #4D5F57">Đến số 09•• ••• 111</span></span></button><button onClick="{{c_mail.pick}}" style="{{c_mail.style}}; flex: 1 1 220px; text-align: left; display: flex; gap: 12px; align-items: flex-start; padding: 16px; border-radius: 14px; font: inherit; color: #10241C; cursor: pointer"><span style="width: 40px; height: 40px; flex-shrink: 0; border-radius: 12px; background: #E3F5EC; color: #0F7A57; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"></rect><path d="M3 7l9 6 9-6"></path></svg></span><span style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 800">Email</span><span style="font-size: 14px; color: #4D5F57">Đến t••••@gmail.com</span></span></button></div></div>
+    <button onClick="{{goStep2}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0F7A57; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; justify-content: center">Gửi mã xác thực</button>
+    <p style="margin: 0; font-size: 13px; color: #4D5F57; line-height: 1.5">Tài khoản chưa thêm email thì chỉ nhận mã qua SMS. Thêm email trong Cài đặt nhà → Tài khoản và mật khẩu.</p>
+  </sc-if>
+  <sc-if value="{{step2}}" hint-placeholder-val="{{false}}">
+    <p style="margin: 0; font-size: 16px; line-height: 1.5">Đã gửi mã 6 số {{sentTo}}. Mã có hiệu lực <b>5 phút</b>.</p>
+    <div style="display: flex; gap: 10px; flex-wrap: wrap"><input aria-label="Số thứ 1" value="4" maxlength="1" style="width: 48px; height: 56px; box-sizing: border-box; border: 1px solid #C9DCD3; border-radius: 12px; text-align: center; font: inherit; font-size: 24px; font-weight: 800; background: #FFFFFF; color: #10241C"><input aria-label="Số thứ 2" value="8" maxlength="1" style="width: 48px; height: 56px; box-sizing: border-box; border: 1px solid #C9DCD3; border-radius: 12px; text-align: center; font: inherit; font-size: 24px; font-weight: 800; background: #FFFFFF; color: #10241C"><input aria-label="Số thứ 3" value="2" maxlength="1" style="width: 48px; height: 56px; box-sizing: border-box; border: 1px solid #C9DCD3; border-radius: 12px; text-align: center; font: inherit; font-size: 24px; font-weight: 800; background: #FFFFFF; color: #10241C"><input aria-label="Số thứ 4" value="7" maxlength="1" style="width: 48px; height: 56px; box-sizing: border-box; border: 1px solid #C9DCD3; border-radius: 12px; text-align: center; font: inherit; font-size: 24px; font-weight: 800; background: #FFFFFF; color: #10241C"><input aria-label="Số thứ 5" value=" " maxlength="1" style="width: 48px; height: 56px; box-sizing: border-box; border: 1px solid #C9DCD3; border-radius: 12px; text-align: center; font: inherit; font-size: 24px; font-weight: 800; background: #FFFFFF; color: #10241C"><input aria-label="Số thứ 6" value=" " maxlength="1" style="width: 48px; height: 56px; box-sizing: border-box; border: 1px solid #C9DCD3; border-radius: 12px; text-align: center; font: inherit; font-size: 24px; font-weight: 800; background: #FFFFFF; color: #10241C"></div>
+    <div style="display: flex; flex-wrap: wrap; gap: 16px; align-items: center"><button onClick="{{goStep3}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0F7A57; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px">Xác nhận mã</button><span style="font-size: 14px; color: #4D5F57">Gửi lại mã sau 0:42</span><button onClick="{{goStep1}}" style="border: 0; background: transparent; font: inherit; font-size: 14px; font-weight: 700; color: #0F7A57; cursor: pointer; min-height: 44px">Đổi cách nhận mã</button></div>
+    <p style="margin: 0; font-size: 13px; color: #4D5F57; line-height: 1.5">Nhập sai 5 lần thì tạm khóa 15 phút. Mỗi tài khoản gửi tối đa 5 mã mỗi ngày.</p>
+  </sc-if>
+  <sc-if value="{{step3}}" hint-placeholder-val="{{false}}">
+    <p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #DCFCE7; color: #166534; font-size: 15px; font-weight: 700">Xác thực thành công. Đặt mật khẩu mới.</p>
+    <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Mật khẩu mới *</span><input type="password" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px; background: #FFFFFF"></label><label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Nhập lại mật khẩu mới *</span><input type="password" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px; background: #FFFFFF"></label>
+    <p style="margin: 0; font-size: 13px; color: #4D5F57">Ít nhất 8 ký tự, có cả chữ và số.</p>
+    <button style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0F7A57; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; justify-content: center">Lưu và đăng nhập</button>
+    <p style="margin: 0; font-size: 13px; color: #4D5F57; line-height: 1.5">Sau khi đổi, app đăng xuất tài khoản trên mọi máy khác và gửi thông báo về số điện thoại và email.</p>
+  </sc-if>
+  </section>
+  <p style="margin: 0; font-size: 13px; color: #4D5F57; line-height: 1.5">Vì an toàn, app luôn báo "đã gửi mã" kể cả khi số hoặc email chưa đăng ký, để người lạ không dò được tài khoản.</p>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":900}}'>
+class Component extends DCLogic {
+  state = { step: 1, via: 'sms' };
+  renderVals() {
+    const s = this.state, sel = 'border: 2px solid #0F7A57; background: #F0FAF5', nos = 'border: 1px solid #C9DCD3; background: #FFFFFF';
+    const st = (n) => ({ dot: s.step >= n ? 'background: #0F7A57; color: #FFFFFF' : 'background: #EEF1EF; color: #3F4A45', txt: s.step === n ? 'font-weight: 800; color: #10241C' : 'font-weight: 600; color: #4D5F57' });
+    return {
+      step1: s.step === 1, step2: s.step === 2, step3: s.step === 3, s1: st(1), s2: st(2), s3: st(3),
+      c_sms: { style: s.via === 'sms' ? sel : nos, pick: () => this.setState({ via: 'sms' }) },
+      c_mail: { style: s.via === 'mail' ? sel : nos, pick: () => this.setState({ via: 'mail' }) },
+      sentTo: s.via === 'sms' ? 'qua SMS đến 09•• ••• 111' : 'qua email đến t••••@gmail.com',
+      goStep1: () => this.setState({ step: 1 }), goStep2: () => this.setState({ step: 2 }), goStep3: () => this.setState({ step: 3 })
+    };
+  }
+}
+</script>
+</body>
+</html>

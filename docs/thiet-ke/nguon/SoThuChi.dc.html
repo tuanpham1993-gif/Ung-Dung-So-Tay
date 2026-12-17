@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Sổ thu chi</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#0F7A57}a:hover{color:#0B5C42}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #DCE9E3;border-radius:14px;background:#FFFFFF}
+.t th,.t td{padding:12px 14px;border-bottom:1px solid #EAF1ED;text-align:left;font-size:15px;vertical-align:middle}
+.t thead th{background:#F5FBF8;font-size:13px;font-weight:700;color:#4D5F57}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5FBF8; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #10241C">
+<nav aria-label="Menu chính" style="flex: 1 1 260px; max-width: 268px; box-sizing: border-box; padding: 20px 14px; background: #FFFFFF; border-right: 1px solid #DCE9E3; display: flex; flex-direction: column; gap: 4px">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px">
+    <div style="width: 40px; height: 40px; border-radius: 12px; background: #0F7A57; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M7 12.5h10v7H7z"></path><path d="M12 12.5v7"></path></svg>
+    </div>
+    <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #5F7068">Sổ tay</span><span style="font-size: 17px; font-weight: 800; color: #10241C">Nhà mình</span></div>
+  </div>
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg><span>Trang chủ</span></a><a href="Phong.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 10v10"></path></svg><span>Phòng và người thuê</span></a><a href="ChiSo.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg><span>Nhập chỉ số</span></a><a href="HoaDon.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><path d="M9 7h6M9 11h6M9 15h4"></path></svg><span>Hóa đơn</span></a><a href="ThuTien.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="3"></circle></svg><span>Thu tiền</span></a><p style="margin: 16px 12px 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5F7068">Của riêng bạn</p><a href="SoThuChi.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; background: #E3F5EC; color: #0B5C42; font-weight: 700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M9 8h6M9 12h4"></path></svg><span>Sổ thu chi</span></a><p style="margin: 16px 12px 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5F7068">Quản lý</p><a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg><span>Báo cáo</span></a><a href="GiaDen.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"></path></svg><span>Giá đền đồ đạc</span></a><a href="CaiDat.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"></path></svg><span>Cài đặt nhà</span></a>
+  <div style="margin-top: auto; padding: 12px; border-radius: 12px; background: #F5FBF8; display: flex; align-items: center; gap: 10px">
+    <div style="width: 36px; height: 36px; border-radius: 50%; background: #FFE2D6; color: #9A3412; display: flex; align-items: center; justify-content: center; font-weight: 800">B</div>
+    <div style="display: flex; flex-direction: column; flex: 1"><span style="font-size: 14px; font-weight: 700">Ba</span><span style="font-size: 13px; color: #5F7068">Chủ nhà · Tiện lợi</span></div>
+  </div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 36px 40px; display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+  <div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.01em">Sổ thu chi của Ba</h1><p style="margin: 0; font-size: 15px; color: #4D5F57">Sổ riêng của từng tài khoản. Không gồm tiền phòng.</p></div>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><button style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0F7A57; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>Ghi khoản mới</button>
+    <a href="ThongBao.dc.html" aria-label="Thông báo, 3 chưa đọc" style="position: relative; width: 44px; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1px solid #DCE9E3; background: #FFFFFF; color: #2F3D36; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span style="position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #C2410C; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">3</span></a>
+    <button aria-label="Bật hoặc tắt hiệu ứng" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #DCE9E3; background: #FFFFFF; color: #0F7A57; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"></path></svg></button>
+  </div>
+</header>
+<section aria-label="Tổng tháng" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr)); gap: 16px">
+  <div style="background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #4D5F57; font-weight: 600">Thu {{monthLabel}}</span><span style="font-size: 26px; font-weight: 800; color: #166534">{{mThu}}</span><span style="font-size: 14px; color: #4D5F57">{{mThuSub}}</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #4D5F57; font-weight: 600">Chi {{monthLabel}}</span><span style="font-size: 26px; font-weight: 800; color: #C2410C">{{mChi}}</span><span style="font-size: 14px; color: #4D5F57">{{mChiSub}}</span></div>
+  <div style="background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 18px 20px; display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; color: #4D5F57; font-weight: 600">Còn dư {{monthLabel}}</span><span style="font-size: 26px; font-weight: 800; color: #10241C">{{mDu}}</span><span style="font-size: 14px; color: #4D5F57">{{mDuSub}}</span></div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
+<section style="flex: 999 1 520px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 16px">
+  <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px">
+    <h2 style="margin: 0; font-size: 20px; font-weight: 800">{{dayTitle}}</h2>
+    <sc-if value="{{isToday}}" hint-placeholder-val="{{true}}"><div role="tablist" aria-label="Loại khoản" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #EEF5F1">
+      <button role="tab" onClick="{{showChi}}" style="height: 44px; padding: 0 20px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; {{chiStyle}}">Chi (4)</button><button role="tab" onClick="{{showThu}}" style="height: 44px; padding: 0 20px; border-radius: 10px; font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; {{thuStyle}}">Thu (2)</button></div></sc-if>
+  </div>
+  <sc-if value="{{showChiTbl}}" hint-placeholder-val="{{true}}"><div style="overflow-x: auto"><table class="t" style="min-width: 480px"><thead><tr><th scope="col" style="width: 14%">Giờ</th><th scope="col" style="width: 38%">Khoản chi</th><th scope="col" style="width: 24%">Nhóm</th><th scope="col" style="width: 24%; text-align: right">Số tiền</th></tr></thead><tbody><tr><td style="color: #4D5F57; font-variant-numeric: tabular-nums">07:30</td><th scope="row" style="font-weight: 600">Ăn sáng</th><td>Ăn uống</td><td style="text-align: right; font-weight: 700; color: #C2410C; font-variant-numeric: tabular-nums">45.000đ</td></tr><tr><td style="color: #4D5F57; font-variant-numeric: tabular-nums">12:10</td><th scope="row" style="font-weight: 600">Cơm trưa</th><td>Ăn uống</td><td style="text-align: right; font-weight: 700; color: #C2410C; font-variant-numeric: tabular-nums">55.000đ</td></tr><tr><td style="color: #4D5F57; font-variant-numeric: tabular-nums">17:45</td><th scope="row" style="font-weight: 600">Đi chợ</th><td>Gia đình</td><td style="text-align: right; font-weight: 700; color: #C2410C; font-variant-numeric: tabular-nums">286.000đ</td></tr><tr><td style="color: #4D5F57; font-variant-numeric: tabular-nums">19:20</td><th scope="row" style="font-weight: 600">Đổ xăng</th><td>Đi lại</td><td style="text-align: right; font-weight: 700; color: #C2410C; font-variant-numeric: tabular-nums">80.000đ</td></tr></tbody></table></div></sc-if>
+  <sc-if value="{{showThuTbl}}" hint-placeholder-val="{{false}}"><div style="overflow-x: auto"><table class="t" style="min-width: 480px"><thead><tr><th scope="col" style="width: 14%">Giờ</th><th scope="col" style="width: 38%">Ai gửi / nguồn thu</th><th scope="col" style="width: 24%">Nhóm</th><th scope="col" style="width: 24%; text-align: right">Số tiền</th></tr></thead><tbody><tr><td style="color: #4D5F57; font-variant-numeric: tabular-nums">09:00</td><th scope="row" style="font-weight: 600">Mẹ gửi</th><td>Người nhà</td><td style="text-align: right; font-weight: 700; color: #166534; font-variant-numeric: tabular-nums">2.000.000đ</td></tr><tr><td style="color: #4D5F57; font-variant-numeric: tabular-nums">15:30</td><th scope="row" style="font-weight: 600">Bán đồ cũ</th><td>Khác</td><td style="text-align: right; font-weight: 700; color: #166534; font-variant-numeric: tabular-nums">350.000đ</td></tr></tbody></table></div></sc-if>
+  <sc-if value="{{isOther}}" hint-placeholder-val="{{false}}"><div style="padding: 16px; border-radius: 12px; background: #F5FBF8; display: flex; flex-wrap: wrap; gap: 24px"><span style="font-size: 15px">Thu <b style="color: #166534">{{dThu}}</b></span><span style="font-size: 15px">Chi <b style="color: #C2410C">{{dChi}}</b></span><span style="font-size: 14px; color: #4D5F57">{{dNote}}</span></div></sc-if>
+  <sc-if value="{{isFuture}}" hint-placeholder-val="{{false}}"><p style="margin: 0; font-size: 15px; color: #4D5F57">Ngày chưa tới.</p></sc-if>
+  <p style="margin: 0; padding: 12px 14px; border-radius: 12px; background: #F5FBF8; font-size: 14px; color: #2F3D36; line-height: 1.5">22:00 app tự tổng kết ngày và gửi thông báo. Khoản đã ghi sửa được trong 3 ngày, sau đó khóa lại.</p>
+</section>
+<aside style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
+  <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px">
+    <button onClick="{{prev}}" aria-label="Tháng trước" style="width: 40px; height: 40px; border-radius: 10px; border: 1px solid #DCE9E3; background: #FFFFFF; color: #2F3D36; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button>
+    <label style="display: flex; flex-direction: column; align-items: center; gap: 2px"><span style="position: absolute; width: 1px; height: 1px; overflow: hidden">Chọn tháng</span>
+      <select onChange="{{pickMonth}}" value="{{monthKey}}" style="height: 40px; padding: 0 10px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 16px; font-weight: 800; color: #10241C; background: #FFFFFF">
+        <sc-for list="{{monthOpts}}" as="o" hint-placeholder-count="13"><option value="{{o.key}}">{{o.label}}</option></sc-for>
+      </select></label>
+    <button onClick="{{next}}" aria-label="Tháng sau" style="{{nextStyle}}"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px"><span style="text-align: center; font-size: 12px; font-weight: 700; color: #4D5F57">T2</span><span style="text-align: center; font-size: 12px; font-weight: 700; color: #4D5F57">T3</span><span style="text-align: center; font-size: 12px; font-weight: 700; color: #4D5F57">T4</span><span style="text-align: center; font-size: 12px; font-weight: 700; color: #4D5F57">T5</span><span style="text-align: center; font-size: 12px; font-weight: 700; color: #4D5F57">T6</span><span style="text-align: center; font-size: 12px; font-weight: 700; color: #4D5F57">T7</span><span style="text-align: center; font-size: 12px; font-weight: 700; color: #4D5F57">CN</span>
+    <sc-for list="{{cells}}" as="c" hint-placeholder-count="35"><button onClick="{{c.pick}}" aria-label="{{c.aria}}" style="height: 44px; border-radius: 10px; font: inherit; font-size: 14px; font-weight: 700; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; cursor: pointer; {{c.style}}">{{c.label}}<span style="width: 6px; height: 6px; border-radius: 50%; {{c.dot}}"></span></button></sc-for>
+  </div>
+  <div style="display: flex; gap: 16px; font-size: 13px; color: #4D5F57; flex-wrap: wrap"><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #0F7A57"></span>Thu nhiều hơn chi</span><span style="display: inline-flex; align-items: center; gap: 6px"><span style="width: 8px; height: 8px; border-radius: 50%; background: #C2410C"></span>Chi nhiều hơn thu</span></div>
+  <a href="#" style="font-size: 14px; font-weight: 700">Xem báo cáo {{monthLabel}}</a>
+</aside>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1040}}'>
+class Component extends DCLogic {
+  state = { y: 2026, m: 12, d: 17, tab: 'chi' };
+  renderVals() {
+    const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+    const s = this.state, TY = 2026, TM = 12, TD = 17;
+    const MT = { '2025-12': [12400000, 9100000], '2026-1': [11800000, 10200000], '2026-2': [18500000, 15900000], '2026-3': [12100000, 8700000], '2026-4': [11900000, 9300000], '2026-5': [12600000, 9800000], '2026-6': [12000000, 10900000], '2026-7': [13200000, 9400000], '2026-8': [12300000, 11800000], '2026-9': [12700000, 9600000], '2026-10': [12500000, 10100000], '2026-11': [14200000, 9850000], '2026-12': [11800000, 7680000] };
+    const key = s.y + '-' + s.m, mt = MT[key] || [0, 0];
+    const isCur = s.y === TY && s.m === TM;
+    const days = new Date(s.y, s.m, 0).getDate(), first = (new Date(s.y, s.m - 1, 1).getDay() + 6) % 7;
+    const dayVal = (d) => { const h = (d * 37 + s.m * 11) % 9; return [h % 3 === 0 ? 300000 + h * 150000 : 0, 150000 + h * 45000]; };
+    const cells = [];
+    for (let i = 0; i < first; i++) cells.push({ label: '', aria: 'Trống', style: 'border: 0; background: transparent; visibility: hidden', dot: 'background: transparent', pick: () => {} });
+    for (let d = 1; d <= days; d++) {
+      const fut = isCur && d > TD, sel = d === s.d, v = dayVal(d);
+      const style = sel ? 'border: 1px solid #0F7A57; background: #0F7A57; color: #FFFFFF' : (fut ? 'border: 1px solid #EAF1ED; background: #FFFFFF; color: #66776F' : 'border: 1px solid #DCE9E3; background: #F5FBF8; color: #10241C');
+      const dot = fut ? 'background: transparent' : (sel ? 'background: #FFFFFF' : (v[0] > v[1] ? 'background: #0F7A57' : 'background: #C2410C'));
+      cells.push({ label: String(d), aria: 'Ngày ' + d + '/' + s.m, style: style, dot: dot, pick: () => this.setState({ d: d }) });
+    }
+    const go = (dm) => { let y = s.y, m = s.m + dm; if (m < 1) { m = 12; y--; } if (m > 12) { m = 1; y++; } if (y > TY || (y === TY && m > TM) || !MT[y + '-' + m]) return; this.setState({ y: y, m: m, d: (y === TY && m === TM) ? TD : 1 }); };
+    const opts = Object.keys(MT).map((k) => { const [y, m] = k.split('-'); return { key: k, label: 'Tháng ' + m + '/' + y }; });
+    const isToday = isCur && s.d === TD, isFuture = isCur && s.d > TD, dv = dayVal(s.d);
+    const on = 'border: 0; background: #FFFFFF; color: #0B5C42; box-shadow: 0 1px 2px rgba(16,36,28,0.12)', off = 'border: 0; background: transparent; color: #4D5F57';
+    const ml = 'tháng ' + s.m + '/' + s.y;
+    const navBase = 'width: 40px; height: 40px; border-radius: 10px; border: 1px solid #DCE9E3; background: #FFFFFF; display: flex; align-items: center; justify-content: center; cursor: pointer';
+    return {
+      monthLabel: ml, monthKey: key, monthOpts: opts, cells: cells,
+      mThu: fmt(mt[0]), mChi: fmt(mt[1]), mDu: fmt(mt[0] - mt[1]), mThuSub: isCur ? 'Đến hôm nay 17/12' : 'Cả tháng', mChiSub: isCur ? 'Đến hôm nay 17/12' : 'Cả tháng', mDuSub: 'Thu trừ chi',
+      prev: () => go(-1), next: () => go(1), pickMonth: (e) => { const [y, m] = e.target.value.split('-').map(Number); this.setState({ y: y, m: m, d: (y === TY && m === TM) ? TD : 1 }); },
+      nextStyle: navBase + (isCur ? '; color: #B8C4BE; cursor: default' : '; color: #2F3D36'),
+      dayTitle: 'Ngày ' + String(s.d).padStart(2, '0') + '/' + String(s.m).padStart(2, '0') + '/' + s.y + (isToday ? ' · Hôm nay' : ''),
+      isToday: isToday, isFuture: isFuture, isOther: !isToday && !isFuture,
+      showChiTbl: isToday && s.tab === 'chi', showThuTbl: isToday && s.tab === 'thu',
+      dThu: fmt(dv[0]), dChi: fmt(dv[1]), dNote: 'Bấm để xem từng khoản. Ngày quá 3 ngày đã khóa sửa.',
+      chiStyle: s.tab === 'chi' ? on : off, thuStyle: s.tab === 'thu' ? on : off,
+      showChi: () => this.setState({ tab: 'chi' }), showThu: () => this.setState({ tab: 'thu' })
+    };
+  }
+}
+</script>
+</body>
+</html>
