@@ -20,8 +20,8 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 | [F04](features/F04-so-chi-tieu.md) | Sổ chi tiêu (hộ và người thuê) | Tuấn | 4 | Chưa bắt đầu | 0/10 | `feature/f04-so-chi-tieu` |
 | [F05](features/F05-bao-cao-xuat-excel.md) | Báo cáo, xuất Excel | Tuấn | 6 | Chưa bắt đầu | 0/4 | `feature/f05-bao-cao-xuat-excel` |
 | [F06](features/F06-du-lieu-nha-mau.md) | Dữ liệu nhà mẫu (seed) | Tuấn | 2 | Đang làm | 2/4 | `feature/f06-du-lieu-nha-mau` |
-| [F07](features/F07-hoa-don-thang.md) | Hóa đơn tháng | Tuấn | 3 | Đang làm | 14/15 | `feature/f07-hoa-don-thang` |
-| [F08](features/F08-thanh-toan.md) | Thanh toán, VietQR, webhook | Tuấn | 4 | Chưa bắt đầu | 0/10 | `feature/f08-thanh-toan` |
+| [F07](features/F07-hoa-don-thang.md) | Hóa đơn tháng | Tuấn | 3 | Đang làm | 15/15 | `feature/f07-hoa-don-thang` |
+| [F08](features/F08-thanh-toan.md) | Thanh toán, VietQR, webhook | Tuấn | 4 | Đang làm | 6/13 | `feature/f08-thanh-toan` |
 | [F09](features/F09-trang-nguoi-thue.md) | Trang người thuê | Tuấn | 5 | Chưa bắt đầu | 0/7 | `feature/f09-trang-nguoi-thue` |
 | [F10](features/F10-thong-bao-nhac-no.md) | Thông báo, nhắc nợ | Tuấn | 5 | Chưa bắt đầu | 0/7 | `feature/f10-thong-bao-nhac-no` |
 | [F11](features/F11-goi-dung-thu.md) | Gói, dùng thử | Tuấn | 6 | Chưa bắt đầu | 0/9 | `feature/f11-goi-dung-thu` |
@@ -45,12 +45,12 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 - Chạy hết tiêu chí nghiệm thu SRS mục 7, sau đó PR `develop` vào `main` (đợt 5).
 
 ## Đang làm
-- 17/12/2026: develop đã có luồng mới sau đăng nhập (trang chủ 2 sổ, đăng ký nhà 3 bước, PR #21–#24). Tiếp theo: F07 FR-ROOM-01 (danh sách phòng theo lầu, trạng thái thu tiền), rồi F08.
+- 17/12/2026: develop đã có luồng mới sau đăng nhập (trang chủ 2 sổ, đăng ký nhà 3 bước, PR #21–#24). Đang làm: F08 thu tiền mặt + bảng thu của kỳ (FR-ROOM-01). Còn của F08: VietQR, webhook.
 
 ## Vấn đề còn mở
 - Kỳ tính tiền chạy theo ngày chốt của hộ (F07, đã chốt 16/12/2026), khác ví dụ tháng lịch trong BA mục 5.6; cần cập nhật BA cho khớp.
 - `require_room_access` trong `backend/app/api/deps.py` vẫn là `NotImplementedError`; cần làm cùng F03 trước khi có trang người thuê (F09).
-- Trang chưa có API thật đang trả 404 (F13, 16/12/2026), làm thật ở tính năng ghi trong ngoặc: `/chu-nha/thanh-toan` (F08); `/chu-nha/tra-phong` (F03); `/chu-nha/chi-tieu`, `/nguoi-thue/chi-tieu` (F04); `/chu-nha/bao-cao` (F05); `/nguoi-thue/hoa-don` (F09); `/chu-nha/thong-bao` (F10); `/chu-nha/goi` (F11); `/chu-nha/thiet-lap/nha-nguyen-can`, `/chu-nha/thiet-lap/chung-cu-mini` (F02, kiểu nhà làm sau). `/nguoi-thue` và `/quan-tri` là trang tài khoản tối giản (lời chào, đổi mật khẩu) cho đến F09, F12. Bản demo dữ liệu giả cũ đã xóa, xem lại trong lịch sử git (commit `b2464f5`).
+- Trang chưa có API thật đang trả 404 (F13, 16/12/2026), làm thật ở tính năng ghi trong ngoặc: `/chu-nha/tra-phong` (F03); `/chu-nha/chi-tieu`, `/nguoi-thue/chi-tieu` (F04); `/chu-nha/bao-cao` (F05); `/nguoi-thue/hoa-don` (F09); `/chu-nha/thong-bao` (F10); `/chu-nha/goi` (F11); `/chu-nha/thiet-lap/nha-nguyen-can`, `/chu-nha/thiet-lap/chung-cu-mini` (F02, kiểu nhà làm sau). `/nguoi-thue` và `/quan-tri` là trang tài khoản tối giản (lời chào, đổi mật khẩu) cho đến F09, F12. Bản demo dữ liệu giả cũ đã xóa, xem lại trong lịch sử git (commit `b2464f5`).
 - Trang 404 nằm trong khu đã đăng nhập (`/chu-nha/...`) trả mã HTTP 200 kèm `noindex` vì layout kiểm tra đăng nhập ở trình duyệt (Next.js stream trước khi biết 404). Không ảnh hưởng người dùng; app riêng tư nên không cần sửa.
 - Danh mục địa giới lấy từ gói npm `vietnam-address-database` (MIT) vì trang danhmuchanhchinh.gso.gov.vn bị chặn trong máy ảo; nên đối chiếu lại với danh mục chính thức khi có dịp. Hai chủ khác nhau cùng địa chỉ đang cho phép kèm ghi nhật ký (anh Tuấn có thể đổi thành chặn).
 - Tiêu chí "tạo hộ 10 phòng trong tối đa 15 phút" (F02) cần thử bằng tay trên điện thoại.

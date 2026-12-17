@@ -1,6 +1,15 @@
-// Thu tiền, VietQR, đối soát (FR-PAY). Chưa có API thật nên trả 404 (AGENTS.md mục Giao diện); làm thật ở F08.
-import { notFound } from "next/navigation";
+// Thu tiền tháng: ai đã đóng, ai còn nợ, nút Đã thu (F08 FR-ROOM-06, F07 FR-ROOM-01) – Tuấn.
+// VietQR và ngân hàng tự khớp (FR-ROOM-05, 07) làm sau.
+import { CollectScreen } from "@/features/billing/components/CollectScreen";
 
-export default function Page() {
-  notFound();
+// Đã kiểm tra đăng nhập ở trình duyệt (RoleGuard trong layout) nên được phép chặn khi điều hướng.
+export const instant = false;
+
+export default function ThanhToanPage() {
+  return (
+    <main className="container-narrow stack">
+      <h1 className="page-title">Thu tiền tháng</h1>
+      <CollectScreen />
+    </main>
+  );
 }
