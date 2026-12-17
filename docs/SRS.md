@@ -22,7 +22,7 @@ Tài liệu mô tả yêu cầu để thiết kế, lập trình và kiểm th�
 | Người nhà | Tài khoản được chủ hộ mời, dùng chung gói, có quyền theo cấp |
 | Phòng | Đơn vị cho thuê hoặc phòng người nhà |
 | Lượt thuê (tenancy) | Một người hoặc nhóm thuê ở một phòng, từ ngày vào đến ngày ra |
-| Tháng tính tiền | Tháng lịch, từ ngày 1 đến ngày cuối tháng. Tiền phòng và phí cố định tính theo tháng này (BR-11) |
+| Tháng tính tiền | Tháng lịch, từ ngày 1 đến ngày cuối tháng. Tiền phòng (thu trước) và phí cố định (thu sau) tính theo tháng này (BR-11) |
 | Ngày chốt | Ngày đọc chỉ số điện nước hằng tháng, do chủ hộ quy định, ghi ở lần chốt số đầu tiên (BR-27). Chỉ dùng cho điện nước |
 | Đồng hồ (meter) | Đồng hồ điện hoặc nước; riêng một phòng hoặc chung nhiều phòng; có seri |
 | Kỳ chốt số | Từ lần chốt số trước đến lần chốt số này. Điện nước và hóa đơn điện lực tính theo kỳ chốt số. Chữ "kỳ" trong tài liệu luôn là kỳ chốt số; riêng trang "Việc của kỳ" và ô chọn "Kỳ 11/2026" trên giao diện là tháng tính tiền |
@@ -103,9 +103,9 @@ Mức ưu tiên:
 | Mã | Yêu cầu | Ưu tiên |
 | --- | --- | --- |
 | FR-ROOM-01 (1.1) | Trang Phòng và người thuê: bảng mọi phòng; lọc theo tình trạng; **tìm theo số phòng, số điện thoại (từ 3 số) hoặc tên, có dấu hay không dấu**; khung chi tiết phòng bên phải; cột Thao tác có nút "Trả phòng" (phòng có người) hoặc "Nhận người" (phòng trống) | MVP-1 |
-| FR-ROOM-02 (1.1) | Nhận người vào ở 5 phần: người thuê; ngày vào và thời hạn ở tùy chọn (BR-35); giá phòng và cọc; chụp đồng hồ lúc nhận phòng; kiểm đồ đạc và bản cam kết (BR-31). Hóa đơn vào ở gồm tiền cọc, tiền phòng và phí cố định của tháng vào ở (BR-11, BR-15) | MVP-1 |
+| FR-ROOM-02 (1.1) | Nhận người vào ở 5 phần: người thuê; ngày vào và thời hạn ở tùy chọn (BR-35); giá phòng và cọc; chụp đồng hồ lúc nhận phòng; kiểm đồ đạc và bản cam kết (BR-31). Hóa đơn vào ở gồm tiền cọc và tiền phòng của tháng vào ở (BR-11, BR-15) | MVP-1 |
 | FR-ROOM-03 (1.1) | Nhập chỉ số cả bảng cho mọi phòng (điện cũ → mới, nước cũ → mới, số dùng); kiểm theo BR-01; ô thiếu số tô đỏ; ngày dạng dd/mm/yyyy. Lần nhập đầu tiên ghi ngày chốt (BR-27) | MVP-1 |
-| FR-ROOM-04 (1.1) | Mỗi phòng cho thuê một **hóa đơn tổng mỗi tháng**: tiền phòng và phí cố định theo tháng lịch được ghi sẵn vào hóa đơn nháp (thu trước, tính theo ngày nếu vào hoặc ra giữa tháng, BR-15); ngày chốt nhập chỉ số thì điện nước tự thêm vào cùng hóa đơn; xem trước rồi gửi một lần. \1gộp một dòng vào hóa đơn tháng sau, tính theo đơn giá của kỳ sau; trả phòng trước đó thì tính vào hóa đơn cuối. Không nhân đôi khi bấm lập hai lần (ràng buộc duy nhất phòng + tháng + loại hóa đơn) | MVP-1 |
+| FR-ROOM-04 (1.1) | Mỗi phòng cho thuê một **hóa đơn tổng mỗi tháng**: tiền phòng tháng này (thu trước) và phí cố định tháng trước (thu sau) được ghi sẵn vào hóa đơn nháp (tính theo ngày nếu vào hoặc ra giữa tháng, BR-15); ngày chốt nhập chỉ số thì điện nước tự thêm vào cùng hóa đơn; xem trước rồi gửi một lần. Phòng thiếu chỉ số: chờ số, hoặc "Gửi trước tiền phòng"; khi đó điện nước chưa thu được gộp một dòng vào hóa đơn tháng sau, tính theo đơn giá của kỳ sau; trả phòng trước đó thì tính vào hóa đơn cuối. Không nhân đôi khi bấm lập hai lần (ràng buộc duy nhất lượt thuê + tháng + loại hóa đơn) | MVP-1 |
 | FR-ROOM-05 (1.1) | Hóa đơn có mã VietQR, mã chuyển khoản duy nhất (BR-05), đường dẫn xem không cần đăng nhập và nút "Gửi qua Zalo" (BR-30) | MVP-1 |
 | FR-ROOM-06 (1.1) | Trang Thu tiền: ghi tiền mặt; tổng đã thu, còn phải thu; danh sách tiền vào; còn nợ theo phòng | MVP-1 |
 | FR-ROOM-07 (1.1) | Kết nối ngân hàng, tự ghép tiền theo mã chuyển khoản; hàng chờ ghép có gợi ý theo số tiền và số điện thoại (BR-38) | MVP-2 |
@@ -358,14 +358,14 @@ Hóa đơn và tháng tính tiền
 - ☐ Vào ở 20/12, chủ hộ chốt số lần đầu ngày 10/1:
   - hóa đơn vào ở có tiền cọc và tiền phòng 20/12–31/12 (12 ngày) = 2.000.000 × 12 ÷ 31 = 774.194đ;
   - hóa đơn ngày 10/1 có tiền phòng tròn tháng 1 và điện nước từ chỉ số lúc nhận phòng đến chỉ số ngày 10/1
-- ☐ Vào ở 1/3, chủ hộ chốt ngày 10: ngày 1/3 thu cọc và tiền phòng tháng 3 đủ; ngày 10/3 không có hóa đơn; ngày 10/4 có tiền phòng tháng 4 và điện nước từ 1/3 đến 10/4
+- ☐ Vào ở 1/3, chủ hộ chốt ngày 10: ngày 1/3 thu cọc và tiền phòng tháng 3 đủ; ngày 10/3 không có hóa đơn; ngày 10/4 có tiền phòng tháng 4, phí cố định tháng 3 và điện nước từ 1/3 đến 10/4
 - ☐ Hạn đóng 3 ngày: hóa đơn gửi ngày 10/4 có hạn 13/4
 - ☐ Ngày chốt 31 gặp tháng 2 thì chốt số vào ngày cuối tháng 2
 - ☐ Bấm lập hóa đơn hai lần không sinh hai hóa đơn cho một phòng trong một tháng
 - ☐ Phòng người nhà không sinh hóa đơn tiền phòng
 - ☐ P8 "Gửi trước tiền phòng" ở lần chốt 10/3 rồi trả phòng 31/3: hóa đơn cuối có điện nước từ chỉ số có gần nhất (10/2) đến chỉ số lúc trả phòng
-- ☐ Ngày chốt, P3 nhận **một** hóa đơn tổng gồm tiền phòng, phí cố định và điện nước; không có hóa đơn tiền phòng riêng
-\1hóa đơn tổng tháng sau có một dòng điện nước gộp hai kỳ chốt, tính theo đơn giá của kỳ sau; tháng đó P8 chỉ có một hóa đơn
+- ☐ Ngày chốt, P3 nhận **một** hóa đơn tổng gồm tiền phòng tháng này, phí cố định tháng trước và điện nước; không có hóa đơn tiền phòng riêng
+- ☐ P8 chưa có chỉ số ở ngày chốt: hóa đơn nháp chờ số. Chủ hộ bấm "Gửi trước tiền phòng" thì hóa đơn có 2.800.000đ tiền phòng + 30.000đ rác wifi tháng trước; hóa đơn tổng tháng sau có một dòng điện nước gộp hai kỳ chốt, tính theo đơn giá của kỳ sau; tháng đó P8 chỉ có một hóa đơn
 - ☐ Đồng hồ chung chia 3 phòng: tổng các phần bằng đúng tổng
 - ☐ Hóa đơn điện lực 1.000.000đ, tổng tiền điện thu từ các phòng 900.000đ: app hiển thị chênh lệch 100.000đ
 
