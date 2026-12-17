@@ -1,6 +1,6 @@
 """Tất toán khi trả phòng (FR-ROOM-09, BR-06, BR-20, BR-22): chỉ số ngày trả, hóa đơn cuối kỳ, khấu trừ, tiền hoàn.
 
-Nhà mẫu cài như nhà anh Tuấn (chốt ngày 3, thu trước). P3 vào ở 01/06/2026, cọc 2.800.000đ, báo 15/11, trả 15/12.
+Nhà mẫu chốt số ngày 3, đã gửi hóa đơn tháng 11 và 12. P3 vào ở 01/06/2026, cọc 2.800.000đ, báo 15/11, trả 15/12 (ở 14 ngày của tháng 12).
 """
 
 from sqlalchemy import select
@@ -21,16 +21,19 @@ def prepare(c, session_factory, notice_date="2026-11-15"):
         db.commit()
     enter_readings(c, h)
     c.post(f"{NOV}/invoices/generate", headers=h)
-    c.post(f"{NOV}/invoices/send", headers=h)  # đã thu trước tiền phòng kỳ 12
+    c.post(f"{NOV}/invoices/send", headers=h)
+    enter_readings(c, h, DEC, read_on="2026-12-10")
+    c.post(f"{DEC}/invoices/generate", headers=h)
+    c.post(f"{DEC}/invoices/send", headers=h)  # đã thu trước tiền phòng tháng 12
     assert c.post(f"{T}/{tid}/move-out-notice", headers=h, json={"notice_date": notice_date}).status_code == 200
     return h, hid, tid
 
 
-def readings(c, h, tid, elec=132, water=7):
+def readings(c, h, tid, elec=224, water=12):
     rows = c.get(f"{B}/tenancies/{tid}/final-meters", headers=h, params={"end_date": "2026-12-15"})
     assert rows.status_code == 200, rows.text
     m = {r["meter_name"]: r for r in rows.json()}
-    assert (m["Điện P3"]["previous_reading"], m["Nước P3"]["previous_reading"]) == (92, 5)
+    assert (m["Điện P3"]["previous_reading"], m["Nước P3"]["previous_reading"]) == (184, 10)
     return [
         {"meter_id": m["Điện P3"]["meter_id"], "reading": elec},
         {"meter_id": m["Nước P3"]["meter_id"], "reading": water},
@@ -50,7 +53,7 @@ def test_hoan_coc_bang_coc_tru_hoa_don_cuoi_ky_tru_hu_hong(pg_client, session_fa
     body = res.json()
     inv = pg_client.get(f"{B}/invoices/{body['final_invoice_id']}", headers=h).json()
     assert inv["kind"] == "final" and inv["status"] == "sent" and inv["total"] == body["final_invoice_total"]
-    assert inv["total"] < 0  # thu trước cả kỳ 12, mới ở 12 ngày: phần chưa ở trả lại
+    assert inv["total"] < 0  # thu trước cả tháng 12, mới ở 14 ngày: phần chưa ở trả lại
     assert body["refund_amount"] == DEPOSIT - inv["total"] - 300_000 and body["still_owed"] == 0
     t = body["tenancy"]
     assert (t["refund_decision"], t["refund_amount"], t["damage_deduction"], t["damage_note"]) == (
@@ -111,22 +114,21 @@ def test_co_ly_do_chinh_dang_chi_tru_phi_moi_gioi(pg_client, session_factory):
     assert body["refund_amount"] == DEPOSIT - 200_000 - body["final_invoice_total"]
 
 
-def test_tra_phong_dung_ngay_chot_khong_tinh_ngay_cua_ky_moi(pg_client, session_factory):
-    h, _, _, tenancies = setup(pg_client, session_factory, collect_mode="postpaid")
+def test_tra_phong_ngay_dau_thang_khong_tinh_ngay_cua_thang_moi(pg_client, session_factory):
+    h, _, _, tenancies = setup(pg_client, session_factory)
     tid = tenancies["P3"]["id"]
-    rows = pg_client.get(f"{B}/tenancies/{tid}/final-meters", headers=h, params={"end_date": "2026-12-03"}).json()
+    rows = pg_client.get(f"{B}/tenancies/{tid}/final-meters", headers=h, params={"end_date": "2026-12-01"}).json()
     res = pg_client.post(
         f"{B}/tenancies/{tid}/final-invoice",
         headers=h,
         json={
-            "end_date": "2026-12-03",
+            "end_date": "2026-12-01",
             "readings": [{"meter_id": r["meter_id"], "reading": r["previous_reading"] + 1} for r in rows],
         },
     )
     assert res.status_code == 200, res.text
-    inv = res.json()
-    rent = next(ln for ln in inv["lines"] if ln["label"] == "Tiền phòng")
-    assert rent["amount"] == 2_800_000  # trọn kỳ 03/11 → 02/12, không thêm ngày 03/12
+    rent = [ln for ln in res.json()["lines"] if ln["label"] == "Tiền phòng"]
+    assert [ln["amount"] for ln in rent] == [2_800_000]  # trọn tháng 11, không thêm ngày 1/12
 
 
 def test_khau_tru_phai_co_ly_do(pg_client, session_factory):

@@ -1,13 +1,13 @@
 """Kỳ, chỉ số, hóa đơn điện lực, tạo và gửi hóa đơn.
 
 Yêu cầu: FR-ROOM-01, 03, 04, 11, BR-01, BR-03, BR-04, BR-08, BR-14, BR-15, BR-21. Phụ trách: Tuấn.
-Gồm: kỳ theo ngày chốt của hộ, nhập chỉ số (BR-01), hóa đơn điện lực (BR-14), lập/xem/gửi hóa đơn,
+Gồm: kỳ theo tháng lịch (BR-11), nhập chỉ số (BR-01), hóa đơn điện lực (BR-14), lập/xem/gửi hóa đơn,
 bản điều chỉnh (BR-03), nợ theo lượt thuê. Hóa đơn cuối kỳ khi trả phòng: làm cùng F03 phần 2.
 """
 
-from calendar import monthrange
 from datetime import UTC, date, datetime, timedelta
 
+from app.core.clock import VN_TZ
 from app.core.errors import AppError, not_found
 from app.models import BillingPeriod, Meter, MeterReading, UtilityBill
 from app.repositories.billing_repository import BillingRepository
@@ -42,10 +42,7 @@ class BillingService:
         period = self.repo.get_period(hid, year, month)
         if period is not None:
             return period
-        house = self.repo.get_household(hid)
-        if house is None or house.closing_day is None:
-            raise AppError(409, "Hộ chưa cài ngày chốt số, hãy cài trong phần chu kỳ thu tiền")
-        start, end = calc.period_bounds(year, month, house.closing_day)
+        start, end = calc.month_bounds(year, month)
         return self.repo.add_period(hid, year=year, month=month, start_date=start, end_date=end)
 
     def period(self, hid: int, year: int, month: int) -> PeriodOut:
@@ -104,8 +101,8 @@ class BillingService:
         self._require_editable(hid, period)
         if self.repo.has_reading_after(hid, meter.id, period):
             raise AppError(409, "Kỳ sau đã có chỉ số của đồng hồ này; sửa kỳ sau trước")
-        if data.read_on < period.start_date or data.read_on > today:
-            raise AppError(422, "Ngày ghi chỉ số phải trong kỳ hoặc sau kỳ, và không sau hôm nay")
+        if not period.start_date <= data.read_on <= min(period.end_date, today):
+            raise AppError(422, "Ngày ghi chỉ số phải nằm trong tháng này và không sau hôm nay")
 
         previous = self._previous_reading(hid, meter, period)
         reason = (data.replacement_reason or "").strip() or None
@@ -131,6 +128,9 @@ class BillingService:
             "old_meter_end": data.old_meter_end if replaced else None,
             "new_meter_start": data.new_meter_start if replaced else None,
         }
+        house = self.repo.get_household(hid)
+        if house.closing_day is None:  # BR-27: ngày chốt ghi ở lần chốt số đầu tiên
+            house.closing_day = data.read_on.day
         reading = self.repo.get_reading(hid, meter.id, period.id, for_update=True)
         before = None
         if reading is None:
@@ -208,19 +208,10 @@ class BillingService:
     # Lập hóa đơn (FR-ROOM-04, BR-03, BR-04, BR-08, BR-13..BR-18)
     # =====================================================================
     def _period_of_day(self, hid: int, day: date) -> BillingPeriod:
-        """Kỳ chứa một ngày, theo ngày chốt của hộ."""
-        house = self.repo.get_household(hid)
-        if house is None or house.closing_day is None:
-            raise AppError(409, "Hộ chưa cài ngày chốt số, hãy cài trong phần chu kỳ thu tiền")
-        start, _ = calc.period_bounds(day.year, day.month, house.closing_day)
-        year, month = (day.year, day.month)
-        if day < start:
-            year, month = (year - 1, 12) if month == 1 else (year, month - 1)
-        return self.get_or_create_period(hid, year, month)
+        return self.get_or_create_period(hid, day.year, day.month)
 
-    def _next_period(self, hid: int, period: BillingPeriod) -> BillingPeriod:
-        year, month = (period.year + 1, 1) if period.month == 12 else (period.year, period.month + 1)
-        return self.get_or_create_period(hid, year, month)
+    def _previous_period(self, hid: int, period: BillingPeriod) -> BillingPeriod:
+        return self.get_or_create_period(hid, *calc.previous_month(period.year, period.month))
 
     def _context(self, hid: int, meter_period: BillingPeriod | None, people: dict[int, int]) -> dict:
         """Nạp một lần mọi thứ cần để lập hóa đơn cho cả kỳ (tránh truy vấn lặp theo từng phòng, NFR-01)."""
@@ -342,61 +333,54 @@ class BillingService:
                     paid = to if paid is None else max(paid, to)
         return paid
 
+    def _billed_lines(self, hid: int, tenancy_id: int) -> list:
+        """Các dòng đã gửi cho người thuê trên hóa đơn tháng và hóa đơn vào ở."""
+        return [
+            ln
+            for inv in self.repo.invoices_of_tenancy(hid, tenancy_id)
+            if inv.kind in ("monthly", "move_in") and inv.status not in ("draft", "cancelled")
+            for ln in self.repo.lines_of(hid, [inv.id])
+        ]
+
+    def _fee_labels_billed(self, hid: int, tenancy_id: int, month: BillingPeriod) -> set[str]:
+        """Phí cố định (không phải tiền phòng) của tháng `month` đã gửi, để không thu lại."""
+        first, last = month.start_date.isoformat(), month.end_date.isoformat()
+        return {
+            ln.label
+            for ln in self._billed_lines(hid, tenancy_id)
+            if ln.meta and not ln.meta.get("rent") and first <= ln.meta.get("from", "") <= last
+        }
+
     def _build(
         self,
         ctx: dict,
         room,
         tenancy,
         vehicles,
-        rent_period: BillingPeriod | None,
-        rent_span: ib.Span | None,
-        meter_period: BillingPeriod | None,
-        used_span: ib.Span | None = None,
+        period: BillingPeriod,
+        rent_span: ib.Span,
+        used_period: BillingPeriod,
+        used_span: ib.Span,
     ) -> ib.Built:
-        """Ghép các dòng hóa đơn. Có `used_span` (kiểu thu trước): chỉ tiền phòng tính cho `rent_span` của kỳ thu
-        trước; các phí cố định khác (wifi, rác, xe…) tính cho `used_span` của kỳ vừa ở, cùng điện nước (BA §5.6)."""
-        built = ib.Built()
-        rent_only = used_span is not None
-        if rent_period is not None and rent_span is not None:
-            part = self._fixed_part(
-                ctx,
-                room,
-                tenancy,
-                [] if rent_only else vehicles,
-                rent_period,
-                rent_span,
-                "rent" if rent_only else "all",
-            )
-            built.lines += part.lines
-            built.warnings += part.warnings
-        if rent_only and meter_period is not None:
-            part = self._fixed_part(ctx, room, tenancy, vehicles, meter_period, used_span, "other")
-            built.lines += part.lines
-            built.warnings += part.warnings
-        if meter_period is not None:
-            fees = self._fees_for_room(ctx, room, meter_period.start_date)
-            shares = self._meter_shares(ctx, room.id)
-            house_bill = ctx["bills"].get(None)
-            # hóa đơn điện lực riêng của đồng hồ (nếu có) ưu tiên hơn hóa đơn chung cả nhà
-            per_meter = [ctx["bills"].get(s.meter_id) for s in shares if s.pricing_mode == "utility_bill"]
-            bill = next((b for b in per_meter if b is not None), house_bill)
-            bill_in = ib.UtilityBillInput(bill.total_amount, bill.total_kwh) if bill else None
-            part = ib.meter_fee_lines(fees, shares, bill_in)
-            built.lines += part.lines
-            built.warnings += part.warnings
-        return built
-
-    def _due_date(self, house, issue_day: date) -> date | None:
-        if house.due_day is None:
-            return None
-        due = date(issue_day.year, issue_day.month, min(house.due_day, monthrange(issue_day.year, issue_day.month)[1]))
-        if due < issue_day:
-            ny, nm = (issue_day.year + 1, 1) if issue_day.month == 12 else (issue_day.year, issue_day.month + 1)
-            due = date(ny, nm, min(house.due_day, monthrange(ny, nm)[1]))
-        return due
+        """Hóa đơn tổng của tháng `period` (BA §5.6): tiền phòng thu trước cho `rent_span`, phí cố định thu sau
+        của `used_period` (tháng trước), và điện nước theo chỉ số chốt trong tháng `period`."""
+        rent = self._fixed_part(ctx, room, tenancy, [], period, rent_span, "rent")
+        other = self._fixed_part(ctx, room, tenancy, vehicles, used_period, used_span, "other")
+        fees = self._fees_for_room(ctx, room, period.start_date)
+        shares = self._meter_shares(ctx, room.id)
+        house_bill = ctx["bills"].get(None)
+        # hóa đơn điện lực riêng của đồng hồ (nếu có) ưu tiên hơn hóa đơn chung cả nhà
+        per_meter = [ctx["bills"].get(s.meter_id) for s in shares if s.pricing_mode == "utility_bill"]
+        bill = next((b for b in per_meter if b is not None), house_bill)
+        bill_in = ib.UtilityBillInput(bill.total_amount, bill.total_kwh) if bill else None
+        meters = ib.meter_fee_lines(fees, shares, bill_in)
+        return ib.Built(
+            lines=rent.lines + other.lines + meters.lines,
+            warnings=rent.warnings + other.warnings + meters.warnings,
+        )
 
     def _save_draft(self, hid: int, invoice, built: ib.Built, rounding: str, **create_fields):
-        if rounding == "line_thousand":
+        if rounding == "line":
             ib.round_lines(built.lines)
         subtotal, adjust, total = ib.totals(built.lines, rounding)
         fields = {"subtotal": subtotal, "rounding_adjustment": adjust, "total": total, "warnings": built.warnings}
@@ -423,24 +407,21 @@ class BillingService:
         return invoice
 
     def generate(self, hid: int, user_id: int, year: int, month: int, today: date) -> GenerateResult:
-        """Tạo/cập nhật hóa đơn Nháp cho mọi phòng cho thuê của kỳ (BR-08). Bấm lại không sinh trùng.
+        """Tạo/cập nhật hóa đơn Nháp của tháng cho mọi phòng cho thuê (BR-08). Bấm lại không sinh trùng.
 
-        Hóa đơn kỳ P lập vào ngày chốt kết thúc P, cho lượt thuê còn ở sau ngày cuối của P:
-        - thu cuối kỳ (postpaid): tiền phòng và phí cố định của P (tính theo ngày nếu vào giữa kỳ) + điện nước P;
-        - thu trước (prepaid): phí cố định của kỳ sau P (tính theo ngày nếu đã báo trả phòng) + điện nước P.
-        Lượt thuê kết thúc trong P dùng hóa đơn cuối kỳ khi trả phòng.
+        Hóa đơn tháng M (BA §5.6): tiền phòng tháng M (thu trước, trừ phần đã thu lúc vào ở) + phí cố định
+        tháng M−1 (thu sau) + điện nước theo chỉ số chốt trong tháng M.
+        Lượt thuê đã kết thúc trước hết tháng M dùng hóa đơn cuối kỳ khi trả phòng.
         """
         period = self.get_or_create_period(hid, year, month)
         if period.status != "open":
             raise AppError(409, "Kỳ này đã khóa")
-        issue_day = period.end_date + timedelta(days=1)
-        if issue_day > today + timedelta(days=31):
+        if period.start_date > today + timedelta(days=31):
             raise AppError(422, "Chưa tới kỳ này, chưa lập hóa đơn được")
         house = self.repo.get_household(hid)
-        prepaid = house.collect_mode == "prepaid"
-        rent_period = self._next_period(hid, period) if prepaid else period
+        used_period = self._previous_period(hid, period)
 
-        tenancies = [t for t in self.repo.tenancies_overlapping(hid, period.end_date, period.end_date)]
+        tenancies = list(self.repo.tenancies_overlapping(hid, period.end_date, period.end_date))
         by_room = {t.room_id: t for t in tenancies}
         vehicles = self.repo.vehicles_of(hid, [t.id for t in tenancies])
         ctx = self._context(hid, period, {t.room_id: t.people_count for t in tenancies})
@@ -451,23 +432,30 @@ class BillingService:
             if tenancy is None:
                 skipped.append(SkippedRoom(room_id=room.id, room_code=room.code, reason="Phòng trống trong kỳ"))
                 continue
-            existing = self.repo.get_monthly_invoice(hid, room.id, period.id)
+            final = self.repo.get_tenancy_invoice(hid, tenancy.id, "final")
+            if final is not None and final.status not in ("draft", "cancelled"):
+                reason = "Đã có hóa đơn cuối khi trả phòng"
+                skipped.append(SkippedRoom(room_id=room.id, room_code=room.code, reason=reason))
+                continue
+            existing = self.repo.get_monthly_invoice(hid, tenancy.id, period.id)
             if existing is not None and existing.status != "draft":
                 skipped.append(SkippedRoom(room_id=room.id, room_code=room.code, reason="Hóa đơn đã gửi"))
                 continue
+            paid = self._rent_paid_until(
+                hid, tenancy.id, period.end_date + ONE, existing.id if existing is not None else None
+            )
             end = tenancy.end_date or date.max
-            used = ib.Span(max(tenancy.start_date, period.start_date), period.end_date + ONE)
+            rent_span = ib.Span(
+                max(tenancy.start_date, period.start_date, paid or period.start_date), min(end, period.end_date + ONE)
+            )
+            used_span = ib.Span(max(tenancy.start_date, used_period.start_date), min(end, used_period.end_date + ONE))
             mine = [v for v in vehicles if v.tenancy_id == tenancy.id]
-            if prepaid:
-                # tiền phòng kỳ sau, trừ phần đã thu trước (vd hóa đơn vào ở thu một tháng từ ngày vào)
-                paid = self._rent_paid_until(
-                    hid, tenancy.id, rent_period.start_date, existing.id if existing is not None else None
-                )
-                start = max(tenancy.start_date, rent_period.start_date, paid or rent_period.start_date)
-                span = ib.Span(start, min(end, rent_period.end_date + ONE))
-                built = self._build(ctx, room, tenancy, mine, rent_period, span, period, used_span=used)
-            else:
-                built = self._build(ctx, room, tenancy, mine, rent_period, used, period)
+            built = self._build(ctx, room, tenancy, mine, period, rent_span, used_period, used_span)
+            charged = self._fee_labels_billed(hid, tenancy.id, used_period)
+            built.lines = [ln for ln in built.lines if not (ln.label in charged and "from" in (ln.meta or {}))]
+            if existing is None and not built.lines and not built.warnings:
+                skipped.append(SkippedRoom(room_id=room.id, room_code=room.code, reason="Chưa có khoản phải thu"))
+                continue
             inv = self._save_draft(
                 hid,
                 existing,
@@ -477,7 +465,7 @@ class BillingService:
                 room_id=room.id,
                 tenancy_id=tenancy.id,
                 kind="monthly",
-                due_date=self._due_date(house, issue_day),
+                due_date=None,  # tính lúc gửi
             )
             invoices.append(inv)
         self.repo.add_audit_log(
@@ -492,41 +480,26 @@ class BillingService:
         return GenerateResult(invoices=self._outs(hid, invoices, today), skipped=skipped)
 
     def move_in_invoice(self, hid: int, user_id: int, tenancy_id: int, today: date) -> InvoiceOut:
-        """Kiểu thu trước: hóa đơn lúc vào ở, thu ngay tiền phòng một tháng tính từ ngày vào (vào 9/3 thì trả
-        9/3 → 9/4). Lần thu đầu tiên sau đó chỉ thu tiền phòng những ngày còn lại của kỳ sau (10/4 → 30/4);
-        các phí khác thu sau cùng điện nước."""
+        """Hóa đơn lúc vào ở: tiền phòng của tháng vào ở, vào giữa tháng tính theo ngày (BR-15). Hạn đóng là
+        ngày vào ở. Phí cố định của tháng này thu sau, ở hóa đơn tháng kế tiếp."""
         tenancy = self.repo.get_tenancy(hid, tenancy_id)
         if tenancy is None:
             raise not_found("Không tìm thấy lượt thuê")
-        house = self.repo.get_household(hid)
-        if house.collect_mode != "prepaid":
-            raise AppError(
-                409, "Hộ thu tiền cuối kỳ: tiền phòng tháng đầu nằm trong hóa đơn kỳ, không lập hóa đơn vào ở"
-            )
         existing = self.repo.get_tenancy_invoice(hid, tenancy.id, "move_in")
         if existing is not None and existing.status != "draft":
             return self._outs(hid, [existing], today)[0]
+        house = self.repo.get_household(hid)
         period = self._period_of_day(hid, tenancy.start_date)
+        monthly = self.repo.get_monthly_invoice(hid, tenancy.id, period.id)
+        if monthly is not None and monthly.status != "cancelled":
+            if any((ln.meta or {}).get("rent") for ln in self.repo.lines_of(hid, [monthly.id])):
+                raise AppError(409, "Tiền phòng tháng vào ở đã nằm trên hóa đơn tháng, không lập thêm hóa đơn vào ở")
         room = self.repo.get_room(hid, tenancy.room_id)
         ctx = self._context(hid, None, {room.id: tenancy.people_count})
-        built = ib.Built()
-        rent = [f for f in self._fees_for_room(ctx, room, tenancy.start_date) if f.is_rent]
-        if not rent or rent[0].unit_price is None:
+        span = ib.Span(tenancy.start_date, period.end_date + ONE)
+        built = self._fixed_part(ctx, room, tenancy, [], period, span, "rent")
+        if not built.lines and not built.warnings:
             built.warnings.append("Phòng chưa có giá tiền phòng")
-        else:
-            fee = rent[0]
-            paid_to = calc.add_months(tenancy.start_date, 1) + ONE  # trả tới hết ngày này tháng sau
-            built.lines.append(
-                ib.Line(
-                    fee.fee_template_id,
-                    fee.name,
-                    1,
-                    fee.unit_price,
-                    fee.unit_price,
-                    meta={"from": tenancy.start_date.isoformat(), "to": paid_to.isoformat(), "rent": True},
-                    sort_order=fee.sort_order,
-                )
-            )
         inv = self._save_draft(
             hid,
             existing,
@@ -561,31 +534,31 @@ class BillingService:
             if mr.room_id == room_id and ctx["meters"][mr.meter_id].kind == "private"
         ]
 
-    def _move_out_previous(self, hid: int, meter, period: BillingPeriod, end: date) -> int:
-        """Chỉ số cũ khi trả phòng: chỉ số cuối kỳ trước, hoặc chỉ số trả phòng của người ở trước trong cùng kỳ."""
-        last = self.repo.last_reading_before(hid, meter.id, period)
+    def _move_out_previous(self, hid: int, meter, period: BillingPeriod, tenancy_id: int, end: date) -> int:
+        """Chỉ số cũ khi trả phòng: lần chốt đã thu của lượt thuê (kể cả khi ngày trả ghi lùi về trước lần chốt),
+        không có thì lần chốt tháng trước; hoặc chỉ số trả phòng của người ở trước."""
+        billed = self.repo.billed_reading_since(hid, meter.id, tenancy_id, period)
+        last = billed or self.repo.last_reading_before(hid, meter.id, period)
         previous = last.reading if last else meter.initial_reading
         for r in self.repo.move_out_readings_of_period(hid, period.id):
             if r.meter_id == meter.id and r.read_on < end:
                 previous = max(previous, r.reading)
         return previous
 
-    def _last_billed_day(self, hid: int, tenancy, end: date) -> date:
-        """Ngày cuối tính tiền khi trả phòng: tính hết ngày dọn đi. Riêng dọn đi đúng ngày chốt (ngày đầu kỳ mới)
-        thì coi như ở hết kỳ trước, không tính thêm ngày nào của kỳ mới."""
-        if end > tenancy.start_date and self._period_of_day(hid, end).start_date == end:
-            return end - ONE
-        return end
+    @staticmethod
+    def _last_billed_day(tenancy, end: date) -> date:
+        """BR-15: không tính ngày trả phòng, nên ngày ở cuối cùng là hôm trước."""
+        return max(end - ONE, tenancy.start_date)
 
     def final_meters(self, hid: int, tenancy_id: int, end_date: date) -> list[MeterReadingRow]:
         """Đồng hồ riêng của phòng kèm chỉ số cũ, để nhập chỉ số ngày trả phòng."""
         tenancy = self.repo.get_tenancy(hid, tenancy_id)
         if tenancy is None:
             raise not_found("Không tìm thấy lượt thuê")
-        period = self._period_of_day(hid, self._last_billed_day(hid, tenancy, end_date))
+        period = self._period_of_day(hid, self._last_billed_day(tenancy, end_date))
         ctx = self._context(hid, None, {})
         rows = [
-            self._row(m, self._move_out_previous(hid, m, period, end_date), None)
+            self._row(m, self._move_out_previous(hid, m, period, tenancy.id, end_date), None)
             for m in self._private_meters(ctx, tenancy.room_id)
         ]
         self.repo.commit()
@@ -611,8 +584,7 @@ class BillingService:
         if existing is not None and existing.status != "draft":
             raise AppError(409, "Hóa đơn cuối kỳ đã gửi; muốn sửa hãy lập bản điều chỉnh")
         house = self.repo.get_household(hid)
-        last_day = self._last_billed_day(hid, tenancy, end)
-        period = self._period_of_day(hid, last_day)
+        period = self._period_of_day(hid, self._last_billed_day(tenancy, end))
         if period.status != "open":
             raise AppError(409, "Kỳ chứa ngày trả phòng đã khóa")
         room = self.repo.get_room(hid, tenancy.room_id)
@@ -625,7 +597,7 @@ class BillingService:
             raise AppError(422, "Chỉ nhập chỉ số cho đồng hồ riêng của phòng này")
         shares = []
         for meter in private:
-            previous = self._move_out_previous(hid, meter, period, end)
+            previous = self._move_out_previous(hid, meter, period, tenancy.id, end)
             reading = given.get(meter.id)
             if reading is not None and reading < previous:
                 raise AppError(422, f"Chỉ số {meter.name} ({reading}) nhỏ hơn chỉ số cũ ({previous})")
@@ -654,40 +626,65 @@ class BillingService:
             meter_fees, shares, ib.UtilityBillInput(bill.total_amount, bill.total_kwh) if bill else None
         )
 
-        # 2. phí cố định đến ngày trả phòng, trừ phần đã thu cho kỳ này
-        span = ib.Span(max(tenancy.start_date, period.start_date), last_day + ONE)
+        # 2. tiền phòng và phí cố định đến ngày trả phòng, trừ phần đã thu; cả phí tháng trước chưa thu
         vehicles = self.repo.vehicles_of(hid, [tenancy.id])
-        due = self._fixed_part(ctx, room, tenancy, vehicles, period, span, "other")
-        # tiền phòng: bỏ phần đã thu từ hóa đơn bắt đầu trước kỳ này (vd vào ở 9/3 đã trả tới 9/4)
-        paid = self._rent_paid_until(hid, tenancy.id, period.start_date)
-        rent_span = ib.Span(max(span.start, paid or span.start), span.end)
-        rent_due = self._fixed_part(ctx, room, tenancy, [], period, rent_span, "rent")
-        due = ib.Built(lines=rent_due.lines + due.lines, warnings=rent_due.warnings + due.warnings)
-        billed: dict[str, int] = {}
-        for inv in self.repo.invoices_of_tenancy(hid, tenancy.id):
-            if inv.kind not in ("monthly", "move_in") or inv.status == "draft":
-                continue
-            for ln in self.repo.lines_of(hid, [inv.id]):
-                frm = (ln.meta or {}).get("from")
-                if frm and period.start_date.isoformat() <= frm <= period.end_date.isoformat():
+        billed_lines = self._billed_lines(hid, tenancy.id)
+        refund_rent = credit_unused and house.prepaid_refund_mode == "refund_by_days"
+        lines, warnings = [], []
+        months = [(period, True)]
+        previous_period = self._previous_period(hid, period)
+        if tenancy.start_date <= previous_period.end_date:
+            months.insert(0, (previous_period, False))
+        # tháng sau ngày ở cuối mà hóa đơn đã gửi (vd trả ngày 1 sau khi đã thu tiền phòng tháng đó): hoàn lại
+        later = sorted(
+            {
+                (ln.meta["from"][:4], ln.meta["from"][5:7])
+                for ln in billed_lines
+                if ln.meta and ln.meta.get("from", "") > period.end_date.isoformat()
+            }
+        )
+        months += [(self.get_or_create_period(hid, int(y), int(m)), True) for y, m in later]
+        for month_period, with_rent in months:
+            span = ib.Span(max(tenancy.start_date, month_period.start_date), min(end, month_period.end_date + ONE))
+            due = self._fixed_part(ctx, room, tenancy, vehicles, month_period, span, "other")
+            if with_rent:
+                # tiền phòng: bỏ phần đã thu từ hóa đơn bắt đầu trước tháng này
+                paid = self._rent_paid_until(hid, tenancy.id, month_period.start_date)
+                rent_span = ib.Span(max(span.start, paid or span.start), span.end)
+                rent = self._fixed_part(ctx, room, tenancy, [], month_period, rent_span, "rent")
+                due = ib.Built(lines=rent.lines + due.lines, warnings=rent.warnings + due.warnings)
+            suffix = "" if month_period.id == period.id else f" (tháng {month_period.month}/{month_period.year})"
+            if house.rounding == "line":  # phần đã thu đã làm tròn, làm tròn cùng cách rồi mới trừ
+                ib.round_lines(due.lines)
+            billed: dict[str, int] = {}
+            rent_labels = set()
+            first, last = month_period.start_date.isoformat(), month_period.end_date.isoformat()
+            for ln in billed_lines:
+                meta = ln.meta or {}
+                if meta.get("from") and first <= meta["from"] <= last and (with_rent or not meta.get("rent")):
                     billed[ln.label] = billed.get(ln.label, 0) + ln.amount
-        lines = []
-        for ln in due.lines:
-            diff = ln.amount - billed.pop(ln.label, 0)
-            if diff != 0:
+                    if meta.get("rent"):
+                        rent_labels.add(ln.label)
+            for ln in due.lines:
+                diff = ln.amount - billed.pop(ln.label, 0)
+                if diff == 0:
+                    continue
                 ln.amount = diff
                 if diff < 0:
-                    if not credit_unused:  # mất cọc: không trả lại tiền đã thu trước cho ngày chưa ở
+                    is_rent = bool((ln.meta or {}).get("rent"))
+                    if not (refund_rent if is_rent else credit_unused):
                         continue
                     ln.label = f"{ln.label} (trả lại ngày chưa ở)"
+                ln.label += suffix
                 lines.append(ln)
-        for label, amount in billed.items():  # khoản đã thu trước mà nay không còn (vd đã gỡ xe)
-            if credit_unused:
-                lines.append(ib.Line(None, f"{label} (trả lại)", 1, -amount, -amount))
+            for label, amount in billed.items():  # khoản đã thu trước mà nay không còn (vd đã gỡ xe)
+                if refund_rent if label in rent_labels else credit_unused:
+                    lines.append(ib.Line(None, f"{label} (trả lại){suffix}", 1, -amount, -amount))
+            warnings += due.warnings
         fee = house.move_out_cleaning_fee or 0
         if fee > 0 and not data.cleaning_waived:  # phí vệ sinh khi trả phòng, cài theo hộ
             lines.append(ib.Line(None, CLEANING_LABEL, 1, fee, fee, sort_order=900))
-        built = ib.Built(lines=lines + meters_part.lines, warnings=due.warnings + meters_part.warnings)
+        built = ib.Built(lines=lines + meters_part.lines, warnings=warnings + meters_part.warnings)
         inv = self._save_draft(
             hid,
             existing,
@@ -697,7 +694,7 @@ class BillingService:
             room_id=room.id,
             tenancy_id=tenancy.id,
             kind="final",
-            due_date=end,
+            due_date=None,  # tính lúc gửi
         )
         self.repo.add_audit_log(
             hid,
@@ -772,6 +769,8 @@ class BillingService:
     def _send(self, hid: int, user_id: int, inv, now: datetime) -> None:
         inv.status = "sent"
         inv.sent_at = now
+        if inv.due_date is None:
+            inv.due_date = calc.due_date(now.astimezone(VN_TZ).date(), self.repo.get_household(hid).due_days)
         self.repo.add_audit_log(
             hid,
             user_id,
@@ -834,7 +833,7 @@ class BillingService:
             tenancy_id=original.tenancy_id,
             kind="adjustment",
             adjusts_invoice_id=original.id,
-            due_date=original.due_date,
+            due_date=None,  # tính lúc gửi
             note=note,
         )
         self.repo.add_audit_log(

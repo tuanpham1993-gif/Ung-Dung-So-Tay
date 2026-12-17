@@ -24,8 +24,6 @@ import { MoneyField } from "./MoneyField";
 type Props = { household: Household; rooms: Room[]; vehicles: VehicleType[]; onBack: () => void; onDone: () => void };
 
 const DAY_FIELDS = [
-  ["closing_day", "Ngày chốt số điện nước"],
-  ["due_day", "Hạn đóng tiền (ngày trong tháng)"],
   ["reminder_day", "Ngày nhắc đóng tiền"],
   ["utility_bill_reminder_day", "Ngày nhắc nhập hóa đơn điện lực"],
 ] as const;
@@ -34,8 +32,7 @@ const toNum = (v: string): number | null => (v === "" ? null : Number(v));
 
 export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props) {
   const [form, setForm] = useState({
-    closing_day: String(household.closing_day ?? ""),
-    due_day: String(household.due_day ?? ""),
+    due_days: String(household.due_days ?? "3"),
     reminder_day: String(household.reminder_day ?? ""),
     utility_bill_reminder_day: String(household.utility_bill_reminder_day ?? ""),
     refund_notice_days: String(household.refund_notice_days ?? ""),
@@ -43,7 +40,7 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
     move_out_cleaning_fee: household.move_out_cleaning_fee ? String(household.move_out_cleaning_fee) : "",
     no_notice_penalty_percent: String(household.no_notice_penalty_percent ?? ""),
     justified_exit_fee: household.justified_exit_fee ? String(household.justified_exit_fee) : "",
-    collect_mode: household.collect_mode,
+    prepaid_refund_mode: household.prepaid_refund_mode,
     rounding: household.rounding,
     utility_variance_mode: household.utility_variance_mode,
     bank_code: household.bank_code ?? "",
@@ -75,8 +72,7 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
   const save = () =>
     run(async () => {
       const patch: HouseholdPatch = {
-        closing_day: toNum(form.closing_day),
-        due_day: toNum(form.due_day),
+        due_days: toNum(form.due_days),
         reminder_day: toNum(form.reminder_day),
         utility_bill_reminder_day: toNum(form.utility_bill_reminder_day),
         refund_notice_days: toNum(form.refund_notice_days),
@@ -84,7 +80,7 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
         move_out_cleaning_fee: Number(form.move_out_cleaning_fee || 0),
         no_notice_penalty_percent: toNum(form.no_notice_penalty_percent),
         justified_exit_fee: Number(form.justified_exit_fee || 0),
-        collect_mode: form.collect_mode,
+        prepaid_refund_mode: form.prepaid_refund_mode,
         rounding: form.rounding,
         utility_variance_mode: form.utility_variance_mode,
         bank_code: form.bank_code.trim() || null,
@@ -139,6 +135,11 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
     <section className="stack">
       <h2 className="page-title">Chu kỳ thu tiền</h2>
       <p className="text-muted">Mọi ô ở bước này đều không bắt buộc, bạn có thể để trống và cài sau. Ngày: gõ số hoặc bấm Lịch để chọn.</p>
+      <p className="text-muted">
+        Tiền phòng thu trước theo tháng; điện nước, wifi, rác, giữ xe thu sau. Ngày chốt số được ghi ở lần nhập chỉ số
+        đầu tiên.
+      </p>
+      {numField("due_days", "Hạn đóng: mấy ngày sau khi gửi hóa đơn", "Ví dụ 3: gửi ngày 10/4 thì hạn 13/4. Tối đa 60.")}
       <div className={styles.row}>
         {DAY_FIELDS.map(([k, label]) => (
           <DayField key={k} label={label} value={form[k]} onChange={(v) => set(k, v)} optional />
@@ -146,22 +147,22 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
       </div>
 
       <label className="field">
-        <span className="field-label">Kiểu thu tiền</span>
+        <span className="field-label">Trả phòng giữa tháng: tiền phòng đã thu cho những ngày chưa ở</span>
         <select
           className={styles.select}
-          value={form.collect_mode}
-          onChange={(e) => set("collect_mode", e.target.value)}
+          value={form.prepaid_refund_mode}
+          onChange={(e) => set("prepaid_refund_mode", e.target.value)}
         >
-          <option value="postpaid">Thu tất cả cuối kỳ</option>
-          <option value="prepaid">Tiền phòng thu trước; điện nước, wifi, rác, xe thu sau</option>
+          <option value="refund_by_days">Hoàn lại theo ngày chưa ở</option>
+          <option value="no_refund">Không hoàn</option>
         </select>
       </label>
       <label className="field">
         <span className="field-label">Làm tròn</span>
         <select className={styles.select} value={form.rounding} onChange={(e) => set("rounding", e.target.value)}>
           <option value="none">Không làm tròn</option>
-          <option value="thousand">Làm tròn tổng hóa đơn đến 1.000đ</option>
-          <option value="line_thousand">Làm tròn từng dòng đến 1.000đ (vd 52.500 → 53.000)</option>
+          <option value="total">Làm tròn tổng hóa đơn đến 1.000đ</option>
+          <option value="line">Làm tròn từng dòng đến 1.000đ (vd 52.500 → 53.000)</option>
         </select>
       </label>
       <label className="field">

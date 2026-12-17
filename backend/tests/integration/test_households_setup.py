@@ -19,8 +19,12 @@ def structure_two_levels():
 def test_cai_dat_chu_ky_khong_co_gia_tri_mac_dinh_cua_nha_nao(pg_client, new_owner):
     h, _ = new_owner()
     s = pg_client.get(BASE, headers=h).json()
-    assert s["closing_day"] is None and s["due_day"] is None and s["refund_notice_days"] is None
-    assert s["collect_mode"] == "postpaid" and s["rounding"] == "none" and s["utility_variance_mode"] == "owner_bears"
+    assert s["closing_day"] is None and s["due_days"] is None and s["refund_notice_days"] is None
+    assert (
+        s["prepaid_refund_mode"] == "refund_by_days"
+        and s["rounding"] == "none"
+        and s["utility_variance_mode"] == "owner_bears"
+    )
     assert s["setup_completed"] is False
 
 
@@ -31,11 +35,11 @@ def test_sua_chu_ky_va_dieu_kien_hoan_coc(pg_client, new_owner, engine):
         headers=h,
         json={
             "closing_day": 5,
-            "due_day": 10,
+            "due_days": 3,
             "reminder_day": 8,
             "utility_bill_reminder_day": 28,
-            "rounding": "thousand",
-            "collect_mode": "prepaid",
+            "rounding": "total",
+            "prepaid_refund_mode": "no_refund",
             "refund_notice_days": 30,
             "refund_min_stay_months": 6,
             "electricity_max_unit_price": 4000,
@@ -46,7 +50,7 @@ def test_sua_chu_ky_va_dieu_kien_hoan_coc(pg_client, new_owner, engine):
     )
     assert res.status_code == 200, res.text
     body = res.json()
-    assert (body["closing_day"], body["refund_notice_days"], body["rounding"]) == (5, 30, "thousand")
+    assert (body["closing_day"], body["refund_notice_days"], body["rounding"]) == (5, 30, "total")
     # xóa một giá trị bằng null
     assert pg_client.patch(BASE, headers=h, json={"reminder_day": None}).json()["reminder_day"] is None
 
@@ -55,6 +59,7 @@ def test_gia_tri_khong_hop_le_bi_tu_choi(pg_client, new_owner):
     h, _ = new_owner()
     assert pg_client.patch(BASE, headers=h, json={"closing_day": 32}).status_code == 422
     assert pg_client.patch(BASE, headers=h, json={"rounding": "bat-ky"}).status_code == 422
+    assert pg_client.patch(BASE, headers=h, json={"due_days": 61}).status_code == 422
     assert pg_client.patch(BASE, headers=h, json={"name": None}).status_code == 422
 
 

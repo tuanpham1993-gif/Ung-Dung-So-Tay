@@ -1,10 +1,14 @@
-"""Lập, xem, gửi, điều chỉnh hóa đơn tháng trên nhà mẫu (FR-ROOM-04, BR-03, BR-04, BR-08, BR-14, BR-15, BR-21).
+"""Lập, xem, gửi, điều chỉnh hóa đơn tháng trên nhà mẫu (FR-ROOM-04, BR-03, BR-04, BR-08, BR-11, BR-15, BR-21).
 
-Nhà mẫu + cài như nhà anh Tuấn: chốt ngày 3, thu trước. Kỳ 11/2026 = 03/11 → 02/12, lập ngày 03/12.
+Nhà mẫu, hạn đóng 3 ngày sau khi gửi, chốt số ngày 3. Hóa đơn tháng 11/2026 gồm tiền phòng tháng 11,
+phí cố định tháng 10 và điện nước chốt ngày 03/11.
 """
 
 import time
+from datetime import date, timedelta
 
+from app.core.clock import today_vn
+from app.models import InvoiceLine, Tenancy
 from scripts.seed_nha_mau import seed_nha_mau
 from tests.integration.conftest import bearer
 from tests.integration.test_seed_va_xem_truoc import login, rooms_of
@@ -15,11 +19,11 @@ T = "/api/v1/tenancies"
 NOV = f"{B}/periods/2026/11"
 
 
-def setup(c, session_factory, collect_mode="prepaid", **settings):
+def setup(c, session_factory, **settings):
     with session_factory() as db:
         hid = seed_nha_mau(db)
     h = login(c, "0900000001")
-    c.patch(H, headers=h, json={"closing_day": 3, "due_day": 10, "collect_mode": collect_mode, **settings})
+    assert c.patch(H, headers=h, json={"closing_day": 3, **settings}).status_code == 200
     rooms = rooms_of(c, h)
     moto = next(v for v in c.get(f"{H}/vehicle-types", headers=h).json() if v["name"] == "Xe máy")
     tenancies = {}
@@ -33,7 +37,7 @@ def setup(c, session_factory, collect_mode="prepaid", **settings):
     return h, hid, rooms, tenancies
 
 
-def enter_readings(c, h, period_url=NOV, skip=()):
+def enter_readings(c, h, period_url=NOV, skip=(), read_on="2026-11-03"):
     for row in c.get(f"{period_url}/readings", headers=h).json():
         if row["meter_name"] in skip:
             continue
@@ -41,7 +45,7 @@ def enter_readings(c, h, period_url=NOV, skip=()):
         res = c.put(
             f"{period_url}/readings/{row['meter_id']}",
             headers=h,
-            json={"reading": row["previous_reading"] + usage, "read_on": "2026-12-03"},
+            json={"reading": row["previous_reading"] + usage, "read_on": read_on},
         )
         assert res.status_code == 200, res.text
 
@@ -64,7 +68,9 @@ def test_nghiem_thu_hoa_don_P3_ra_3692000(pg_client, session_factory):
     assert p3["total"] == 3_692_000 and p3["warnings"] == [] and p3["status"] == "draft"
     lines = {ln["label"]: ln["amount"] for ln in p3["lines"]}
     assert lines["Tiền phòng"] == 2_800_000 and lines["Điện"] == 322_000 and lines["Giữ xe – Xe máy"] == 400_000
-    assert p3["due_date"] == "2026-12-10"
+    assert p3["due_date"] is None  # hạn đóng tính từ ngày gửi
+    sent = pg_client.post(f"{B}/invoices/{p3['id']}/send", headers=h).json()
+    assert sent["due_date"] == (today_vn() + timedelta(days=3)).isoformat()
 
 
 def test_bam_lap_lai_khong_sinh_trung_va_cap_nhat_nhap(pg_client, session_factory):
@@ -97,7 +103,7 @@ def test_da_gui_thi_khong_lap_lai_va_khong_sua_chi_so(pg_client, session_factory
     assert "P3" in [s["room_code"] for s in again["skipped"]]
     row = pg_client.get(f"{NOV}/readings", headers=h).json()[0]
     res = pg_client.put(
-        f"{NOV}/readings/{row['meter_id']}", headers=h, json={"reading": row["reading"] + 1, "read_on": "2026-12-03"}
+        f"{NOV}/readings/{row['meter_id']}", headers=h, json={"reading": row["reading"] + 1, "read_on": "2026-11-03"}
     )
     assert res.status_code == 409  # BR-03
 
@@ -130,36 +136,24 @@ def test_dieu_chinh_hoa_don_da_gui_va_no_con_lai(pg_client, session_factory):
         assert BillingService(BillingRepository(db)).get_outstanding_by_tenancy(hid, tenancies["P3"]["id"]) == 3_642_000
 
 
-def test_thu_cuoi_ky_vao_giua_ky_tinh_theo_ngay(pg_client, session_factory):
-    h, _, rooms, tenancies = setup(pg_client, session_factory, collect_mode="postpaid")
-    # P3 đổi người: người mới vào ngày 20/11, kỳ 03/11 → 02/12 có 30 ngày, ở 13 ngày
+def test_vao_giua_thang_chua_co_hoa_don_vao_o_thi_tinh_theo_ngay(pg_client, session_factory):
+    h, _, _, tenancies = setup(pg_client, session_factory)
     with session_factory() as db:
-        from app.models import Tenancy
-
-        db.get(Tenancy, tenancies["P3"]["id"]).start_date = __import__("datetime").date(2026, 11, 20)
+        db.get(Tenancy, tenancies["P3"]["id"]).start_date = date(2026, 11, 20)
         db.commit()
     enter_readings(pg_client, h)
     p3 = by_room(pg_client.post(f"{NOV}/invoices/generate", headers=h).json())["P3"]
     rent = next(ln for ln in p3["lines"] if ln["label"] == "Tiền phòng")
-    assert (rent["days"], rent["period_days"], rent["amount"]) == (13, 30, 1_213_333)
+    assert (rent["days"], rent["period_days"], rent["amount"]) == (11, 30, 1_026_667)  # 20/11 → 30/11
+    assert "Wifi" not in [ln["label"] for ln in p3["lines"]]  # tháng 10 chưa ở
 
 
-def test_vao_o_dong_mot_thang_lan_thu_dau_thu_phan_con_lai(pg_client, session_factory):
-    """Như sổ của nhà anh Tuấn (chị Linh): chốt ngày 1, vào ở 9/3, đóng ngay một tháng (9/3 → 9/4);
-    ngày 1/4 thu tiền phòng 21 ngày còn lại của tháng 4 (10/4 → 30/4), còn rác, wifi, xe thu cho tháng 3 đã ở."""
+def test_vao_o_dong_tien_phong_toi_het_thang_phi_thu_thang_sau(pg_client, session_factory):
+    """BA 1.1: vào ở 9/3 đóng tiền phòng 9/3 → 31/3; tháng 4 đóng tiền phòng tháng 4 và phí cố định tháng 3."""
     h, _, rooms, _ = setup(pg_client, session_factory)
-    pg_client.patch(H, headers=h, json={"closing_day": 1})
-    new = pg_client.post(
-        T,
-        headers=h,
-        json={"room_id": rooms["P8"]["id"], "display_name": "x", "start_date": "2026-03-09"},
-    )
-    assert new.status_code == 400  # P8 là phòng người nhà
-    from app.models import Tenancy
-
     with session_factory() as db:
         t = db.query(Tenancy).filter(Tenancy.room_id == rooms["P1"]["id"]).one()
-        t.start_date, t.end_date = __import__("datetime").date(2026, 1, 1), __import__("datetime").date(2026, 3, 1)
+        t.start_date, t.end_date = date(2026, 1, 1), date(2026, 3, 1)
         db.commit()
     tid = pg_client.post(
         T, headers=h, json={"room_id": rooms["P1"]["id"], "display_name": "Linh", "start_date": "2026-03-09"}
@@ -167,15 +161,17 @@ def test_vao_o_dong_mot_thang_lan_thu_dau_thu_phan_con_lai(pg_client, session_fa
     res = pg_client.post(f"{B}/tenancies/{tid}/move-in-invoice", headers=h)
     assert res.status_code == 200, res.text
     lines = res.json()["lines"]
-    assert [(ln["label"], ln["amount"]) for ln in lines] == [("Tiền phòng", 2_000_000)]  # đúng một tháng
+    assert [(ln["label"], ln["amount"]) for ln in lines] == [("Tiền phòng", 1_483_871)]  # 2.000.000 × 23 ÷ 31
+    assert res.json()["due_date"] == "2026-03-09"
     again = pg_client.post(f"{B}/tenancies/{tid}/move-in-invoice", headers=h)
     assert again.json()["id"] == res.json()["id"]
 
     mar = by_room(pg_client.post(f"{B}/periods/2026/3/invoices/generate", headers=h).json())["P1"]
-    a = {ln["label"]: ln for ln in mar["lines"]}
-    assert (a["Tiền phòng"]["days"], a["Tiền phòng"]["period_days"]) == (21, 30)
-    assert a["Tiền phòng"]["amount"] == 1_400_000  # 2.000.000 × 21 ÷ 30
-    assert a["Wifi"]["days"] == 23 and a["Wifi"]["period_days"] == 31  # wifi thu sau: 9/3 → 31/3
+    assert not [ln for ln in mar["lines"] if ln["label"] in ("Tiền phòng", "Wifi")]
+    apr = by_room(pg_client.post(f"{B}/periods/2026/4/invoices/generate", headers=h).json())["P1"]
+    a = {ln["label"]: ln for ln in apr["lines"]}
+    assert a["Tiền phòng"]["amount"] == 2_000_000
+    assert (a["Wifi"]["days"], a["Wifi"]["period_days"]) == (23, 31)
 
 
 def test_chenh_lech_dien(pg_client, session_factory):
@@ -213,8 +209,33 @@ def test_ho_khac_va_nguoi_chi_xem(pg_client, session_factory, new_owner):
 
 
 def test_lam_tron_tung_dong_1000d(pg_client, session_factory):
-    h, _, _, _ = setup(pg_client, session_factory, rounding="line_thousand")
+    h, _, _, _ = setup(pg_client, session_factory, rounding="line")
     enter_readings(pg_client, h)
     invoices = pg_client.post(f"{NOV}/invoices/generate", headers=h).json()["invoices"]
     assert invoices and all(ln["amount"] % 1000 == 0 for inv in invoices for ln in inv["lines"])
     assert all(inv["rounding_adjustment"] == 0 for inv in invoices)
+
+
+def test_tien_phong_da_tren_hoa_don_thang_thi_khong_lap_hoa_don_vao_o(pg_client, session_factory):
+    h, _, _, tenancies = setup(pg_client, session_factory)
+    with session_factory() as db:
+        db.get(Tenancy, tenancies["P3"]["id"]).start_date = date(2026, 11, 20)
+        db.commit()
+    pg_client.post(f"{NOV}/invoices/generate", headers=h)
+    res = pg_client.post(f"{B}/tenancies/{tenancies['P3']['id']}/move-in-invoice", headers=h)
+    assert res.status_code == 409 and "hóa đơn tháng" in res.json()["detail"]
+
+
+def test_phi_co_dinh_da_gui_thi_khong_thu_lai(pg_client, session_factory):
+    """Dữ liệu cách cũ: hóa đơn tháng 11 đã gồm wifi của tháng 11, hóa đơn tháng 12 không thu lại."""
+    h, _, _, _ = setup(pg_client, session_factory)
+    enter_readings(pg_client, h)
+    p3 = by_room(pg_client.post(f"{NOV}/invoices/generate", headers=h).json())["P3"]
+    pg_client.post(f"{B}/invoices/{p3['id']}/send", headers=h)
+    with session_factory() as db:
+        wifi = db.query(InvoiceLine).filter_by(invoice_id=p3["id"], label="Wifi").one()
+        wifi.meta = {**wifi.meta, "from": "2026-11-01", "to": "2026-12-01"}
+        db.commit()
+    dec = by_room(pg_client.post(f"{B}/periods/2026/12/invoices/generate", headers=h).json())["P3"]
+    labels = [ln["label"] for ln in dec["lines"]]
+    assert "Wifi" not in labels and "Tiền phòng" in labels

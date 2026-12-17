@@ -1,6 +1,8 @@
 """Nút Đã thu, hủy lần thu, bảng thu của kỳ trên nhà mẫu (F08 FR-ROOM-06, F07 FR-ROOM-01, NFR-07)."""
 
-from app.models import AuditLog
+from datetime import date
+
+from app.models import AuditLog, Invoice
 from tests.integration.conftest import bearer
 from tests.integration.test_hoa_don_thang import NOV, B, by_room, enter_readings, setup
 
@@ -83,6 +85,9 @@ def test_huy_lan_thu_phai_co_ly_do_va_tinh_lai(pg_client, session_factory):
 def test_bang_thu_cua_ky(pg_client, session_factory):
     h, _, p3, _ = sent_p3(pg_client, session_factory)
     pay(pg_client, h, p3["id"], amount=692_000)
+    with session_factory() as db:  # cho hóa đơn đã quá hạn
+        db.get(Invoice, p3["id"]).due_date = date(2026, 11, 10)
+        db.commit()
     res = pg_client.get(f"{NOV}/collection", headers=h)
     assert res.status_code == 200, res.text
     body = res.json()
@@ -90,7 +95,7 @@ def test_bang_thu_cua_ky(pg_client, session_factory):
     rooms = {r["room_code"]: r for g in body["groups"] for r in g["rooms"]}
     p3_row = rooms["P3"]["tenants"][0]
     assert p3_row["tenant_name"] == "Khách P3" and p3_row["owed"] == 3_000_000
-    assert p3_row["status"] == "overdue"  # hạn 10/12 đã qua
+    assert p3_row["status"] == "overdue"  # hạn 10/11 đã qua
     assert rooms["P1"]["tenants"][0]["status"] == "draft"
     assert rooms["P8"]["room_type"] == "family" and rooms["P8"]["tenants"] == []
     names = [g["name"] for g in body["groups"]]

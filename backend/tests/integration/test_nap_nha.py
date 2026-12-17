@@ -16,7 +16,7 @@ def du_lieu():
         "ten_nha": "Nhà thử",
         "ngay_chot": 3,
         "kieu_thu": "prepaid",
-        "lam_tron": "line_thousand",
+        "lam_tron": "line_thousand",  # tên cũ, vẫn nạp được
         "hoan_coc": {
             "bao_truoc_ngay": 30,
             "o_toi_thieu_thang": 6,
@@ -55,7 +55,7 @@ def test_nap_nha_tu_file(pg_client, session_factory):
     token = pg_client.post("/api/v1/auth/login", json={"login": "0911000111", "password": PW}).json()
     h = bearer(token["access_token"])
     house = pg_client.get(H, headers=h).json()
-    assert (house["closing_day"], house["collect_mode"], house["rounding"]) == (3, "prepaid", "line_thousand")
+    assert (house["closing_day"], house["rounding"]) == (3, "line")
     assert (house["no_notice_penalty_percent"], house["justified_exit_fee"]) == (50, 200_000)
     assert house["setup_completed"] is True
 

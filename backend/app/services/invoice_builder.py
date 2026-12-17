@@ -34,7 +34,7 @@ class FeeInput:
     prorate: bool
     unit_price: int | None  # None: chưa có giá hiệu lực ở kỳ này
     sort_order: int = 0
-    is_rent: bool = False  # tiền phòng: khoản duy nhất thu trước khi hộ chọn kiểu thu trước
+    is_rent: bool = False  # tiền phòng: khoản duy nhất thu trước (BA §5.6)
 
 
 @dataclass(frozen=True)
@@ -206,10 +206,10 @@ def round_lines(lines: list[Line]) -> None:
 
 
 def totals(lines: list[Line], rounding: str) -> tuple[int, int, int]:
-    """(tổng các dòng, phần làm tròn, tổng phải trả). "thousand": làm tròn tổng đến 1.000đ (BR-18);
-    "line_thousand": các dòng đã làm tròn bằng round_lines nên tổng không làm tròn thêm."""
+    """(tổng các dòng, phần làm tròn, tổng phải trả). "total": làm tròn tổng đến 1.000đ (BR-18);
+    "line": các dòng đã làm tròn bằng round_lines nên tổng không làm tròn thêm."""
     subtotal = sum(line.amount for line in lines)
-    total = round_to_thousand(subtotal) if rounding == "thousand" else subtotal
+    total = round_to_thousand(subtotal) if rounding == "total" else subtotal
     return subtotal, total - subtotal, total
 
 

@@ -6,7 +6,7 @@ File dữ liệu là của từng nhà: KHÔNG commit vào repo. Ô để null =
 
 Dạng file (mọi số tiền là đồng):
 {
-  "ten_nha": "...", "ngay_chot": 3, "kieu_thu": "prepaid", "lam_tron": "line_thousand",
+  "ten_nha": "...", "ngay_chot": 3, "han_dong_ngay": 3, "lam_tron": "line",
   "hoan_coc": {"bao_truoc_ngay": 30, "o_toi_thieu_thang": 6, "bao_tre_tru_phan_tram": 50,
                "phi_ly_do_chinh_dang": 200000, "phi_ve_sinh": 200000},
   "don_gia": {"dien_moi_so": 3500, "nuoc_moi_khoi": 20000, "xe_moi_chiec": 50000,
@@ -51,6 +51,8 @@ from app.services.auth_service import AuthService
 from app.services.fees_service import FeesService
 from app.services.households_service import HouseholdsService
 from app.services.meters_service import MetersService
+
+OLD_ROUNDING = {"thousand": "total", "line_thousand": "line"}
 
 
 @dataclass
@@ -101,8 +103,9 @@ def nap_nha(db: Session, data: dict, phone: str, password: str, start: date | No
     hc = data.get("hoan_coc") or {}
     settings = {
         "closing_day": data.get("ngay_chot"),
-        "collect_mode": data.get("kieu_thu"),
-        "rounding": data.get("lam_tron"),
+        "due_days": data.get("han_dong_ngay"),
+        # file cũ dùng tên cách làm tròn trước bản 1.1
+        "rounding": OLD_ROUNDING.get(data.get("lam_tron"), data.get("lam_tron")),
         "refund_notice_days": hc.get("bao_truoc_ngay"),
         "refund_min_stay_months": hc.get("o_toi_thieu_thang"),
         "no_notice_penalty_percent": hc.get("bao_tre_tru_phan_tram"),

@@ -50,7 +50,7 @@ def test_tinh_theo_ngay_vao_ngay_16_thang_31_ngay():
     line = built.lines[0]
     assert (line.amount, line.days, line.period_days) == (1_032_258, 16, 31)
     assert b.totals(built.lines, "none")[2] == 1_032_258
-    assert b.totals(built.lines, "thousand") == (1_032_258, -258, 1_032_000)
+    assert b.totals(built.lines, "total") == (1_032_258, -258, 1_032_000)
 
 
 def test_khoan_tat_tinh_theo_ngay_thi_tinh_tron_thang():
@@ -122,4 +122,10 @@ def test_lam_tron_tung_dong_nua_len():
     ]
     b.round_lines(lines)
     assert [ln.amount for ln in lines] == [53_000, 40_000, 66_000]
-    assert b.totals(lines, "line_thousand") == (159_000, 0, 159_000)
+    assert b.totals(lines, "line") == (159_000, 0, 159_000)
+
+
+def test_lam_tron_tong_nua_len():
+    lines = [b.Line(None, "Điện", 71, 3_500, 248_500)]
+    assert b.totals(lines, "total") == (248_500, 500, 249_000)
+    assert b.totals(lines, "none") == (248_500, 0, 248_500)

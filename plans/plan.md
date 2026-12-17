@@ -48,7 +48,6 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 - 17/12/2026: develop đã có luồng mới sau đăng nhập (trang chủ 2 sổ, đăng ký nhà 3 bước, PR #21–#24). Đang làm: F08 thu tiền mặt + bảng thu của kỳ (FR-ROOM-01). Còn của F08: VietQR, webhook.
 
 ## Vấn đề còn mở
-- Kỳ tính tiền chạy theo ngày chốt của hộ (F07, đã chốt 16/12/2026), khác ví dụ tháng lịch trong BA mục 5.6; cần cập nhật BA cho khớp.
 - `require_room_access` trong `backend/app/api/deps.py` vẫn là `NotImplementedError`; cần làm cùng F03 trước khi có trang người thuê (F09).
 - Trang chưa có API thật đang trả 404 (F13, 16/12/2026), làm thật ở tính năng ghi trong ngoặc: `/chu-nha/tra-phong` (F03); `/chu-nha/chi-tieu`, `/nguoi-thue/chi-tieu` (F04); `/chu-nha/bao-cao` (F05); `/nguoi-thue/hoa-don` (F09); `/chu-nha/thong-bao` (F10); `/chu-nha/goi` (F11); `/chu-nha/thiet-lap/nha-nguyen-can`, `/chu-nha/thiet-lap/chung-cu-mini` (F02, kiểu nhà làm sau). `/nguoi-thue` và `/quan-tri` là trang tài khoản tối giản (lời chào, đổi mật khẩu) cho đến F09, F12. Bản demo dữ liệu giả cũ đã xóa, xem lại trong lịch sử git (commit `b2464f5`).
 - Trang 404 nằm trong khu đã đăng nhập (`/chu-nha/...`) trả mã HTTP 200 kèm `noindex` vì layout kiểm tra đăng nhập ở trình duyệt (Next.js stream trước khi biết 404). Không ảnh hưởng người dùng; app riêng tư nên không cần sửa.
@@ -57,7 +56,7 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 - Đề xuất: thêm trường `code` (mã lỗi máy đọc được, ví dụ `PHONG_DANG_CO_NGUOI`) vào phản hồi lỗi của `AppError`, để giao diện xử lý từng lỗi mà không dựa vào câu chữ. Cần chủ dự án duyệt.
 - Tên tiếng Anh của app: **NestBook** (chốt 16/12/2026); trong app vẫn hiện "Sổ tay Nhà mình". Con giáp mới có hình vẽ cho năm Mùi (dê), các năm khác còn emoji.
 - FR-ROOM-01 (F07, 17/12/2026, chờ chốt): hóa đơn cuối kỳ có cộng vào tổng phải thu của kỳ không (đề xuất: không, vì tất toán bằng cọc); màn tình hình thu tiền đặt ở `/chu-nha/thanh-toan` hay trong "Phòng và người thuê".
-- F07 chuyển sang bản 1.1 (17/12/2026, chờ duyệt): kỳ theo ngày chốt và "kiểu thu" bị thay bằng tháng lịch + hóa đơn tổng; migration 0009 gán lại chỉ số theo tháng có thể lỗi trên dữ liệu dev cũ; phí wifi/rác/xe thu trước theo BA 1.1 khác sổ thật 16/12 – chờ chốt. Mục "Kỳ tính tiền chạy theo ngày chốt" ở trên sẽ hết hiệu lực khi PR này gộp.
+- F07 bản 1.1: PR 1 (tháng lịch, hạn đóng) xong. Đến khi PR 2 gộp: lần chốt trong tháng vào ở vẫn thu điện nước; trả phòng không tự hủy hóa đơn tháng còn nháp (đừng gửi nháp đó); người mới vào có thể phải trả điện của người cũ nếu người cũ trả phòng sau ngày chốt. Giao diện chưa có chỗ sửa ngày chốt (BR-27, làm ở PR 3). Chưa thử `downgrade` của migration `0010` (lệnh bị chặn trong phiên AI).
 
 ## Nhật ký
 - 2026-12-16: Bộ nhận diện: logo ngôi nhà ôm cuốn sổ, biểu tượng PWA tách bản thường và maskable, apple-touch-icon, favicon bản gọn, hình con dê Đinh Mùi 2027 cho lời chúc Tết. Tên tiếng Anh NestBook.

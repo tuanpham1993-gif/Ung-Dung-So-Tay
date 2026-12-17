@@ -66,6 +66,7 @@ def seed_nha_mau(db: Session, phone: str = "0900000001") -> int:
             utility_bill_reminder_day=28,
             refund_notice_days=30,
             refund_min_stay_months=6,
+            due_days=3,
             rounding="none",
             utility_variance_mode="owner_bears",
         ),
@@ -143,7 +144,7 @@ def seed_day_tro(db: Session, phone: str = "0900000002") -> int:
     s.houses.update_settings(
         s.hid,
         s.user_id,
-        HouseholdUpdate(closing_day=1, due_day=5, reminder_day=3, rounding="thousand", collect_mode="prepaid"),
+        HouseholdUpdate(closing_day=1, due_days=5, reminder_day=3, rounding="total"),
     )
     s.houses.bulk_structure(
         s.hid,

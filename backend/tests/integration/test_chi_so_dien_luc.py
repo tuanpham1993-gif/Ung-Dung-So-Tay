@@ -1,4 +1,4 @@
-"""Kỳ theo ngày chốt, nhập chỉ số (BR-01), hóa đơn điện lực (BR-14) trên Postgres thật."""
+"""Kỳ theo tháng lịch, nhập chỉ số (BR-01), hóa đơn điện lực (BR-14) trên Postgres thật."""
 
 from sqlalchemy import select
 
@@ -26,25 +26,28 @@ def house(c, h, closing_day=3):
     return rooms, meter
 
 
-def put_reading(c, h, y, m, meter_id, reading, read_on="2026-12-03", **extra):
+def put_reading(c, h, y, m, meter_id, reading, read_on="2026-11-03", **extra):
     return c.put(f"{B}/{y}/{m}/readings/{meter_id}", headers=h, json={"reading": reading, "read_on": read_on, **extra})
 
 
-def test_ky_chay_theo_ngay_chot_cua_ho(pg_client, new_owner):
+def test_ky_la_thang_lich(pg_client, new_owner):
     h, _ = new_owner()
     house(pg_client, h)
     p = pg_client.get(f"{B}/2026/11", headers=h)
     assert p.status_code == 200, p.text
-    assert (p.json()["start_date"], p.json()["end_date"]) == ("2026-11-03", "2026-12-02")
+    assert (p.json()["start_date"], p.json()["end_date"]) == ("2026-11-01", "2026-11-30")
     assert pg_client.get(f"{B}/2026/11", headers=h).json()["id"] == p.json()["id"]  # gọi lại không tạo trùng
     assert pg_client.get(f"{B}/2026/13", headers=h).status_code == 422
 
 
-def test_ho_chua_cai_ngay_chot(pg_client, new_owner):
+def test_lan_chot_dau_tien_ghi_ngay_chot_cua_ho(pg_client, new_owner):
     h, _ = new_owner()
-    house(pg_client, h, closing_day=None)
-    res = pg_client.get(f"{B}/2026/11", headers=h)
-    assert res.status_code == 409 and "ngày chốt" in res.json()["detail"]
+    _, meter = house(pg_client, h, closing_day=None)
+    assert pg_client.get(H, headers=h).json()["closing_day"] is None
+    assert put_reading(pg_client, h, 2026, 11, meter["id"], 1292, read_on="2026-11-10").status_code == 200
+    assert pg_client.get(H, headers=h).json()["closing_day"] == 10  # BR-27
+    assert put_reading(pg_client, h, 2026, 11, meter["id"], 1292, read_on="2026-11-12").status_code == 200
+    assert pg_client.get(H, headers=h).json()["closing_day"] == 10  # không ghi đè
 
 
 def test_nhap_chi_so_lay_chi_so_cu_tu_ky_truoc(pg_client, new_owner):
@@ -86,15 +89,16 @@ def test_chi_so_nho_hon_phai_khai_thay_dong_ho(pg_client, new_owner):
 def test_khong_sua_ky_truoc_khi_ky_sau_da_co_chi_so(pg_client, new_owner):
     h, _ = new_owner()
     _, meter = house(pg_client, h)
-    put_reading(pg_client, h, 2026, 10, meter["id"], 1250, read_on="2026-11-03")
+    put_reading(pg_client, h, 2026, 10, meter["id"], 1250, read_on="2026-10-03")
     put_reading(pg_client, h, 2026, 11, meter["id"], 1300)
-    assert put_reading(pg_client, h, 2026, 10, meter["id"], 1260, read_on="2026-11-03").status_code == 409
+    assert put_reading(pg_client, h, 2026, 10, meter["id"], 1260, read_on="2026-10-03").status_code == 409
 
 
 def test_ngay_ghi_va_so_sai(pg_client, new_owner):
     h, _ = new_owner()
     _, meter = house(pg_client, h)
     assert put_reading(pg_client, h, 2026, 11, meter["id"], 1300, read_on="2026-10-01").status_code == 422
+    assert put_reading(pg_client, h, 2026, 11, meter["id"], 1300, read_on="2026-12-01").status_code == 422
     assert put_reading(pg_client, h, 2026, 11, meter["id"], 1300, read_on="2099-01-01").status_code == 422
     assert put_reading(pg_client, h, 2026, 11, meter["id"], -1).status_code == 422
     assert put_reading(pg_client, h, 2026, 11, 999999, 1300).status_code == 404

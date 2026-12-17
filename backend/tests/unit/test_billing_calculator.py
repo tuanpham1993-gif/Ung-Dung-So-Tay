@@ -72,20 +72,35 @@ def test_hoan_coc_am_la_con_no():
     assert calc.deposit_refund(1_000_000, 1_500_000, 0, 30, 8, 30, 6) == -500_000
 
 
-def test_ky_chay_tu_ngay_chot_den_truoc_ngay_chot_thang_sau():
-    assert calc.period_bounds(2026, 12, 3) == (date(2026, 12, 3), date(2027, 1, 2))
-    assert calc.period_bounds(2026, 12, 1) == (date(2026, 12, 1), date(2026, 12, 31))
-    # chốt ngày 31: tháng 1 kỳ là 31/1 → 27/2 (năm thường, tháng 2 chốt ngày 28)
-    assert calc.period_bounds(2027, 1, 31) == (date(2027, 1, 31), date(2027, 2, 27))
-    assert calc.period_bounds(2027, 2, 31) == (date(2027, 2, 28), date(2027, 3, 30))
+def test_thang_tinh_tien_la_thang_lich():
+    assert calc.month_bounds(2026, 12) == (date(2026, 12, 1), date(2026, 12, 31))
+    assert calc.month_bounds(2027, 2) == (date(2027, 2, 1), date(2027, 2, 28))
+    assert calc.month_bounds(2028, 2) == (date(2028, 2, 1), date(2028, 2, 29))
 
 
-def test_ky_nha_anh_tuan_nguoi_vao_ngay_20_12_o_14_ngay():
-    start, end = calc.period_bounds(2026, 12, 3)
-    period_days = (end - start).days + 1
-    assert period_days == 31
-    assert calc.days_stayed(date(2026, 12, 20), date(2027, 1, 3)) == 14  # đến ngày chốt kỳ sau
-    assert calc.prorate(2_800_000, 14, period_days) == 1_264_516
+def test_thang_truoc_qua_nam():
+    assert calc.previous_month(2027, 1) == (2026, 12)
+    assert calc.previous_month(2026, 3) == (2026, 2)
+
+
+def test_ngay_chot_31_gap_thang_ngan_lay_ngay_cuoi_thang():
+    assert calc.closing_date(2027, 2, 31) == date(2027, 2, 28)
+    assert calc.closing_date(2026, 4, 30) == date(2026, 4, 30)
+    with pytest.raises(ValueError):
+        calc.closing_date(2026, 4, 0)
+
+
+def test_han_dong_tinh_tu_ngay_gui():
+    assert calc.due_date(date(2027, 4, 10), 3) == date(2027, 4, 13)
+    assert calc.due_date(date(2026, 12, 30), 3) == date(2027, 1, 2)
+    assert calc.due_date(date(2027, 4, 10), 0) == date(2027, 4, 10)
+    assert calc.due_date(date(2027, 4, 10), None) is None  # hộ chưa cài hạn đóng
+
+
+def test_vao_giua_thang_tinh_theo_so_ngay_cua_thang_lich():
+    # vào 20/3, tháng 3 có 31 ngày, ở 12 ngày (BA 1.1)
+    assert calc.prorate(2_000_000, 12, 31) == 774_194
+    assert calc.prorate(2_000_000, 16, 31) == 1_032_258  # vào 16/1
 
 
 def test_so_dung_cua_dong_ho():

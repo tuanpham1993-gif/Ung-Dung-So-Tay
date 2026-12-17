@@ -18,18 +18,25 @@ def days_stayed(move_in: date, move_out: date) -> int:
     return days
 
 
-def period_bounds(year: int, month: int, closing_day: int) -> tuple[date, date]:
-    """BR-11: kỳ (year, month) chạy từ ngày chốt của tháng đó đến hết ngày trước ngày chốt tháng sau.
+def month_bounds(year: int, month: int) -> tuple[date, date]:
+    """BR-11: tháng tính tiền phòng và phí cố định là tháng lịch. Trả (ngày đầu, ngày cuối)."""
+    return date(year, month, 1), date(year, month, calendar.monthrange(year, month)[1])
 
-    Ngày chốt lớn hơn số ngày của tháng thì lấy ngày cuối tháng (chốt 31 → tháng 2 chốt ngày 28/29).
-    Trả (ngày đầu, ngày cuối) – tính cả hai đầu.
-    """
+
+def previous_month(year: int, month: int) -> tuple[int, int]:
+    return (year - 1, 12) if month == 1 else (year, month - 1)
+
+
+def closing_date(year: int, month: int, closing_day: int) -> date:
+    """BR-27: ngày chốt số của một tháng; ngày 29–31 gặp tháng ngắn thì chốt ngày cuối tháng."""
     if not 1 <= closing_day <= 31:
         raise ValueError("Ngày chốt phải từ 1 đến 31")
-    next_year, next_month = (year + 1, 1) if month == 12 else (year, month + 1)
-    start = date(year, month, min(closing_day, calendar.monthrange(year, month)[1]))
-    next_start = date(next_year, next_month, min(closing_day, calendar.monthrange(next_year, next_month)[1]))
-    return start, next_start - timedelta(days=1)
+    return date(year, month, min(closing_day, calendar.monthrange(year, month)[1]))
+
+
+def due_date(sent_on: date, due_days: int | None) -> date | None:
+    """Hạn đóng = ngày gửi + số ngày hộ cài. Hộ chưa cài thì không có hạn."""
+    return None if due_days is None else sent_on + timedelta(days=due_days)
 
 
 def meter_usage(
