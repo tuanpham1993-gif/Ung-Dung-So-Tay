@@ -143,10 +143,12 @@ Không phân trang: số phòng của một hộ nhỏ. API chỉ đọc, không
 ### Tiến độ
 - [x] PR 1 `feature/f07-thang-lich`: tháng lịch, hạn đóng theo số ngày sau khi gửi, migration `0010`, cài đặt hộ, hóa đơn tháng M = phòng tháng M + phí tháng M−1 + điện nước tháng M, hóa đơn cuối không tính ngày trả.
 - [x] PR 2 `feature/f07-hoa-don-tong`: chỉ số lúc nhận phòng (`move-in-meters`, `move-in-readings`), tiền cọc trên hóa đơn vào ở (bấm lập trong tháng vào ở thì ra hóa đơn vào ở), tháng vào ở không thu điện nước đồng hồ riêng, điện nước tính từ số đã thu tới, gửi trước tiền phòng, hủy nháp, chặn gửi nháp đã cũ, chỉ khóa chỉ số đã gửi.
-- [ ] PR 3 `feature/f07-giao-dien-1-1`
+- [x] PR 3 `feature/f07-giao-dien-nhan-phong`: ô ghi số lúc nhận phòng, màn hóa đơn theo ảnh 07-HoaDon (Hủy, Gửi trước tiền phòng), kỳ mặc định là tháng này.
+- [ ] PR 4: menu trái dùng chung theo thiết kế.
+- [ ] PR 5: màn chỉ số theo ảnh 05-ChiSo (nhập tay cả bảng), chỗ sửa ngày chốt (BR-27).
 
 **Làm sớm trong PR 1** (bỏ `collect_mode` thì phải làm luôn): công thức `generate`, hóa đơn vào ở tính tới hết tháng, hóa đơn cuối thu cả phí tháng trước, không tính ngày trả.
 
-**PR 3 phải làm:** ô nhập số điện nước lúc nhận phòng, nút "Hủy" và "Gửi trước tiền phòng", chỗ sửa ngày chốt (BR-27).
+**Chỗ lệch ảnh thiết kế (chủ dự án đã đồng ý làm sau):** chưa có VietQR (F08), gửi Zalo (F10), chụp ảnh đọc số (MVP-2), kiểm đồ đạc và cam kết (F03). Form nhận người nằm trong thẻ phòng, chưa phải trang riêng; chưa có thời hạn ở và giá phòng; số điện thoại vẫn không bắt buộc. Bảng hóa đơn chưa có ô chọn từng dòng. Ô hóa đơn điện lực còn ở trang hóa đơn, chuyển sang trang chỉ số ở PR 5.
 
 **Còn mở:** đồng hồ dùng chung vẫn chia theo số của cả tháng, kể cả tháng người thuê mới vào.

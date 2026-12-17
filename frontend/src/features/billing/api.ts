@@ -86,14 +86,22 @@ export const generateInvoices = (y: number, m: number) =>
 export const sendAll = (y: number, m: number) =>
   api<{ sent: Invoice[]; not_ready: Invoice[] }>(`${P(y, m)}/invoices/send`, json("POST"));
 export const sendInvoice = (id: number) => api<Invoice>(`/billing/invoices/${id}/send`, json("POST"));
+export const cancelInvoice = (id: number) => api<Invoice>(`/billing/invoices/${id}/cancel`, json("POST"));
+/** Chưa có chỉ số: gửi trước tiền phòng và phí cố định, điện nước gộp vào lần sau. */
+export const sendRentOnly = (id: number) =>
+  api<Invoice>(`/billing/invoices/${id}/send-rent-only`, json("POST", {}));
+export const getMoveInMeters = (tenancyId: number) =>
+  api<ReadingRow[]>(`/billing/tenancies/${tenancyId}/move-in-meters`);
+export const saveMoveInReadings = (tenancyId: number, readings: { meter_id: number; reading: number }[]) =>
+  api<ReadingRow[]>(`/billing/tenancies/${tenancyId}/move-in-readings`, json("PUT", { readings }));
 export const addAdjustment = (id: number, data: { label: string; amount: number; note: string }) =>
   api<Invoice>(`/billing/invoices/${id}/adjustments`, json("POST", data));
 
 export const STATUS_LABELS: Record<Invoice["display_status"], string> = {
   draft: "Nháp",
-  sent: "Đã gửi",
+  sent: "Đã gửi, chờ thu",
   partially_paid: "Trả một phần",
-  paid: "Đã thanh toán",
+  paid: "Đã thu",
   overdue: "Quá hạn",
 };
 export const KIND_LABELS: Record<Invoice["kind"], string> = {
@@ -103,10 +111,9 @@ export const KIND_LABELS: Record<Invoice["kind"], string> = {
   adjustment: "Điều chỉnh",
 };
 
-/** Kỳ mặc định: tháng trước của hôm nay (kỳ vừa kết thúc ở hầu hết các hộ). */
+/** Kỳ mặc định: tháng này. Hóa đơn tháng M = tiền phòng tháng M + điện nước chốt trong tháng M. */
 export function defaultPeriod(today = new Date()): { year: number; month: number } {
-  const m = today.getMonth(); // 0..11 = tháng trước tính theo 1..12
-  return m === 0 ? { year: today.getFullYear() - 1, month: 12 } : { year: today.getFullYear(), month: m };
+  return { year: today.getFullYear(), month: today.getMonth() + 1 };
 }
 
 export function shiftPeriod(p: { year: number; month: number }, delta: number) {

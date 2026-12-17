@@ -6,6 +6,13 @@
     margin-inline: auto;
     padding: 1.25rem 1.25rem 2.5rem;
   }
+  /* Màn có bảng và khung chi tiết (hóa đơn): rộng trên máy tính. */
+  .container-wide {
+    width: 100%;
+    max-width: 75rem;
+    margin-inline: auto;
+    padding: 1.25rem 1.25rem 2.5rem;
+  }
   .stack {
     display: flex;
     flex-direction: column;

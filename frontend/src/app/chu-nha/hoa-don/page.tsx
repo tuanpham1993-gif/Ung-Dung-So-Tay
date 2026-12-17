@@ -6,8 +6,8 @@ export const instant = false;
 
 export default function ChuNhaHoaDonPage() {
   return (
-    <main className="container-narrow stack">
-      <h1 className="page-title">Hóa đơn tháng</h1>
+    <main className="container-wide stack">
+      <h1 className="page-title">Hóa đơn và thu tiền</h1>
       <InvoicesScreen />
     </main>
   );
