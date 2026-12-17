@@ -17,11 +17,11 @@ class HouseholdOut(BaseModel):
     id: int
     name: str
     closing_day: int | None
-    due_day: int | None
+    due_days: int | None
     reminder_day: int | None
     utility_bill_reminder_day: int | None
-    collect_mode: Literal["prepaid", "postpaid"]
-    rounding: Literal["none", "thousand", "line_thousand"]
+    prepaid_refund_mode: Literal["refund_by_days", "no_refund"]
+    rounding: Literal["none", "total", "line"]
     refund_notice_days: int | None
     refund_min_stay_months: int | None
     move_out_cleaning_fee: int
@@ -46,11 +46,11 @@ class HouseholdUpdate(BaseModel):
 
     name: str | None = Field(default=None, min_length=1, max_length=200)
     closing_day: int | None = Day
-    due_day: int | None = Day
+    due_days: int | None = Field(default=None, ge=0, le=60)
     reminder_day: int | None = Day
     utility_bill_reminder_day: int | None = Day
-    collect_mode: Literal["prepaid", "postpaid"] | None = None
-    rounding: Literal["none", "thousand", "line_thousand"] | None = None
+    prepaid_refund_mode: Literal["refund_by_days", "no_refund"] | None = None
+    rounding: Literal["none", "total", "line"] | None = None
     refund_notice_days: int | None = Field(default=None, ge=0, le=365)
     refund_min_stay_months: int | None = Field(default=None, ge=0, le=120)
     move_out_cleaning_fee: int | None = Field(default=None, ge=0, le=100_000_000)
@@ -66,7 +66,7 @@ class HouseholdUpdate(BaseModel):
     def _not_null_for_required(self):
         for field in (
             "name",
-            "collect_mode",
+            "prepaid_refund_mode",
             "rounding",
             "utility_variance_mode",
             "move_out_cleaning_fee",

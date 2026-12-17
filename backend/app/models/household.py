@@ -27,11 +27,13 @@ class Household(TimestampMixin, Base):
     __tablename__ = "households"
     __table_args__ = (
         CheckConstraint("closing_day BETWEEN 1 AND 31", name="ck_households_closing_day"),
-        CheckConstraint("due_day BETWEEN 1 AND 31", name="ck_households_due_day"),
+        CheckConstraint("due_days BETWEEN 0 AND 60", name="ck_households_due_days"),
         CheckConstraint("reminder_day BETWEEN 1 AND 31", name="ck_households_reminder_day"),
         CheckConstraint("utility_bill_reminder_day BETWEEN 1 AND 31", name="ck_households_utility_reminder_day"),
-        CheckConstraint("collect_mode IN ('prepaid', 'postpaid')", name="ck_households_collect_mode"),
-        CheckConstraint("rounding IN ('none', 'thousand', 'line_thousand')", name="ck_households_rounding"),
+        CheckConstraint(
+            "prepaid_refund_mode IN ('refund_by_days', 'no_refund')", name="ck_households_prepaid_refund_mode"
+        ),
+        CheckConstraint("rounding IN ('none', 'total', 'line')", name="ck_households_rounding"),
         CheckConstraint(
             "utility_variance_mode IN ('owner_bears', 'split_by_usage')", name="ck_households_variance_mode"
         ),
@@ -60,10 +62,11 @@ class Household(TimestampMixin, Base):
     address_key: Mapped[str | None] = mapped_column(String(300), index=True)
     # Chu kỳ thu tiền (FR-SET-07, BR-11): NULL = chưa cài.
     closing_day: Mapped[int | None] = mapped_column(SmallInteger)
-    due_day: Mapped[int | None] = mapped_column(SmallInteger)
+    due_days: Mapped[int | None] = mapped_column(SmallInteger)  # hạn đóng: số ngày sau khi gửi hóa đơn
     reminder_day: Mapped[int | None] = mapped_column(SmallInteger)
     utility_bill_reminder_day: Mapped[int | None] = mapped_column(SmallInteger)
-    collect_mode: Mapped[str] = mapped_column(String(20), server_default="postpaid")
+    # Trả phòng giữa tháng đã thu trước tiền phòng: hoàn theo ngày chưa ở hay không hoàn.
+    prepaid_refund_mode: Mapped[str] = mapped_column(String(20), server_default="refund_by_days")
     rounding: Mapped[str] = mapped_column(String(20), server_default="none")  # BR-18
     # Điều kiện hoàn cọc (BR-20): NULL = chưa cài.
     refund_notice_days: Mapped[int | None] = mapped_column(SmallInteger)

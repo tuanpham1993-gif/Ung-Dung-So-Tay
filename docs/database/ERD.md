@@ -2,7 +2,7 @@
 
 Phụ trách: Tuấn. Vẽ bằng Mermaid (`erDiagram`) theo SRS mục 5, cập nhật mỗi khi thêm migration.
 
-Đã có đến migration `0009` (0009: payments; invoices.paid_amount cùng dấu với total, không vượt total; 0008: users.birth_date, gender; households.house_kind, address_line, province_code/name, ward_code/name, address_key; 0007: room_categories, rooms.category_id; 0006: households.rounding thêm line_thousand; 0003: tenancies, tenancy_vehicles; 0005: tenancies thêm damage_deduction, damage_note, penalty_amount; households thêm move_out_cleaning_fee, no_notice_penalty_percent, justified_exit_fee; 0004: meter_readings, utility_bills, invoices, invoice_lines, billing_periods thêm start_date/end_date). Chưa có (đợt sau): bank_transactions, expense_books, categories, transactions, subscriptions, subscription_payments, notifications.
+Đã có đến migration `0010` (0010: bản 1.1 — households bỏ due_day, collect_mode, thêm due_days, prepaid_refund_mode, rounding đổi thành none/total/line; billing_periods là tháng lịch; meter_readings thêm kind move_in và skipped_by_invoice_id; invoices thêm cancelled, public_token, meter_deferred; 0009: payments; invoices.paid_amount cùng dấu với total, không vượt total; 0008: users.birth_date, gender; households.house_kind, address_line, province_code/name, ward_code/name, address_key; 0007: room_categories, rooms.category_id; 0006: households.rounding thêm line_thousand; 0003: tenancies, tenancy_vehicles; 0005: tenancies thêm damage_deduction, damage_note, penalty_amount; households thêm move_out_cleaning_fee, no_notice_penalty_percent, justified_exit_fee; 0004: meter_readings, utility_bills, invoices, invoice_lines, billing_periods thêm start_date/end_date). Chưa có (đợt sau): bank_transactions, expense_books, categories, transactions, subscriptions, subscription_payments, notifications.
 
 ```mermaid
 erDiagram
@@ -42,11 +42,11 @@ erDiagram
         bigint id PK
         string name
         smallint closing_day "ngày chốt số, NULL = chưa cài"
-        smallint due_day
+        smallint due_days "hạn đóng: số ngày sau khi gửi"
         smallint reminder_day
         smallint utility_bill_reminder_day
-        string collect_mode "prepaid | postpaid"
-        string rounding "none | thousand (BR-18)"
+        string prepaid_refund_mode "refund_by_days | no_refund"
+        string rounding "none | total | line (BR-18)"
         smallint refund_notice_days "BR-20"
         smallint refund_min_stay_months "BR-20"
         bigint move_out_cleaning_fee "phí vệ sinh khi trả phòng"
@@ -144,16 +144,17 @@ erDiagram
         smallint year
         smallint month
         string status "open | closed"
-        date start_date "ngày chốt tháng đó"
-        date end_date "trước ngày chốt tháng sau"
+        date start_date "ngày 1 của tháng (BR-11)"
+        date end_date "ngày cuối tháng"
     }
     meter_readings {
         bigint id PK
         bigint household_id FK
         bigint meter_id FK
         bigint period_id FK
-        string kind "period_end | move_out"
-        bigint tenancy_id FK "chỉ với move_out"
+        string kind "period_end | move_out | move_in"
+        bigint tenancy_id FK "chỉ với move_out, move_in"
+        bigint skipped_by_invoice_id FK "gửi trước, chưa thu"
         bigint previous_reading
         bigint reading
         date read_on
@@ -177,13 +178,15 @@ erDiagram
         bigint tenancy_id FK
         string kind "monthly | move_in | final | adjustment"
         bigint adjusts_invoice_id FK
-        string status "draft | sent | partially_paid | paid"
+        string status "draft | sent | partially_paid | paid | cancelled"
         bigint subtotal
         bigint rounding_adjustment
         bigint total
         bigint paid_amount
         date due_date
         string transfer_code UK
+        string public_token UK "xem không cần đăng nhập"
+        boolean meter_deferred "gửi trước tiền phòng"
     }
     invoice_lines {
         bigint id PK

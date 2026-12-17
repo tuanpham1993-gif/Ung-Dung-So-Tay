@@ -13,11 +13,11 @@ export type Household = {
   id: number;
   name: string;
   closing_day: number | null;
-  due_day: number | null;
+  due_days: number | null;
   reminder_day: number | null;
   utility_bill_reminder_day: number | null;
-  collect_mode: "prepaid" | "postpaid";
-  rounding: "none" | "thousand" | "line_thousand";
+  prepaid_refund_mode: "refund_by_days" | "no_refund";
+  rounding: "none" | "total" | "line";
   refund_notice_days: number | null;
   refund_min_stay_months: number | null;
   move_out_cleaning_fee: number;

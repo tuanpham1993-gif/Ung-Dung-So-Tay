@@ -31,10 +31,10 @@ from app.services import dia_gioi
 SETTING_FIELDS = (
     "name",
     "closing_day",
-    "due_day",
+    "due_days",
     "reminder_day",
     "utility_bill_reminder_day",
-    "collect_mode",
+    "prepaid_refund_mode",
     "rounding",
     "refund_notice_days",
     "refund_min_stay_months",

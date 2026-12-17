@@ -1,14 +1,14 @@
 """Bảng: billing_periods, invoices, invoice_lines. Căn cứ SRS mục 5, BR-03, BR-04, BR-11, BR-18.
 
-Kỳ (year, month) chạy từ ngày chốt của tháng đó đến hết ngày trước ngày chốt tháng sau
-(ví dụ chốt ngày 3: kỳ 12/2026 là 03/12/2026 → 02/01/2027). start_date/end_date lưu lại lúc tạo kỳ
-để đổi ngày chốt về sau không làm lệch kỳ cũ (BR-19).
+Kỳ (year, month) là tháng lịch (BR-11): tiền phòng và phí cố định tính theo tháng; chỉ số điện nước thuộc
+tháng chứa ngày ghi số.
 """
 
 from datetime import date, datetime
 
 from sqlalchemy import (
     BigInteger,
+    Boolean,
     CheckConstraint,
     Date,
     DateTime,
@@ -47,13 +47,19 @@ class BillingPeriod(TimestampMixin, Base):
 
 
 INVOICE_KINDS = ("monthly", "move_in", "final", "adjustment")
-INVOICE_STATUSES = ("draft", "sent", "partially_paid", "paid")  # "Quá hạn" tính từ due_date, không lưu (BR-04)
+INVOICE_STATUSES = (
+    "draft",
+    "sent",
+    "partially_paid",
+    "paid",
+    "cancelled",
+)  # "Quá hạn" tính từ due_date, không lưu (BR-04)
 
 
 class Invoice(TimestampMixin, Base):
     """Hóa đơn của một phòng. Tổng có thể âm (hóa đơn cuối kỳ trả lại tiền phòng thu trước, bản điều chỉnh giảm).
 
-    monthly: hóa đơn kỳ; move_in: thu khi vào ở (kiểu thu trước); final: cuối kỳ khi trả phòng;
+    monthly: hóa đơn tháng; move_in: thu khi vào ở; final: cuối kỳ khi trả phòng;
     adjustment: bản điều chỉnh của hóa đơn đã gửi (BR-03), trỏ về hóa đơn gốc.
     """
 
@@ -69,18 +75,28 @@ class Invoice(TimestampMixin, Base):
             name="ck_invoices_paid_amount",
         ),
         CheckConstraint("total = subtotal + rounding_adjustment", name="ck_invoices_total"),
-        CheckConstraint("status = 'draft' OR sent_at IS NOT NULL", name="ck_invoices_sent_at"),
+        CheckConstraint("status IN ('draft', 'cancelled') OR sent_at IS NOT NULL", name="ck_invoices_sent_at"),
         Index("ix_invoices_household_period_status", "household_id", "period_id", "status"),
         Index("ix_invoices_tenancy_id", "tenancy_id"),
         Index(
-            "uq_invoices_room_period_monthly",
-            "room_id",
+            "uq_invoices_tenancy_period_monthly",
+            "tenancy_id",
             "period_id",
             unique=True,
-            postgresql_where=text("kind = 'monthly'"),
+            postgresql_where=text("kind = 'monthly' AND status <> 'cancelled'"),
         ),
-        Index("uq_invoices_tenancy_move_in", "tenancy_id", unique=True, postgresql_where=text("kind = 'move_in'")),
-        Index("uq_invoices_tenancy_final", "tenancy_id", unique=True, postgresql_where=text("kind = 'final'")),
+        Index(
+            "uq_invoices_tenancy_move_in",
+            "tenancy_id",
+            unique=True,
+            postgresql_where=text("kind = 'move_in' AND status <> 'cancelled'"),
+        ),
+        Index(
+            "uq_invoices_tenancy_final",
+            "tenancy_id",
+            unique=True,
+            postgresql_where=text("kind = 'final' AND status <> 'cancelled'"),
+        ),
     )
 
     id: Mapped[int] = mapped_column(BigInteger, primary_key=True)
@@ -99,6 +115,8 @@ class Invoice(TimestampMixin, Base):
     transfer_code: Mapped[str | None] = mapped_column(String(40), unique=True)  # nội dung chuyển khoản (F08)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
     note: Mapped[str | None] = mapped_column(Text)
+    public_token: Mapped[str | None] = mapped_column(String(43), unique=True)  # xem không cần đăng nhập (BR-30)
+    meter_deferred: Mapped[bool] = mapped_column(Boolean, server_default=text("false"))  # gửi trước, chưa có điện nước
     # Lý do chưa gửi được (thiếu chỉ số, thiếu hóa đơn điện lực, chưa có giá...). Rỗng mới được gửi (BR-14).
     warnings: Mapped[list | None] = mapped_column(JSONB)
 

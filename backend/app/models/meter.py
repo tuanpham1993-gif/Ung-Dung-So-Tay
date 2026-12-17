@@ -81,8 +81,10 @@ class MeterReading(TimestampMixin, Base):
 
     __tablename__ = "meter_readings"
     __table_args__ = (
-        CheckConstraint("kind IN ('period_end', 'move_out')", name="ck_meter_readings_kind"),
-        CheckConstraint("(kind = 'move_out') = (tenancy_id IS NOT NULL)", name="ck_meter_readings_move_out_tenancy"),
+        CheckConstraint("kind IN ('period_end', 'move_out', 'move_in')", name="ck_meter_readings_kind"),
+        CheckConstraint(
+            "(kind IN ('move_out', 'move_in')) = (tenancy_id IS NOT NULL)", name="ck_meter_readings_move_out_tenancy"
+        ),
         Index(
             "uq_meter_readings_meter_period",
             "meter_id",
@@ -96,6 +98,13 @@ class MeterReading(TimestampMixin, Base):
             "tenancy_id",
             unique=True,
             postgresql_where=text("kind = 'move_out'"),
+        ),
+        Index(
+            "uq_meter_readings_meter_move_in",
+            "meter_id",
+            "tenancy_id",
+            unique=True,
+            postgresql_where=text("kind = 'move_in'"),
         ),
         CheckConstraint("previous_reading >= 0 AND reading >= 0", name="ck_meter_readings_non_negative"),
         CheckConstraint(
@@ -115,13 +124,15 @@ class MeterReading(TimestampMixin, Base):
     meter_id: Mapped[int] = mapped_column(ForeignKey("meters.id"))
     period_id: Mapped[int] = mapped_column(ForeignKey("billing_periods.id"))
     kind: Mapped[str] = mapped_column(String(20), server_default="period_end")
-    tenancy_id: Mapped[int | None] = mapped_column(ForeignKey("tenancies.id"))  # chỉ với move_out
+    tenancy_id: Mapped[int | None] = mapped_column(ForeignKey("tenancies.id"))  # chỉ với move_out, move_in
     previous_reading: Mapped[int] = mapped_column(BigInteger)
     reading: Mapped[int] = mapped_column(BigInteger)
     read_on: Mapped[date] = mapped_column(Date)
     replacement_reason: Mapped[str | None] = mapped_column(Text)
     old_meter_end: Mapped[int | None] = mapped_column(BigInteger)  # chỉ số cuối của đồng hồ cũ lúc tháo
     new_meter_start: Mapped[int | None] = mapped_column(BigInteger)  # chỉ số đầu của đồng hồ mới
+    # Phòng đã "Gửi trước tiền phòng": lần chốt này chưa thu, lần sau tính gộp.
+    skipped_by_invoice_id: Mapped[int | None] = mapped_column(ForeignKey("invoices.id"))
 
 
 class UtilityBill(TimestampMixin, Base):

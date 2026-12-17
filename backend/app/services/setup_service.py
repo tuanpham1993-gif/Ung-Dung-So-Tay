@@ -172,7 +172,7 @@ class SetupService:
                 line.quantity, line.amount = qty, qty * price
             lines.append(line)
         subtotal = sum(line.amount or 0 for line in lines if line.monthly)
-        rounded = household.rounding == "thousand"
+        rounded = household.rounding == "total"
         return PreviewOut(
             room_id=room.id,
             period=period,

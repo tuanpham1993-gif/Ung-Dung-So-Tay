@@ -138,7 +138,20 @@ Không phân trang: số phòng của một hộ nhỏ. API chỉ đọc, không
 1. Hóa đơn cuối kỳ để ngoài tổng phải thu như trên có đúng không? Nếu người trả phòng còn thiếu tiền sau khi trừ cọc thì tổng này chưa gồm khoản đó.
 2. Đặt màn hình ở `/chu-nha/thanh-toan` (đề xuất), hay gộp vào "Phòng và người thuê"?
 
-## Cách làm – chuyển hóa đơn sang bản 1.1 (chờ duyệt 17/12/2026)
+## Cách làm – chuyển hóa đơn sang bản 1.1 (anh Tuấn duyệt 17/12/2026)
+
+### Tiến độ
+- [x] PR 1 `feature/f07-thang-lich`: tháng lịch, hạn đóng theo số ngày sau khi gửi, migration `0010`, cài đặt hộ, hóa đơn tháng M = phòng tháng M + phí tháng M−1 + điện nước tháng M, hóa đơn cuối không tính ngày trả.
+- [ ] PR 2 `feature/f07-hoa-don-tong`
+- [ ] PR 3 `feature/f07-giao-dien-1-1`
+
+**Làm sớm trong PR 1** (bỏ `collect_mode` thì phải làm luôn): công thức `generate`, hóa đơn vào ở tính tới hết tháng, hóa đơn cuối thu cả phí tháng trước, không tính ngày trả.
+
+**PR 2 phải làm nốt:**
+- Hóa đơn vào ở thêm dòng cọc.
+- Chụp chỉ số lúc vào ở; lần chốt trong tháng vào ở không thu điện nước (hiện vẫn thu). Đây cũng là chỗ để người mới không trả điện của người cũ khi trả phòng sau ngày chốt.
+- Trả phòng khi hóa đơn tháng còn nháp: tự hủy nháp (hiện nháp vẫn nằm lại, gửi nhầm sẽ thu hai lần).
+- Gửi trước tiền phòng, hủy nháp, `public_token`, chặn gửi khi thiếu số theo thông báo mới.
 Căn cứ: BA 1.1 (BR-03, BR-04, BR-11, BR-15, BR-18, BR-27), SRS 1.1 (FR-ROOM-02, 03, 04, 09; mục 7), `docs/THAY-DOI-1.1.md` mục 4.
 Việc này **thay** các quy ước "Kỳ chạy theo ngày chốt" và "Kiểu thu trước/cuối kỳ" ở mục "Quy ước và cách làm phần 1–3" phía trên. Hai mục đó giữ lại làm lịch sử.
 Kế hoạch FR-ROOM-01 ở mục trước **bỏ**: PR 27 (F08 thu tiền mặt) đã làm. Sau khi PR 27 gộp, chỉ cần rà màn thu tiền theo tháng lịch trong PR 1.
