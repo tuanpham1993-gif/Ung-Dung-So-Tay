@@ -20,7 +20,7 @@ Người làm tính năng tự tick trong PR của mình.
 - [x] Migration: meter_readings, utility_bills, invoices, invoice_lines (0004)
 
 ### Backend
-- [ ] FR-ROOM-01 danh sách phòng theo lầu, trạng thái thu tiền của kỳ
+- [x] FR-ROOM-01 danh sách phòng theo lầu, trạng thái thu tiền của kỳ, tổng phải thu/đã thu/còn nợ (`GET /billing/periods/{y}/{m}/collection`, làm cùng F08)
 - [x] FR-ROOM-03 nhập chỉ số theo đồng hồ, kiểm tra BR-01
 - [x] FR-ROOM-11 hóa đơn điện lực: đơn giá bình quân (BR-14)
 - [x] Chênh lệch điện (BR-21)

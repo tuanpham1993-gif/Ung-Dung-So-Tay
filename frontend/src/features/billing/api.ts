@@ -115,3 +115,68 @@ export function shiftPeriod(p: { year: number; month: number }, delta: number) {
 }
 
 export const vnDate = (iso: string) => iso.split("-").reverse().join("/");
+
+// --- thu tiền (F08 FR-ROOM-06) và bảng thu của kỳ (FR-ROOM-01) ---
+export type TenantStatus = "no_invoice" | "draft" | "waiting" | "partial" | "paid" | "overdue" | "refund";
+export type CollectionInvoice = {
+  id: number;
+  kind: Invoice["kind"];
+  status: Invoice["status"];
+  display_status: Invoice["display_status"];
+  total: number;
+  paid_amount: number;
+  remaining: number;
+  due_date: string | null;
+};
+export type CollectionTenant = {
+  tenancy_id: number;
+  tenant_name: string;
+  moved_out: boolean;
+  status: TenantStatus;
+  billed: number;
+  paid: number;
+  owed: number;
+  invoices: CollectionInvoice[];
+};
+export type CollectionRoom = {
+  room_id: number;
+  room_code: string;
+  room_type: "rental" | "family" | "vacant" | "inactive";
+  tenants: CollectionTenant[];
+};
+export type Collection = {
+  period_id: number;
+  start_date: string;
+  end_date: string;
+  billed: number;
+  paid: number;
+  owed: number;
+  groups: { name: string; rooms: CollectionRoom[] }[];
+};
+export type Payment = {
+  id: number;
+  invoice_id: number;
+  amount: number;
+  method: "cash" | "transfer" | "bank";
+  paid_on: string;
+  received_by_name: string;
+  note: string | null;
+  created_at: string;
+  voided: boolean;
+  void_reason: string | null;
+  voided_by_name: string | null;
+};
+export type PaymentInput = {
+  amount?: number;
+  method: "cash" | "transfer";
+  paid_on?: string;
+  note?: string;
+  idempotency_key: string;
+};
+
+export const getCollection = (y: number, m: number) => api<Collection>(`${P(y, m)}/collection`);
+export const listPayments = (invoiceId: number) => api<Payment[]>(`/billing/invoices/${invoiceId}/payments`);
+export const recordPayment = (invoiceId: number, data: PaymentInput) =>
+  api<{ payment: Payment; invoice: Invoice }>(`/billing/invoices/${invoiceId}/payments`, json("POST", data));
+export const voidPayment = (paymentId: number, reason: string) =>
+  api<{ payment: Payment; invoice: Invoice }>(`/billing/payments/${paymentId}/void`, json("POST", { reason }));

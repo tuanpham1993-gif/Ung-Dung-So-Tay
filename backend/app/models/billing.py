@@ -62,7 +62,12 @@ class Invoice(TimestampMixin, Base):
         CheckConstraint(f"kind IN {INVOICE_KINDS!r}", name="ck_invoices_kind"),
         CheckConstraint(f"status IN {INVOICE_STATUSES!r}", name="ck_invoices_status"),
         CheckConstraint("(kind = 'adjustment') = (adjusts_invoice_id IS NOT NULL)", name="ck_invoices_adjustment"),
-        CheckConstraint("paid_amount >= 0", name="ck_invoices_paid_amount"),
+        # Đã trả cùng dấu và không vượt tổng (hóa đơn âm: số đã trả lại là số âm), F08.
+        CheckConstraint(
+            "(total >= 0 AND paid_amount >= 0 AND paid_amount <= total)"
+            " OR (total < 0 AND paid_amount <= 0 AND paid_amount >= total)",
+            name="ck_invoices_paid_amount",
+        ),
         CheckConstraint("total = subtotal + rounding_adjustment", name="ck_invoices_total"),
         CheckConstraint("status = 'draft' OR sent_at IS NOT NULL", name="ck_invoices_sent_at"),
         Index("ix_invoices_household_period_status", "household_id", "period_id", "status"),

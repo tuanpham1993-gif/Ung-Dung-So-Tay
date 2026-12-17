@@ -1,4 +1,4 @@
-// Sổ tay cho thuê: lối vào các phần đã làm xong (F02, F03, F07). Tổng đã thu/phải thu thêm khi có F08.
+// Sổ tay cho thuê: lối vào các phần đã làm xong (F02, F03, F07, F08).
 import Link from "next/link";
 
 import { Icon, type IconName } from "@/components/ui/icons";
@@ -9,11 +9,17 @@ export const instant = false;
 
 const ENTRIES: { href: string; title: string; text: string; icon: IconName; main?: boolean }[] = [
   {
+    href: "/chu-nha/thanh-toan",
+    title: "Thu tiền tháng",
+    text: "Ai đã đóng, ai còn nợ, bấm Đã thu",
+    icon: "wallet",
+    main: true,
+  },
+  {
     href: "/chu-nha/phong",
     title: "Phòng và người thuê",
     text: "Nhận người vào ở, sửa thông tin, xe",
     icon: "users",
-    main: true,
   },
   {
     href: "/chu-nha/chi-so",
