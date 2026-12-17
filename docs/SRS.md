@@ -465,4 +465,4 @@ Bản thiết kế: [canvas "Khung giao diện máy tính"](https://claude.ai/ar
 14. Quên mật khẩu
 15. Giá đền đồ đạc
 16. Người thuê nhận đề nghị đổi giá (điện thoại)
-17. Quản trị hệ thống (MVP-2): menu màu tối, tài khoản riêng; 7 mục Tổng quan, Danh sách hộ, Kích hoạt và gia hạn tay, Đối soát tiền gói, Hỗ trợ tài khoản, Bảng giá gói, Nhật ký quản trị
+17. Quản trị hệ thống (MVP-2): menu màu tối, tài khoản riêng; 7 mục Tổng quan, Danh sách hộ, Kích hoạt và gia hạn tay, Đối soát tiền gói, Hỗ trợ tài khoản, Bảng giá gói, Nhật ký quản trị. Mỗi mục có ảnh riêng (17, 17b–17g trong `docs/thiet-ke/`): chi tiết hộ có lịch sử trả tiền gói; đối soát có số tổng tháng, lọc theo trạng thái, giao dịch thiếu tiền; hỗ trợ tài khoản và kích hoạt tay có danh sách việc đã làm gần đây; nhật ký lọc theo loại thao tác, người làm, khoảng ngày, ô tìm

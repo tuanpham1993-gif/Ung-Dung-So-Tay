@@ -1,7 +1,7 @@
-# Thiết kế giao diện máy tính – bản đã duyệt 17/12/2026
+# Thiết kế giao diện máy tính – bản đã duyệt 17/12/2026 (quản trị bổ sung 18/12/2026, chờ duyệt)
 
 Ảnh chụp 17 trang của canvas "Khung giao diện máy tính" (hạng mục 3): <https://claude.ai/artifact/JTdrepmcEWeLxebbrpAqxg>.
-Chụp ngày 17/12/2026 từ phiên bản `1797526611-58fa`, khổ 1440px (2 trang điện thoại khổ 390×844).
+Chụp ngày 17/12/2026 từ phiên bản `1797526611-58fa`; 7 trang quản trị chụp lại ngày 18/12/2026 từ phiên bản `1797527974-023f`, khổ 1440px (2 trang điện thoại khổ 390×844).
 
 ## Cách dùng khi code giao diện
 - **Bố cục, thứ tự khối, nhãn nút, chữ trên màn hình** làm theo ảnh trong `anh/`.
@@ -33,7 +33,13 @@ Chụp ngày 17/12/2026 từ phiên bản `1797526611-58fa`, khổ 1440px (2 tra
 | 14 | [Quên mật khẩu: xác thực qua email hoặc số điện thoại đã đăng ký](anh/14-QuenMatKhau.png) | `chưa có` | AUTH-08..10, BR-41 |
 | 15 | [Giá đền đồ đạc: khóa 365 ngày, chỉ chủ hộ sửa](anh/15-GiaDen.png) | `chưa có` | ROOM-16..18, BR-32..34 |
 | 16 | [Người thuê nhận đề nghị đổi giá đền (điện thoại)](anh/16-DeNghiGia.png) | `chưa có` | ROOM-18, BR-34 |
-| 17 | [Quản trị hệ thống (tài khoản riêng)](anh/17-QuanTri.png) | `/quan-tri` | ADM-01..11 |
+| 17 | [Quản trị – Tổng quan (tài khoản riêng)](anh/17-QuanTri.png) | `/quan-tri` | ADM-01, ADM-02, ADM-11 |
+| 17b | [Quản trị – Danh sách hộ, chi tiết hộ và lịch sử trả tiền gói](anh/17b-QuanTri-ho.png) | `/quan-tri` mục Danh sách hộ | ADM-03, ADM-11 |
+| 17c | [Quản trị – Kích hoạt, gia hạn tay và các lần làm tay gần đây](anh/17c-QuanTri-kich.png) | `/quan-tri` mục Kích hoạt | ADM-04 |
+| 17d | [Quản trị – Đối soát tiền gói: số tổng, bộ lọc, khớp tay, thiếu tiền](anh/17d-QuanTri-doi.png) | `/quan-tri` mục Đối soát | ADM-05 |
+| 17e | [Quản trị – Hỗ trợ tài khoản: mật khẩu tạm, khóa/mở khóa, lịch sử](anh/17e-QuanTri-tk.png) | `/quan-tri` mục Hỗ trợ | ADM-07 |
+| 17f | [Quản trị – Bảng giá gói](anh/17f-QuanTri-gia.png) | `/quan-tri` mục Bảng giá | ADM-08 |
+| 17g | [Quản trị – Nhật ký quản trị có bộ lọc](anh/17g-QuanTri-log.png) | `/quan-tri` mục Nhật ký | ADM-06 |
 
 Trang "Nhận người vào ở" và "Trả phòng" mở từ nút trên trang Phòng. Đường dẫn "chưa có" là trang chưa dựng; tên đường dẫn quyết khi lập kế hoạch tính năng đó.
 
