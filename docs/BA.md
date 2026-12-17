@@ -74,7 +74,7 @@ App có 5 vai trò. Người thuê dùng miễn phí. Người trả phí là ch
 | --- | --- | --- | --- |
 | Chủ hộ | Ba | Tính tiền phòng, thu tiền, trả phòng, đặt giá đền, mua gói | Toàn bộ dữ liệu nhà trọ của hộ; sổ thu chi của chính mình |
 | Người nhà | Mẹ, Tuấn, em gái | Cùng làm việc nhà trọ theo quyền được cấp | Nhà trọ: theo quyền chủ hộ cấp (xem, thu tiền, nhập chỉ số, lập hóa đơn). Giá đền: chỉ xem. Sổ thu chi: chỉ sổ của mình |
-| Người thuê | 9 phòng đang thuê | Xem và trả hóa đơn, chụp số điện nước, ký biên bản, trả lời đề nghị đổi giá | Chỉ phòng mình |
+| Người thuê | 8 phòng đang thuê (P1–P3, P5–P9) | Xem và trả hóa đơn, chụp số điện nước, ký biên bản, trả lời đề nghị đổi giá | Chỉ phòng mình |
 | Người dùng Gói 2 | Bất kỳ ai | Ghi thu chi cá nhân, gia đình | Chỉ sổ của mình |
 | Quản trị hệ thống | Tài khoản "Tuấn – quản trị", **tách riêng** khỏi tài khoản người nhà | Theo dõi các hộ, gói, đối soát tiền gói, hỗ trợ tài khoản | Thông tin hộ, chủ hộ, gói; không xem hóa đơn, người thuê, sổ thu chi, không đặt hay sửa giá của nhà nào |
 
@@ -108,7 +108,7 @@ Trang chủ của chủ hộ là danh sách "Việc của kỳ". Các bước l�
    - Mặc định chủ nhà nhập tay cả bảng.
    - MVP-2: người thuê chụp đồng hồ, app tự đọc số (BR-37).
 2. **Nhập hóa đơn điện lực** của nhà, nếu hộ dùng cách chia theo hóa đơn điện lực hoặc muốn xem phần chênh lệch (BR-14, BR-21).
-3. **Lập và xem trước hóa đơn.** Phòng nào đủ số thì lập được hóa đơn cho phòng đó.
+3. **Lập và xem trước hóa đơn.** Mọi phòng cho thuê đều lập được hóa đơn tháng, không phải chờ chỉ số. Phòng chưa đủ chỉ số thì hóa đơn chỉ có tiền phòng và phí cố định; điện nước của phòng đó lập **hóa đơn bổ sung** khi có số (BR-11).
 4. **Gửi hóa đơn.** Mỗi hóa đơn có đường dẫn riêng kèm VietQR. Chủ nhà bấm "Gửi qua Zalo" (BR-30).
 5. **Theo dõi thu tiền.**
    - Tiền mặt: bấm ghi nhận.
@@ -137,7 +137,7 @@ Trang chủ của chủ hộ là danh sách "Việc của kỳ". Các bước l�
    - Giá đền lấy từ bảng giá đền đang hiệu lực.
    - Hai bên ký bản cam kết. Người thuê ký trên máy chủ nhà, hoặc mở đường dẫn gửi qua Zalo và xác nhận bằng mã.
    - Ký xong, app lưu bản cam kết kèm ảnh, gửi cho người thuê và khóa lại.
-6. App tạo tài khoản người thuê và gửi đường dẫn đăng nhập qua Zalo. Hóa đơn vào ở chỉ gồm tiền cọc. Tiền phòng tháng vào ở tính theo số ngày ở thực tế, từ ngày vào đến hết tháng, và nằm trên hóa đơn tháng đầu tiên (BR-15).
+6. App tạo tài khoản người thuê và gửi đường dẫn đăng nhập qua Zalo. Hóa đơn vào ở gồm tiền cọc, tiền phòng và phí cố định của tháng vào ở. Vào giữa tháng thì tính theo số ngày từ ngày vào đến hết tháng (BR-15).
 
 ### 4.4 Trả phòng
 
@@ -246,6 +246,11 @@ Mỗi hộ tự tạo danh sách loại xe và giá giữ xe của từng loại
 
 ### 5.6 Tháng tính tiền, ngày chốt và tính theo ngày
 
+**Hai loại khoảng thời gian:**
+- **Tháng tính tiền:** tháng lịch, ngày 1 đến ngày cuối tháng. Dùng cho tiền phòng và phí cố định.
+- **Kỳ chốt số:** từ lần chốt trước đến lần chốt này. Dùng cho điện nước và hóa đơn điện lực. Chữ "kỳ" trong tài liệu này luôn là kỳ chốt số; riêng "Việc của kỳ" là việc của tháng hiện tại.
+- **Nợ kỳ cuối** (khi trả phòng) = điện nước từ lần chốt gần nhất đến chỉ số cuối, cộng các hóa đơn còn chưa trả.
+
 **Tiền phòng tính theo tháng lịch** (BR-11): từ ngày 1 đến ngày 30 hoặc 31, tùy tháng. Phí cố định (rác, wifi, giữ xe, theo người) tính cùng tháng đó.
 
 **Điện nước tính theo ngày chốt** (BR-27):
@@ -253,16 +258,20 @@ Mỗi hộ tự tạo danh sách loại xe và giá giữ xe của từng loại
 - Ngày chốt 29–31 gặp tháng ngắn thì chốt vào ngày cuối tháng.
 - Điện nước trên hóa đơn là số dùng giữa hai lần chốt.
 
-**Hóa đơn tháng:** mỗi hóa đơn gồm tiền phòng của một tháng lịch và điện nước của lần chốt số kế tiếp chưa tính tiền.
+**Tiền phòng thu trước, điện nước thu sau:**
+- Lúc vào ở: thu cọc, tiền phòng và phí cố định của tháng vào ở. Vào giữa tháng thì tính theo ngày.
+- Hóa đơn tháng lập sau ngày chốt, gồm tiền phòng và phí cố định của **tháng đang bắt đầu** cùng điện nước đã dùng đến lần chốt đó.
+- Điện nước được tính lần đầu ở lần chốt thuộc **tháng sau tháng vào ở**. Lần chốt trong chính tháng vào ở không thu; số dùng được cộng vào lần sau.
+- **Tiền phòng không chờ điện nước:** phòng chưa có chỉ số ở ngày chốt vẫn lập hóa đơn tháng với tiền phòng và phí cố định. Khi nhập được số, app lập **hóa đơn bổ sung** chỉ gồm điện nước, có hạn đóng riêng.
 
-Ví dụ: người thuê vào ở 20/12, chủ hộ chốt số lần đầu ngày 10/1.
-- Hóa đơn vào ở (20/12) chỉ có tiền cọc.
-- Hóa đơn tháng 12 gồm:
-  - tiền phòng 20/12–31/12, 12 ngày: 2.000.000 × 12 ÷ 31 = 774.194đ;
-  - điện nước từ chỉ số lúc nhận phòng đến chỉ số ngày 10/1.
-- Hóa đơn tháng 1 gồm tiền phòng tròn tháng 1 và điện nước từ 10/1 đến lần chốt ngày 10/2.
+Ví dụ: chị Lan vào ở 1/3, chủ hộ chốt ngày 10, tiền phòng 2.000.000đ.
+- Ngày 1/3: cọc + tiền phòng tháng 3 đủ 2.000.000đ.
+- Ngày 10/3: không thu gì.
+- Ngày 10/4: tiền phòng tháng 4 + điện nước dùng từ 1/3 đến 10/4.
 
-**Hạn đóng** do hộ cài đặt, ví dụ ngày 5 tháng sau.
+Ví dụ vào giữa tháng: vào ở 20/3 thì ngày vào đóng cọc + 12 ngày tiền phòng: 2.000.000 × 12 ÷ 31 = 774.194đ. Từ tháng 4 đóng đủ tháng.
+
+**Hạn đóng** tính bằng số ngày sau khi gửi hóa đơn, do hộ cài đặt (nhà mẫu: 3 ngày). Hóa đơn gửi ngày 10/4 thì hạn là 13/4.
 
 **Làm tròn** (BR-18): hộ chọn một trong ba cách:
 - không làm tròn;
@@ -353,7 +362,7 @@ Người thuê chỉ xem dữ liệu phòng mình. Sổ thu chi của mỗi tài
 
 #### BR-11 (1.1)
 
-Tiền phòng và phí cố định tính theo **tháng lịch** (ngày 1 đến ngày cuối tháng). Điện nước tính theo số dùng giữa hai lần chốt (BR-27). Mỗi hóa đơn gồm tiền phòng của một tháng và điện nước của lần chốt kế tiếp chưa tính tiền. Hạn đóng do hộ cài đặt.
+Tiền phòng và phí cố định tính theo **tháng lịch** (ngày 1 đến ngày cuối tháng). Điện nước tính theo số dùng giữa hai lần chốt (BR-27). Tiền phòng và phí cố định **thu trước**, điện nước thu sau (mục 5.6). Hóa đơn tháng không chờ chỉ số: phòng thiếu số thì điện nước lập hóa đơn bổ sung sau. Hạn đóng là số ngày sau khi gửi hóa đơn, do hộ cài đặt.
 
 #### BR-12 (bỏ trong 1.1)
 
@@ -365,7 +374,7 @@ Bỏ. Tiền phòng thu được **không** tự ghi vào sổ thu chi. Tiền p
 
 #### BR-14 (1.1)
 
-Chia theo hóa đơn điện lực: đơn giá bình quân = tổng tiền ÷ tổng số điện trên hóa đơn điện lực của kỳ. Hóa đơn điện lực có ngày đầu và ngày cuối. Kỳ chưa nhập hóa đơn điện lực thì hóa đơn phòng dùng cách này giữ ở trạng thái Nháp.
+Chia theo hóa đơn điện lực: đơn giá bình quân = tổng tiền ÷ tổng số điện trên hóa đơn điện lực của **kỳ chốt số** (hóa đơn điện lực gắn với kỳ chốt số chứa ngày cuối ghi trên hóa đơn điện lực). Hóa đơn điện lực có ngày đầu và ngày cuối. Kỳ chưa nhập hóa đơn điện lực thì hóa đơn phòng dùng cách này giữ ở trạng thái Nháp.
 
 #### BR-15 (1.1)
 
@@ -400,6 +409,7 @@ Mỗi hộ tự cài 2 điều kiện hoàn cọc: **số ngày phải báo trư
 - **Ở chưa đủ thời gian tối thiểu:** **mất toàn bộ cọc**, không áp các mức phạt ở BR-24. Nợ kỳ cuối, đền đồ đạc, phí vệ sinh **không trừ vào cọc**; người thuê trả riêng toàn bộ.
   - Ví dụ P9 ở 4 tháng: cọc 2.200.000đ mất hết. Nợ 275.000đ + phí vệ sinh 150.000đ thì người thuê trả thêm 425.000đ.
   - Cách tính này giống trường hợp phạt 100% ở BR-24.
+  - Tiền phòng trả trước cho những ngày chưa ở: **chủ nhà quyết định** hoàn hoặc không (BR-26).
 - **Ở đủ thời gian và báo đủ ngày:** không phạt cọc.
 - **Ở đủ thời gian nhưng báo trễ hoặc không báo:** áp BR-24.
 
@@ -438,7 +448,7 @@ Số hoàn âm thì phần âm thành **khoản người thuê còn nợ**. Kho�
 
 #### BR-26 (1.1, mới) – Hoàn tiền phòng trả trước
 
-Hộ cài đặt một lần: **hoàn theo số ngày còn lại** hoặc **không hoàn**. Khi trả phòng, chủ nhà đổi được cho riêng lượt đó, kèm ghi chú (BR-22).
+Hộ cài đặt một lần: **hoàn theo số ngày còn lại** hoặc **không hoàn**. Khi trả phòng, chủ nhà đổi được cho riêng lượt đó, kèm ghi chú (BR-22). Quy tắc này áp cả cho người ở chưa đủ thời gian tối thiểu: mất cọc không đồng nghĩa mất tiền phòng trả trước.
 
 Bản tất toán ghi rõ dòng hoàn (ví dụ: trả trước tháng 3, trả phòng 20/3 → hoàn 2.000.000 × 12 ÷ 31 = 774.194đ) hoặc ghi "không hoàn".
 
@@ -447,7 +457,7 @@ Bản tất toán ghi rõ dòng hoàn (ví dụ: trả trước tháng 3, trả 
 Ngày chốt chỉ dùng để đọc số điện nước; tiền phòng không phụ thuộc ngày chốt (BR-11).
 - Thiết lập nhà không hỏi ngày chốt. Ở lần chốt số đầu tiên, chủ hộ ghi ngày chốt, và ngày đó thành ngày chốt hằng tháng.
 - Đổi ngày chốt có hiệu lực từ lần chốt sau.
-- Người vào ở trước lần chốt đầu tiên thì điện nước tính từ chỉ số lúc nhận phòng (BR-37) đến lần chốt đầu tiên.
+- Người mới vào ở thì điện nước tính từ chỉ số lúc nhận phòng (BR-37) đến lần chốt của tháng sau tháng vào ở (mục 5.6).
 
 #### BR-28 (1.1, mới) – Sổ thu chi
 

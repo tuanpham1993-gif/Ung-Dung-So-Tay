@@ -25,7 +25,9 @@ Tài liệu mô tả yêu cầu để thiết kế, lập trình và kiểm th�
 | Tháng tính tiền | Tháng lịch, từ ngày 1 đến ngày cuối tháng. Tiền phòng và phí cố định tính theo tháng này (BR-11) |
 | Ngày chốt | Ngày đọc chỉ số điện nước hằng tháng, do chủ hộ quy định, ghi ở lần chốt số đầu tiên (BR-27). Chỉ dùng cho điện nước |
 | Đồng hồ (meter) | Đồng hồ điện hoặc nước; riêng một phòng hoặc chung nhiều phòng; có seri |
-| Hóa đơn | Tổng tiền một phòng phải trả trong một kỳ, gồm nhiều dòng phí |
+| Kỳ chốt số | Từ lần chốt số trước đến lần chốt số này. Điện nước và hóa đơn điện lực tính theo kỳ chốt số. Chữ "kỳ" trong tài liệu luôn là kỳ chốt số; riêng trang "Việc của kỳ" và ô chọn "Kỳ 11/2026" trên giao diện là tháng tính tiền |
+| Nợ kỳ cuối | Khi trả phòng: điện nước từ lần chốt gần nhất đến chỉ số cuối, cộng các hóa đơn còn chưa trả |
+| Hóa đơn | Số tiền một phòng phải trả, gồm nhiều dòng phí. Có 4 loại: vào ở, tháng, bổ sung điện nước, cuối (trả phòng) |
 | Mã chuyển khoản | Mã ngắn, duy nhất của mỗi hóa đơn, nằm sẵn trong nội dung VietQR |
 | Bản cam kết bàn giao | Danh sách đồ đạc kèm ảnh và giá đền, hai bên ký lúc nhận phòng |
 | Giá đền | Phí sửa khi hư và tiền đền khi mất của từng món đồ |
@@ -87,7 +89,7 @@ Mức ưu tiên:
 | FR-SET-04 | Giá 3 cấp (BR-02); áp dụng hàng loạt | MVP-1 |
 | FR-SET-05 | Đồng hồ riêng, chung, không có đồng hồ (BR-13) | MVP-1 |
 | FR-SET-06 | Loại xe và giá giữ xe (BR-16) | MVP-1 |
-| FR-SET-07 (1.1) | Cài đặt "Hóa đơn và thu tiền": hạn đóng, làm tròn 3 cách (BR-18), tài khoản nhận tiền VietQR, chia chênh lệch điện (BR-21) | MVP-1 |
+| FR-SET-07 (1.1) | Cài đặt "Hóa đơn và thu tiền": hạn đóng (số ngày sau khi gửi hóa đơn), làm tròn 3 cách (BR-18), tài khoản nhận tiền VietQR, chia chênh lệch điện (BR-21) | MVP-1 |
 | FR-SET-08 (1.1) | Đổi giá phí áp dụng từ tháng sau; ghi ai đổi, lúc nào; báo chủ hộ và người nhà (BR-17) | MVP-1 |
 | FR-SET-09 | Loại phòng: cho thuê, người nhà, trống, ngưng sử dụng | MVP-1 |
 | FR-SET-10 | Nhập danh sách phòng từ Excel | Để sau |
@@ -101,9 +103,9 @@ Mức ưu tiên:
 | Mã | Yêu cầu | Ưu tiên |
 | --- | --- | --- |
 | FR-ROOM-01 (1.1) | Trang Phòng và người thuê: bảng mọi phòng; lọc theo tình trạng; **tìm theo số phòng, số điện thoại (từ 3 số) hoặc tên, có dấu hay không dấu**; khung chi tiết phòng bên phải; cột Thao tác có nút "Trả phòng" (phòng có người) hoặc "Nhận người" (phòng trống) | MVP-1 |
-| FR-ROOM-02 (1.1) | Nhận người vào ở 5 phần: người thuê; ngày vào và thời hạn ở tùy chọn (BR-35); giá phòng và cọc; chụp đồng hồ lúc nhận phòng; kiểm đồ đạc và bản cam kết (BR-31). Hóa đơn vào ở chỉ gồm tiền cọc | MVP-1 |
+| FR-ROOM-02 (1.1) | Nhận người vào ở 5 phần: người thuê; ngày vào và thời hạn ở tùy chọn (BR-35); giá phòng và cọc; chụp đồng hồ lúc nhận phòng; kiểm đồ đạc và bản cam kết (BR-31). Hóa đơn vào ở gồm tiền cọc, tiền phòng và phí cố định của tháng vào ở (BR-11, BR-15) | MVP-1 |
 | FR-ROOM-03 (1.1) | Nhập chỉ số cả bảng cho mọi phòng (điện cũ → mới, nước cũ → mới, số dùng); kiểm theo BR-01; ô thiếu số tô đỏ; ngày dạng dd/mm/yyyy. Lần nhập đầu tiên ghi ngày chốt (BR-27) | MVP-1 |
-| FR-ROOM-04 (1.1) | Lập hóa đơn tháng cho phòng đã đủ số: tiền phòng theo tháng lịch, tính theo ngày nếu vào hoặc ra giữa tháng (BR-15); điện nước theo lần chốt số; xem trước rồi gửi. Không nhân đôi khi bấm lập hai lần (ràng buộc duy nhất phòng + tháng + loại hóa đơn) | MVP-1 |
+| FR-ROOM-04 (1.1) | Lập hóa đơn tháng cho **mọi phòng cho thuê, không chờ chỉ số**: tiền phòng theo tháng lịch và thu trước, tính theo ngày nếu vào hoặc ra giữa tháng (BR-15); điện nước thu sau theo lần chốt số; phòng chưa đủ chỉ số thì hóa đơn chỉ có tiền phòng và phí cố định, điện nước lập **hóa đơn bổ sung** khi có số; xem trước rồi gửi. Không nhân đôi khi bấm lập hai lần (ràng buộc duy nhất phòng + tháng + loại hóa đơn) | MVP-1 |
 | FR-ROOM-05 (1.1) | Hóa đơn có mã VietQR, mã chuyển khoản duy nhất (BR-05), đường dẫn xem không cần đăng nhập và nút "Gửi qua Zalo" (BR-30) | MVP-1 |
 | FR-ROOM-06 (1.1) | Trang Thu tiền: ghi tiền mặt; tổng đã thu, còn phải thu; danh sách tiền vào; còn nợ theo phòng | MVP-1 |
 | FR-ROOM-07 (1.1) | Kết nối ngân hàng, tự ghép tiền theo mã chuyển khoản; hàng chờ ghép có gợi ý theo số tiền và số điện thoại (BR-38) | MVP-2 |
@@ -256,7 +258,7 @@ Dữ liệu tách theo hộ. Tiền lưu bằng số nguyên đồng (BIGINT), k
 
 | Thực thể | Trường chính | 1.1 | Ghi chú |
 | --- | --- | --- | --- |
-| households | tên, hạn đóng, ngày chốt (ghi ở lần chốt đầu), `rounding_mode` (none/total/line), `notice_days`, `min_stay_months`, `prepaid_refund_mode`, `checkout_cleaning_fee`, cách xử lý chênh lệch điện, tài khoản nhận tiền; cấu hình kết nối ngân hàng mã hóa (MVP-2) | đổi | BR-18, BR-20, BR-26, BR-27 |
+| households | tên, `due_days` (hạn đóng: số ngày sau khi gửi), ngày chốt (ghi ở lần chốt đầu), `rounding_mode` (none/total/line), `notice_days`, `min_stay_months`, `prepaid_refund_mode`, `checkout_cleaning_fee`, cách xử lý chênh lệch điện, tài khoản nhận tiền; cấu hình kết nối ngân hàng mã hóa (MVP-2) | đổi | BR-18, BR-20, BR-26, BR-27 |
 | users | số điện thoại (đăng nhập), email (không bắt buộc), mật khẩu đã băm, trạng thái, `theme`, `effects_on`, cờ quản trị hệ thống; bỏ `birth_date`, `gender` | đổi | Một người có thể thuộc nhiều hộ |
 | memberships | user, household, vai trò, các quyền: xem, thu tiền, nhập chỉ số, lập và gửi hóa đơn, nhận người và trả phòng | đổi | FR-AUTH-03 |
 | buildings, floors | tên dãy/khu, tên lầu, thứ tự |  | Cả hai cấp đều tùy chọn |
@@ -354,12 +356,14 @@ Hóa đơn và tháng tính tiền
 - ☐ P2 dùng 71 số điện: 71 × 3.500 = 248.500đ, làm tròn từng dòng nửa lên ra 249.000đ
 - ☐ Tiền phòng 2.000.000đ, vào ở 16/1 (tháng 31 ngày): ở 16 ngày, tiền phòng tháng 1 = 1.032.258đ (không làm tròn) hoặc 1.032.000đ (tròn từng dòng)
 - ☐ Vào ở 20/12, chủ hộ chốt số lần đầu ngày 10/1:
-  - hóa đơn vào ở chỉ có tiền cọc;
-  - hóa đơn đầu tiên có tiền phòng 20/12–31/12 (12 ngày) = 2.000.000 × 12 ÷ 31 = 774.194đ và điện nước từ chỉ số lúc nhận phòng đến chỉ số ngày 10/1;
-  - từ tháng 1 tiền phòng tính tròn tháng
+  - hóa đơn vào ở có tiền cọc và tiền phòng 20/12–31/12 (12 ngày) = 2.000.000 × 12 ÷ 31 = 774.194đ;
+  - hóa đơn ngày 10/1 có tiền phòng tròn tháng 1 và điện nước từ chỉ số lúc nhận phòng đến chỉ số ngày 10/1
+- ☐ Vào ở 1/3, chủ hộ chốt ngày 10: ngày 1/3 thu cọc và tiền phòng tháng 3 đủ; ngày 10/3 không có hóa đơn; ngày 10/4 có tiền phòng tháng 4 và điện nước từ 1/3 đến 10/4
+- ☐ Hạn đóng 3 ngày: hóa đơn gửi ngày 10/4 có hạn 13/4
 - ☐ Ngày chốt 31 gặp tháng 2 thì chốt số vào ngày cuối tháng 2
 - ☐ Bấm lập hóa đơn hai lần không sinh hai hóa đơn cho một phòng trong một tháng
 - ☐ Phòng người nhà không sinh hóa đơn tiền phòng
+- ☐ P8 chưa có chỉ số ở ngày chốt: vẫn lập được hóa đơn tháng gồm tiền phòng 2.800.000đ và rác wifi 30.000đ; khi nhập số, app lập hóa đơn bổ sung chỉ có điện nước
 - ☐ Đồng hồ chung chia 3 phòng: tổng các phần bằng đúng tổng
 - ☐ Hóa đơn điện lực 1.000.000đ, tổng tiền điện thu từ các phòng 900.000đ: app hiển thị chênh lệch 100.000đ
 
@@ -372,11 +376,13 @@ Thu tiền
 
 Trả phòng
 
-- ☐ Ở 10 tháng, báo trước 30 ngày, cọc 2.800.000đ, nợ kỳ cuối 422.000đ, phí vệ sinh 150.000đ, đồ đạc như cũ: hoàn 2.228.000đ
+Giả định chung cho các tiêu chí dưới đây, trừ khi ghi khác: **trả phòng ngày cuối tháng** (31/12); tiền phòng tháng 12 đã thu trước đủ nên không còn ngày trả trước để hoàn; "nợ kỳ cuối" là điện nước từ lần chốt gần nhất đến chỉ số cuối.
+
+- ☐ Ở 10 tháng, trả phòng 31/12, báo trước 30 ngày, cọc 2.800.000đ, nợ kỳ cuối 422.000đ, phí vệ sinh 150.000đ, đồ đạc như cũ: hoàn 2.228.000đ
 - ☐ Cùng trường hợp nhưng không báo, phạt 100%: hoàn 0đ, người thuê trả thêm 572.000đ
 - ☐ Không báo, có lý do, phạt 50%: hoàn 828.000đ; chọn 50% mà không ghi lý do thì không xác nhận được
 - ☐ Thêm máy lạnh hư (phí sửa 300.000đ) vào trường hợp đầu: hoàn 1.928.000đ
-- ☐ Ở 4 tháng (P9, cọc 2.200.000đ, nợ 275.000đ, phí vệ sinh 150.000đ): mất toàn bộ cọc, không hiện mức phạt; nợ và phí trả riêng, người thuê trả thêm 425.000đ (BR-20)
+- ☐ Ở 4 tháng, trả phòng 31/12 (P9, cọc 2.200.000đ, nợ 275.000đ, phí vệ sinh 150.000đ): mất toàn bộ cọc, không hiện mức phạt; nợ và phí trả riêng, người thuê trả thêm 425.000đ (BR-20)
 - ☐ Tủ lạnh có "Lỗi có sẵn" lúc nhận: không tính đền khi trả phòng
 - ☐ Chưa đánh dấu người thuê đã cùng kiểm đồ đạc thì nút Xác nhận trả phòng bị khóa
 - ☐ Trả trước tháng 3 (2.000.000đ), trả phòng 20/3, hộ chọn hoàn theo ngày: ở 1/3–19/3 (19 ngày), dòng hoàn −774.194đ cho 12 ngày còn lại

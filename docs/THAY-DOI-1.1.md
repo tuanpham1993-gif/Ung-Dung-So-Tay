@@ -91,13 +91,36 @@ Bản 1.1 ghi lại hai đợt quyết định của chủ dự án:
 | 6 | Tổng 23.751.500đ không kiểm được | Thêm bảng số liệu kiểm thử 7 hóa đơn, tổng 22.231.000đ (SRS mục 7). Số trên canvas chỉ minh họa |
 | 7 | `AGENTS.md` còn BR-01..BR-23 và chữ ≥ 16px | Sửa thành BR-01..BR-41; chữ thân ≥ 15px trên máy tính, ≥ 16px trên điện thoại (khớp NFR-03) |
 
-## 3. Việc tiếp theo
+Quyết định bổ sung sau lần rà thứ hai (17/12/2026), thay câu "Hóa đơn vào ở chỉ thu cọc" ở dòng 3 bảng trên:
+
+- Tiền phòng và phí cố định **thu trước**; lúc vào ở thu cọc cùng tiền tháng vào ở (vào giữa tháng tính theo ngày).
+- Điện nước thu sau, tính lần đầu ở lần chốt của tháng sau tháng vào ở.
+- Hạn đóng là số ngày sau khi gửi hóa đơn (nhà mẫu: 3 ngày).
+- Ở chưa đủ thời gian tối thiểu: mất cọc; hoàn tiền phòng những ngày chưa ở hay không do chủ nhà quyết.
+
+Sửa sau lần rà thứ ba (17/12/2026):
+
+| # | Vấn đề | Cách sửa |
+| --- | --- | --- |
+| 1 | Phòng thiếu chỉ số (P8) thì chưa thu được tiền phòng | Hóa đơn tháng không chờ chỉ số; điện nước lập hóa đơn bổ sung khi có số (BA 4.1, 5.6, BR-11; FR-ROOM-04; tiêu chí P8) |
+| 2 | Nghiệm thu trả phòng không nói còn tiền trả trước hay không | Thêm giả định chung: trả phòng ngày cuối tháng, tiền phòng tháng đó đã thu đủ |
+| 3 | Danh sách sửa code thiếu kiểu thu, hạn đóng | Bổ sung mục 4: bỏ lựa chọn kiểu thu, hạn đóng theo số ngày, hóa đơn vào ở, hóa đơn bổ sung, loại hóa đơn |
+| 4 | Chữ "kỳ" không còn định nghĩa | Định nghĩa "kỳ chốt số", "nợ kỳ cuối", 4 loại hóa đơn (SRS mục 1, BA 5.6, BR-14) |
+| 5 | BA mục 2 ghi 9 phòng đang thuê | Sửa thành 8 (P1–P3, P5–P9); P4 là phòng người nhà, P10 trống |
+
+## 4. Việc tiếp theo
 
 Hạng mục 4 là sửa code cho khớp bản 1.1:
 
 - **Migration:** bỏ `birth_date`, `gender`.
 - **Tháng tính tiền:** code hiện tính kỳ từ ngày chốt đến trước ngày chốt sau. Cần đổi sang tiền phòng theo tháng lịch, điện nước theo lần chốt (BR-11, BR-27).
 - **Số ngày ở:** code hiện tính cả ngày trả phòng. Cần sửa theo BR-15: tính ngày vào, không tính ngày trả.
+- **Kiểu thu:** code đang có lựa chọn "kiểu thu" (trả trước / trả sau). Bản 1.1 cố định tiền phòng và phí cố định thu trước, điện nước thu sau, nên bỏ lựa chọn này (gỡ cột trong migration, gỡ ô trong cài đặt).
+- **Hạn đóng:** code đang lưu hạn đóng theo ngày trong tháng. Đổi sang `due_days`, số ngày sau khi gửi hóa đơn (nhà mẫu 3 ngày).
+- **Hóa đơn vào ở:** gồm cọc, tiền phòng và phí cố định của tháng vào ở, tính theo ngày nếu vào giữa tháng.
+- **Lần chốt trong tháng vào ở:** không lập điện nước; số dùng cộng vào lần chốt tháng sau.
+- **Hóa đơn bổ sung điện nước:** thêm loại hóa đơn mới. Hóa đơn tháng không chờ chỉ số; phòng thiếu số lập hóa đơn bổ sung khi có số.
+- **Loại hóa đơn:** vào ở, tháng, bổ sung điện nước, cuối. Ràng buộc chống lập trùng tính theo phòng + tháng + loại.
 - **Làm tròn:** 3 cách, nửa lên (BR-18).
 - **Tất toán:** 3 mức phạt; ở chưa đủ thời gian tối thiểu thì mất cọc và trả riêng nợ (BR-20); số hoàn âm thành khoản nợ.
 - **Tài khoản:** người thuê đăng nhập bằng số điện thoại.
