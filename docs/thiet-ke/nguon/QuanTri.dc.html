@@ -67,7 +67,11 @@ a{color:#0F7A57}a:hover{color:#0B5C42}
 <aside style="flex: 1 1 320px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 20px; display: flex; flex-direction: column; gap: 12px">
   <div style="display: flex; justify-content: space-between; gap: 8px; align-items: center"><h2 style="margin: 0; font-size: 19px; font-weight: 800">{{d.name}}</h2><span style="display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; {{d.chipStyle}}">{{d.chipText}}</span></div>
   <div><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #EAF1ED; font-size: 14px"><span style="color: #4D5F57">Mã</span><span style="font-weight: 700; text-align: right">{{d.id}}</span></div><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #EAF1ED; font-size: 14px"><span style="color: #4D5F57">Chủ hộ</span><span style="font-weight: 700; text-align: right">{{d.owner}} · {{d.phone}}</span></div><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #EAF1ED; font-size: 14px"><span style="color: #4D5F57">Gói</span><span style="font-weight: 700; text-align: right">{{d.plan}}</span></div><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #EAF1ED; font-size: 14px"><span style="color: #4D5F57">Hết hạn</span><span style="font-weight: 700; text-align: right">{{d.exp}}</span></div><div style="display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-bottom: 1px solid #EAF1ED; font-size: 14px"><span style="color: #4D5F57">Số phòng</span><span style="font-weight: 700; text-align: right">{{d.roomText}}</span></div></div>
-  <p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5FBF8; font-size: 13px; color: #2F3D36; line-height: 1.5">Quản trị không xem được hóa đơn, người thuê, sổ thu chi và giá đền của hộ này. Máy chủ từ chối mọi yêu cầu xem các phần đó.</p>
+  <div style="display: flex; flex-direction: column; gap: 6px"><h3 style="margin: 0; font-size: 15px; font-weight: 800">Lịch sử trả tiền gói</h3>
+  <sc-for list="{{d.pays}}" as="p" hint-placeholder-count="3"><div style="display: flex; justify-content: space-between; gap: 10px; padding: 8px 0; border-bottom: 1px solid #EAF1ED; font-size: 14px"><span><span style="font-weight: 700">{{p.what}}</span><br><span style="font-size: 13px; color: #4D5F57">{{p.date}} · {{p.how}}</span></span><span style="font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap">{{p.amount}}</span></div></sc-for>
+  <sc-if value="{{d.noPay}}" hint-placeholder-val="{{false}}"><p style="margin: 0; font-size: 14px; color: #4D5F57">Chưa trả lần nào. Đang dùng thử từ {{d.trialFrom}}.</p></sc-if>
+</div>
+<p style="margin: 0; padding: 10px 12px; border-radius: 10px; background: #F5FBF8; font-size: 13px; color: #2F3D36; line-height: 1.5">Quản trị không xem được hóa đơn, người thuê, sổ thu chi và giá đền của hộ này. Máy chủ từ chối mọi yêu cầu xem các phần đó.</p>
   <div style="display: flex; flex-wrap: wrap; gap: 8px"><button onClick="{{m_kich.pick}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0F7A57; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; height: 40px; font-size: 14px; cursor: pointer">Kích hoạt, gia hạn</button><button onClick="{{m_tk.pick}}" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #B9D6C8; background: #FFFFFF; color: #0B5C42; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; height: 40px; font-size: 14px; cursor: pointer">Hỗ trợ tài khoản</button></div>
 </aside>
 </div>
@@ -92,13 +96,19 @@ a{color:#0F7A57}a:hover{color:#0B5C42}
   <p style="margin: 0; font-size: 13px; color: #4D5F57; line-height: 1.5">App gửi biên nhận cho chủ hộ. Nhật ký ghi người làm, thời điểm, số tiền và lý do.</p>
 </aside>
 </div>
+<section style="background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">Kích hoạt, gia hạn tay gần đây</h2>
+<div style="overflow-x: auto"><table class="t" style="min-width: 760px"><thead><tr><th scope="col" style="width: 16%">Thời gian</th><th scope="col" style="width: 24%">Hộ</th><th scope="col" style="width: 20%">Gói, thời hạn</th><th scope="col" style="width: 12%; text-align: right">Số tiền</th><th scope="col" style="width: 28%">Hình thức, lý do</th></tr></thead>
+<tbody><sc-for list="{{manual}}" as="m" hint-placeholder-count="3"><tr><td style="color: #4D5F57; white-space: nowrap">{{m.time}}</td><th scope="row" style="font-weight: 700">{{m.house}}</th><td>{{m.plan}}</td><td style="text-align: right; font-weight: 800; font-variant-numeric: tabular-nums">{{m.amount}}</td><td style="color: #2F3D36">{{m.why}}</td></tr></sc-for></tbody></table></div>
+<p style="margin: 0; font-size: 13px; color: #4D5F57">Chỉ ghi các lần quản trị làm tay. Gia hạn tự động qua chuyển khoản đúng nội dung xem ở Đối soát tiền gói.</p></section>
 </sc-if><sc-if value="{{is_doi}}" hint-placeholder-val="{{false}}">
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px"><sc-for list="{{recon}}" as="c" hint-placeholder-count="4"><div style="background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 16px 18px; display: flex; flex-direction: column; gap: 4px"><span style="font-size: 14px; color: #4D5F57; font-weight: 600">{{c.label}}</span><span style="font-size: 26px; font-weight: 800; font-variant-numeric: tabular-nums; {{c.style}}">{{c.value}}</span><span style="font-size: 13px; color: #4D5F57">{{c.note}}</span></div></sc-for></div>
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center"><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Tháng 12/2026</span><sc-for list="{{txFilters}}" as="f" hint-placeholder-count="4"><button onClick="{{f.pick}}" style="{{f.style}}; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{f.label}}</button></sc-for></div>
 <p style="margin: 0; font-size: 14px; color: #4D5F57">Tiền vào tài khoản nhận tiền gói của app. Nội dung đúng mẫu "NB mã hộ gói thời hạn" thì tự khớp và tự kích hoạt.</p>
 <div style="overflow-x: auto"><table class="t" style="min-width: 900px">
   <thead><tr><th scope="col" style="width: 13%">Thời gian</th><th scope="col" style="width: 18%">Người chuyển</th><th scope="col" style="width: 22%">Nội dung</th><th scope="col" style="width: 12%; text-align: right">Số tiền</th><th scope="col" style="width: 35%">Khớp với</th></tr></thead>
-  <tbody><sc-for list="{{tx}}" as="x" hint-placeholder-count="4"><tr>
+  <tbody><sc-for list="{{tx}}" as="x" hint-placeholder-count="5"><tr>
     <td style="color: #4D5F57; white-space: nowrap">{{x.time}}</td><th scope="row" style="font-weight: 600">{{x.from}}</th><td>{{x.memo}}</td><td style="text-align: right; font-weight: 800; color: #166534; font-variant-numeric: tabular-nums">{{x.amount}}</td>
-    <td><span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; {{x.chipStyle}}">{{x.status}}</span><sc-if value="{{x.pending}}" hint-placeholder-val="{{false}}"><button onClick="{{x.match}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0F7A57; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; font-size: 13px; cursor: pointer">Khớp tay vào H003</button></sc-if></span><sc-if value="{{x.pending}}" hint-placeholder-val="{{false}}"><span style="display: block; margin-top: 4px; font-size: 12px; color: #92400E">Gợi ý: H003 Khu trọ Bình An · tên trùng chủ hộ, đúng giá Tiện lợi 3 tháng</span></sc-if></td>
+    <td><span style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center"><span style="display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; {{x.chipStyle}}">{{x.status}}</span><sc-if value="{{x.pending}}" hint-placeholder-val="{{false}}"><button onClick="{{x.match}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0F7A57; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 12px; font-size: 13px; cursor: pointer">{{x.matchLabel}}</button></sc-if></span><sc-if value="{{x.hasHint}}" hint-placeholder-val="{{false}}"><span style="display: block; margin-top: 4px; font-size: 13px; color: #92400E">{{x.hint}}</span></sc-if></td>
   </tr></sc-for></tbody></table></div>
 </sc-if><sc-if value="{{is_tk}}" hint-placeholder-val="{{false}}">
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
@@ -106,7 +116,7 @@ a{color:#0F7A57}a:hover{color:#0B5C42}
   <h2 style="margin: 0; font-size: 18px; font-weight: 800">Đặt lại mật khẩu chủ hộ</h2>
   <p style="margin: 0; font-size: 14px; color: #4D5F57">Chỉ cho chủ hộ. Người nhà và người thuê do chủ hộ tự đặt lại.</p>
   <label style="display: flex; flex-direction: column; gap: 6px; "><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Số điện thoại chủ hộ *</span><input value="{{d.phone}}" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px; color: #10241C; background: #FFFFFF"><span style="font-size: 13px; color: #4D5F57">{{d.owner}} · {{d.name}}</span></label>
-  <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Lý do (bắt buộc, ghi vào nhật ký) *</span><textarea rows="2" placeholder="Ví dụ: chủ hộ trả tiền mặt tại nhà ngày 17/12" style="box-sizing: border-box; padding: 10px 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px"></textarea></label>
+  <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Lý do (bắt buộc, ghi vào nhật ký) *</span><textarea rows="2" placeholder="Ví dụ: chủ hộ gọi điện, đã xác nhận đúng số điện thoại" style="box-sizing: border-box; padding: 10px 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px"></textarea></label>
   <button style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0F7A57; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; align-self: flex-start">Tạo mật khẩu tạm</button>
   <p style="margin: 0; font-size: 13px; color: #4D5F57">Mật khẩu tạm gửi qua SMS, hết hạn sau 24 giờ, bắt đổi ở lần đăng nhập sau.</p>
 </section>
@@ -114,10 +124,14 @@ a{color:#0F7A57}a:hover{color:#0B5C42}
   <h2 style="margin: 0; font-size: 18px; font-weight: 800">Khóa hoặc mở khóa tài khoản</h2>
   <p style="margin: 0; font-size: 14px; color: #4D5F57">Chỉ khi vi phạm điều khoản. Khóa thì cả hộ không đăng nhập được, dữ liệu giữ nguyên.</p>
   <label style="display: flex; flex-direction: column; gap: 6px; "><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Số điện thoại chủ hộ *</span><input value="" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px; color: #10241C; background: #FFFFFF"></label>
-  <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Lý do (bắt buộc, ghi vào nhật ký) *</span><textarea rows="2" placeholder="Ví dụ: chủ hộ trả tiền mặt tại nhà ngày 17/12" style="box-sizing: border-box; padding: 10px 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px"></textarea></label>
+  <label style="display: flex; flex-direction: column; gap: 6px"><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Lý do (bắt buộc, ghi vào nhật ký) *</span><textarea rows="2" placeholder="Ví dụ: đăng nội dung vi phạm điều khoản" style="box-sizing: border-box; padding: 10px 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px"></textarea></label>
   <div style="display: flex; gap: 10px; flex-wrap: wrap"><button style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #B9D6C8; background: #FFFFFF; color: #0B5C42; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; color: #B42318; border-color: #F5C8B4">Khóa tài khoản</button><button style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #B9D6C8; background: #FFFFFF; color: #0B5C42; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px">Mở khóa</button></div>
 </section>
 </div>
+<section style="background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 12px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">Hỗ trợ gần đây</h2>
+<div style="overflow-x: auto"><table class="t" style="min-width: 760px"><thead><tr><th scope="col" style="width: 16%">Thời gian</th><th scope="col" style="width: 24%">Hộ, chủ hộ</th><th scope="col" style="width: 20%">Việc</th><th scope="col" style="width: 40%">Kết quả</th></tr></thead>
+<tbody><sc-for list="{{support}}" as="u" hint-placeholder-count="3"><tr><td style="color: #4D5F57; white-space: nowrap">{{u.time}}</td><th scope="row" style="font-weight: 700">{{u.house}}</th><td>{{u.what}}</td><td><span style="display: inline-flex; padding: 4px 10px; border-radius: 999px; font-size: 13px; font-weight: 700; white-space: nowrap; {{u.chipStyle}}">{{u.result}}</span></td></tr></sc-for></tbody></table></div>
+<p style="margin: 0; font-size: 14px; color: #2F3D36">Đang khóa: <strong>không có tài khoản nào</strong>.</p></section>
 </sc-if><sc-if value="{{is_gia}}" hint-placeholder-val="{{false}}">
 <div style="display: flex; flex-wrap: wrap; gap: 24px; align-items: flex-start">
 <section style="flex: 999 1 560px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 22px 24px; display: flex; flex-direction: column; gap: 16px">
@@ -133,17 +147,25 @@ a{color:#0F7A57}a:hover{color:#0B5C42}
 </aside>
 </div>
 </sc-if><sc-if value="{{is_log}}" hint-placeholder-val="{{false}}">
+<div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center">
+  <label style="display: flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border: 1px solid #C9DCD3; border-radius: 12px; background: #FFFFFF; color: #4D5F57"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="M20 20l-4-4"></path></svg><input aria-label="Tìm trong nhật ký" value="{{lq}}" onChange="{{onLogSearch}}" placeholder="Tìm mã hộ, tên hộ hoặc lý do" style="border: 0; outline: 0; font: inherit; font-size: 15px; width: 240px; background: transparent; color: #10241C"></label>
+  <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #2F3D36">Người làm<select style="height: 44px; padding: 0 10px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px; background: #FFFFFF"><option>Tất cả</option><option>Tuấn – quản trị</option></select></label>
+  <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #2F3D36">Từ<input value="01/12/2026" style="height: 44px; width: 120px; box-sizing: border-box; padding: 0 10px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px"></label>
+  <label style="display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; color: #2F3D36">Đến<input value="17/12/2026" style="height: 44px; width: 120px; box-sizing: border-box; padding: 0 10px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px"></label>
+</div>
+<div style="display: flex; flex-wrap: wrap; gap: 8px"><sc-for list="{{logFilters}}" as="f" hint-placeholder-count="6"><button onClick="{{f.pick}}" style="{{f.style}}; height: 40px; padding: 0 14px; border-radius: 999px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">{{f.label}}</button></sc-for></div>
 <div style="overflow-x: auto"><table class="t" style="min-width: 900px">
   <thead><tr><th scope="col" style="width: 15%">Thời gian</th><th scope="col" style="width: 14%">Người làm</th><th scope="col" style="width: 22%">Thao tác</th><th scope="col" style="width: 20%">Hộ</th><th scope="col" style="width: 29%">Lý do</th></tr></thead>
-  <tbody><sc-for list="{{logs}}" as="l" hint-placeholder-count="5"><tr><td style="color: #4D5F57; white-space: nowrap">{{l.time}}</td><td style="font-weight: 700">{{l.who}}</td><td>{{l.what}}</td><td>{{l.house}}</td><td style="color: #2F3D36">{{l.why}}</td></tr></sc-for></tbody>
+  <tbody><sc-for list="{{logs}}" as="l" hint-placeholder-count="7"><tr><td style="color: #4D5F57; white-space: nowrap">{{l.time}}</td><td style="font-weight: 700">{{l.who}}</td><td>{{l.what}}</td><td>{{l.house}}</td><td style="color: #2F3D36">{{l.why}}</td></tr></sc-for></tbody>
 </table></div>
-<p style="margin: 0; font-size: 13px; color: #4D5F57">Nhật ký không sửa, không xóa được, kể cả quản trị.</p>
+<sc-if value="{{noLogs}}" hint-placeholder-val="{{false}}"><p style="margin: 0; font-size: 15px; color: #4D5F57">Không có thao tác nào khớp bộ lọc.</p></sc-if>
+<p style="margin: 0; font-size: 13px; color: #4D5F57">{{logCount}}. Nhật ký không sửa, không xóa được, kể cả quản trị.</p>
 </sc-if>
 </main></div>
 </x-dc>
 <script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
 class Component extends DCLogic {
-  state = { tab: 'tong', q: '', f: 'all', sel: 'H003', term: 3, matched: false };
+  state = { tab: 'tong', q: '', f: 'all', sel: 'H003', term: 3, matched: false, tf: 'all', lf: 'all', lq: '' };
   renderVals() {
     const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
     const s = this.state;
@@ -159,7 +181,17 @@ class Component extends DCLogic {
     const filters = [['all', 'Tất cả 10'], ['trial', 'Dùng thử 4'], ['paid', 'Trả phí 4'], ['expired', 'Hết thử 2']].map(([k, l]) => ({ label: l, style: s.f === k ? fOn : fOff, pick: () => this.setState({ f: k }) }));
     const T = { tong: ['Tổng quan', 'Tình hình các hộ và tiền gói'], ho: ['Danh sách hộ', 'Tìm theo tên hộ hoặc số điện thoại chủ hộ'], kich: ['Kích hoạt, gia hạn tay', 'Bắt buộc ghi lý do'], doi: ['Đối soát tiền gói', 'Giao dịch vào tài khoản nhận tiền gói của app'], tk: ['Hỗ trợ tài khoản', 'Đặt lại mật khẩu, khóa tài khoản chủ hộ'], gia: ['Bảng giá gói', 'Sửa giá, giới hạn phòng, ngày dùng thử'], log: ['Nhật ký quản trị', 'Mọi thao tác của quản trị'] };
     const mOn = 'background: #0F7A57; color: #FFFFFF; font-weight: 700', mOff = 'background: transparent; color: #CDE7DB; font-weight: 500';
-    const out = { title: T[s.tab][0], subtitle: T[s.tab][1], q: s.q, onSearch: (e) => this.setState({ q: e.target.value }), filters: filters, rows: rows, d: deco(H.find((h) => h.id === s.sel)) };
+    const PAY = {
+      H002: [['15/12/2026', 'Cơ bản 3 tháng', 78000, 'Chuyển khoản, tự khớp'], ['05/12/2026', 'Cơ bản 1 tháng', 29000, 'Tiền mặt, quản trị kích hoạt tay']],
+      H003: [['22/09/2026', 'Tiện lợi 3 tháng', 105000, 'Chuyển khoản, tự khớp'], ['22/08/2026', 'Tiện lợi 1 tháng', 39000, 'Chuyển khoản, tự khớp · hết dùng thử']],
+      H004: [['03/12/2026', 'Nhà lớn 6 tháng', 453000, 'Chuyển khoản, tự khớp']],
+      H005: [['20/11/2026', 'Sổ thu chi 1 tháng', 19000, 'Chuyển khoản, tự khớp']],
+      H007: [['01/11/2026', 'Cơ bản 1 tháng', 29000, 'Chuyển khoản, tự khớp']],
+      H009: [] };
+    if (s.matched) PAY.H003 = [['17/12/2026', 'Tiện lợi 3 tháng', 105000, 'Chuyển khoản sai nội dung, quản trị khớp tay']].concat(PAY.H003);
+    const TRIAL = { H001: '29/11/2026', H006: '07/12/2026', H008: '13/11/2026', H009: '11/10/2026', H010: '22/12/2026' };
+    const detail = (h) => { const p = (PAY[h.id] || []).map(([date, what, a, how]) => ({ date, what, how, amount: a ? fmt(a) : '0đ' })); return Object.assign(deco(h), { pays: p, noPay: p.length === 0, trialFrom: TRIAL[h.id] || '—' }); };
+    const out = { title: T[s.tab][0], subtitle: T[s.tab][1], q: s.q, onSearch: (e) => this.setState({ q: e.target.value }), filters: filters, rows: rows, d: detail(H.find((h) => h.id === s.sel)) };
     Object.keys(T).forEach((k) => { out['is_' + k] = s.tab === k; out['m_' + k] = { style: s.tab === k ? mOn : mOff, pick: () => this.setState({ tab: k }) }; });
     const price = 39000, disc = { 1: 0, 3: 10, 6: 15, 12: 25 };
     const termPrice = (m) => Math.floor(price * m * (100 - disc[m]) / 100 / 1000) * 1000;
@@ -169,21 +201,50 @@ class Component extends DCLogic {
     const [dd, mm, yy] = out.d.exp.split('/').map(Number); const ne = new Date(yy, mm - 1 + s.term, dd);
     out.newExp = String(ne.getDate()).padStart(2, '0') + '/' + String(ne.getMonth() + 1).padStart(2, '0') + '/' + ne.getFullYear();
     const ok = 'background: #DCFCE7; color: #166534', wait = 'background: #FEF3C7; color: #92400E';
-    out.tx = [
-      { time: '16/12 21:05', from: 'TRAN VAN BINH', memo: 'chuyen tien app so tay', amount: fmt(105000), status: s.matched ? 'Quản trị khớp tay · H003 · Tiện lợi 3 tháng' : 'Chưa khớp', chipStyle: s.matched ? ok : wait, pending: !s.matched, match: () => this.setState({ matched: true }) },
-      { time: '15/12 08:30', from: 'NGUYEN THI HAI', memo: 'NB H002 COBAN 3T', amount: fmt(78000), status: 'Tự khớp · H002 · Cơ bản 3 tháng', chipStyle: ok, pending: false, match: () => {} },
-      { time: '03/12 19:12', from: 'LE THI XUAN', memo: 'NB H004 NHALON 6T', amount: fmt(453000), status: 'Tự khớp · H004 · Nhà lớn 6 tháng', chipStyle: ok, pending: false, match: () => {} }
+    const allTx = [
+      { time: '16/12 21:05', from: 'TRAN VAN BINH', memo: 'chuyen tien app so tay', amount: fmt(105000), status: s.matched ? 'Quản trị khớp tay · H003 · Tiện lợi 3 tháng' : 'Chưa khớp', chipStyle: s.matched ? ok : wait, pending: !s.matched, match: () => this.setState({ matched: true }), matchLabel: 'Khớp tay vào H003', hint: s.matched ? '' : 'Gợi ý: H003 Khu trọ Bình An · tên trùng chủ hộ, đúng giá Tiện lợi 3 tháng', cat: s.matched ? 'manual' : 'wait' },
+      { time: '15/12 08:30', from: 'NGUYEN THI HAI', memo: 'NB H002 COBAN 3T', amount: fmt(78000), status: 'Tự khớp · H002 · Cơ bản 3 tháng', chipStyle: ok, pending: false, match: () => {}, matchLabel: '', hint: '', cat: 'auto' },
+      { time: '14/12 11:02', from: 'DO THI HANG', memo: 'NB H009 SOTHUCHI 3T', amount: fmt(50000), status: 'Chưa khớp · thiếu tiền', chipStyle: wait, pending: false, match: () => {}, matchLabel: '', hint: 'Giá Sổ thu chi 3 tháng là 51.000đ, thiếu 1.000đ. Gọi chủ hộ: chuyển thêm rồi khớp tay, hoặc hoàn lại tiền.', cat: 'wait' },
+      { time: '03/12 19:12', from: 'LE THI XUAN', memo: 'NB H004 NHALON 6T', amount: fmt(453000), status: 'Tự khớp · H004 · Nhà lớn 6 tháng', chipStyle: ok, pending: false, match: () => {}, matchLabel: '', hint: '', cat: 'auto' }
+    ];
+    out.tx = allTx.filter((x) => s.tf === 'all' || x.cat === s.tf).map((x) => Object.assign({}, x, { hasHint: !!x.hint }));
+    const nWait = allTx.filter((x) => x.cat === 'wait').length;
+    out.txFilters = [['all', 'Tất cả ' + allTx.length], ['wait', 'Chờ xử lý ' + nWait], ['auto', 'Tự khớp 2'], ['manual', 'Khớp tay ' + (s.matched ? 1 : 0)]].map(([k, l]) => ({ label: l, style: s.tf === k ? fOn : fOff, pick: () => this.setState({ tf: k }) }));
+    out.recon = [
+      { label: 'Tiền vào tháng 12', value: fmt(686000), note: allTx.length + ' giao dịch', style: '' },
+      { label: 'Đã khớp', value: fmt(531000 + (s.matched ? 105000 : 0)), note: 'Đã kích hoạt hoặc gia hạn gói', style: 'color: #166534' },
+      { label: 'Chờ xử lý', value: fmt(s.matched ? 50000 : 155000), note: nWait + ' giao dịch, cần quản trị xem', style: 'color: #C2410C' },
+      { label: 'Đã hoàn lại', value: '0đ', note: 'Hoàn tiền ghi vào nhật ký', style: '' }
+    ];
+    out.manual = [
+      { time: '05/12/2026 09:40', house: 'H002 Dãy trọ Cô Hai', plan: 'Cơ bản · 1 tháng', amount: fmt(29000), why: 'Tiền mặt · trả tại nhà' },
+      { time: '20/11/2026 15:10', house: 'H005 Sổ thu chi của Lan', plan: 'Sổ thu chi · 1 tháng', amount: fmt(19000), why: 'Chuyển khoản thiếu mã hộ, khớp tay' }
+    ];
+    if (s.matched) out.manual.unshift({ time: '17/12/2026 16:55', house: 'H003 Khu trọ Bình An', plan: 'Tiện lợi · 3 tháng', amount: fmt(105000), why: 'Chuyển khoản sai nội dung · khớp tay' });
+    out.support = [
+      { time: '12/12/2026 14:05', house: 'H008 · Chú Hòa', what: 'Mật khẩu tạm', result: 'Đã đổi mật khẩu 12/12 14:30', chipStyle: ok },
+      { time: '02/12/2026 08:15', house: 'H006 · Minh', what: 'Mật khẩu tạm', result: 'Hết hạn, chưa dùng', chipStyle: 'background: #EEF1EF; color: #3F4A45' },
+      { time: '21/11/2026 19:40', house: 'H007 · Ông Tư', what: 'Mở khóa tài khoản', result: 'Đã mở khóa', chipStyle: ok }
     ];
     out.revText = fmt(531000 + (s.matched ? 105000 : 0));
     out.h3exp = s.matched ? '22/03/2027 · đã gia hạn' : '22/12/2026 · còn 5 ngày';
     out.h3note = s.matched ? 'Không cần nhắc' : 'Trong app, Zalo';
     const logs = [
-      { time: '15/12/2026 10:20', who: 'Tuấn – quản trị', what: 'Sửa bảng giá gói', house: '—', why: 'Chốt giá với chủ dự án ngày 17/12' },
-      { time: '12/12/2026 14:05', who: 'Tuấn – quản trị', what: 'Đặt lại mật khẩu chủ hộ', house: 'H008 Nhà trọ Hòa Bình', why: 'Chú Hòa quên mật khẩu, gọi điện xác nhận' },
-      { time: '05/12/2026 09:40', who: 'Tuấn – quản trị', what: 'Kích hoạt tay Cơ bản 1 tháng', house: 'H002 Dãy trọ Cô Hai', why: 'Trả tiền mặt 29.000đ tại nhà' }
+      { time: '15/12/2026 10:20', who: 'Tuấn – quản trị', what: 'Sửa bảng giá gói', house: '—', why: 'Chốt giá với chủ dự án ngày 15/12', cat: 'gia' },
+      { time: '12/12/2026 14:05', who: 'Tuấn – quản trị', what: 'Tạo mật khẩu tạm', house: 'H008 Nhà trọ Hòa Bình', why: 'Chú Hòa quên mật khẩu, gọi điện xác nhận', cat: 'tk' },
+      { time: '05/12/2026 09:40', who: 'Tuấn – quản trị', what: 'Kích hoạt tay Cơ bản 1 tháng', house: 'H002 Dãy trọ Cô Hai', why: 'Trả tiền mặt 29.000đ tại nhà', cat: 'kich' },
+      { time: '02/12/2026 08:15', who: 'Tuấn – quản trị', what: 'Tạo mật khẩu tạm', house: 'H006 Sổ thu chi của Minh', why: 'Minh nhắn Zalo quên mật khẩu, xác nhận qua số điện thoại', cat: 'tk' },
+      { time: '21/11/2026 19:40', who: 'Tuấn – quản trị', what: 'Mở khóa tài khoản', house: 'H007 Dãy trọ Ông Tư', why: 'Đã gỡ nội dung vi phạm, chủ hộ cam kết', cat: 'tk' },
+      { time: '20/11/2026 15:10', who: 'Tuấn – quản trị', what: 'Khớp tay giao dịch 19.000đ · Sổ thu chi 1 tháng', house: 'H005 Sổ thu chi của Lan', why: 'Chuyển khoản thiếu mã hộ', cat: 'doi' }
     ];
-    if (s.matched) logs.unshift({ time: '17/12/2026 16:55', who: 'Tuấn – quản trị', what: 'Khớp tay giao dịch 105.000đ · gia hạn Tiện lợi 3 tháng', house: 'H003 Khu trọ Bình An', why: 'Chuyển khoản sai nội dung, tên người chuyển trùng chủ hộ' });
-    out.logs = logs;
+    if (s.matched) logs.unshift({ time: '17/12/2026 16:55', who: 'Tuấn – quản trị', what: 'Khớp tay giao dịch 105.000đ · gia hạn Tiện lợi 3 tháng', house: 'H003 Khu trọ Bình An', why: 'Chuyển khoản sai nội dung, tên người chuyển trùng chủ hộ', cat: 'doi' });
+    const LC = [['all', 'Tất cả'], ['kich', 'Kích hoạt, gia hạn'], ['doi', 'Khớp tay tiền gói'], ['tk', 'Mật khẩu, khóa'], ['gia', 'Bảng giá gói']];
+    const cnt = (k) => k === 'all' ? logs.length : logs.filter((l) => l.cat === k).length;
+    out.logFilters = LC.map(([k, l]) => ({ label: l + ' ' + cnt(k), style: s.lf === k ? fOn : fOff, pick: () => this.setState({ lf: k }) }));
+    const lq = norm(s.lq);
+    out.logs = logs.filter((l) => (s.lf === 'all' || l.cat === s.lf) && (!lq || norm(l.house + l.why + l.what).includes(lq)));
+    out.noLogs = out.logs.length === 0; out.logCount = 'Đang hiện ' + out.logs.length + ' / ' + logs.length + ' thao tác';
+    out.lq = s.lq; out.onLogSearch = (e) => this.setState({ lq: e.target.value });
     return out;
   }
 }
