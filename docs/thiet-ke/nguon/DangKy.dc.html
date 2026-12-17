@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Đăng ký</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#0F7A57}a:hover{color:#0B5C42}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #DCE9E3;border-radius:14px;background:#FFFFFF}
+.t th,.t td{padding:12px 14px;border-bottom:1px solid #EAF1ED;text-align:left;font-size:15px;vertical-align:middle}
+.t thead th{background:#F5FBF8;font-size:13px;font-weight:700;color:#4D5F57}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+
+</style>
+</helmet>
+<div style="min-height: 100vh; background: #F5FBF8; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #10241C; display: flex; flex-direction: column">
+<header style="max-width: 1100px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 20px 32px; display: flex; justify-content: space-between; align-items: center; gap: 16px"><div style="display: flex; align-items: center; gap: 10px"><div style="width: 40px; height: 40px; border-radius: 12px; background: #0F7A57; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M7 12.5h10v7H7z"></path><path d="M12 12.5v7"></path></svg></div><span style="font-size: 18px; font-weight: 800">Sổ tay Nhà mình</span></div><a href="#" style="font-size: 15px; font-weight: 700">Đã có tài khoản? Đăng nhập</a></header>
+<main style="max-width: 1100px; width: 100%; box-sizing: border-box; margin: 0 auto; padding: 24px 32px 56px; display: flex; flex-wrap: wrap; gap: 32px; align-items: flex-start">
+  <section style="flex: 999 1 560px; min-width: 0; display: flex; flex-direction: column; gap: 22px">
+    <div style="display: flex; flex-direction: column; gap: 8px"><span style="font-size: 14px; font-weight: 700; color: #0B5C42">Bước 1/2</span><h1 style="margin: 0; font-size: 34px; font-weight: 800; letter-spacing: -0.01em">Bạn dùng Sổ tay để làm gì?</h1><p style="margin: 0; font-size: 16px; color: #2F3D36">Chọn một nhánh. Sau này nâng từ Sổ thu chi lên Nhà trọ vẫn giữ nguyên dữ liệu.</p></div>
+    <div role="radiogroup" aria-label="Nhánh đăng ký" style="display: flex; flex-wrap: wrap; gap: 16px">
+      <label style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 12px; padding: 22px; border-radius: 18px; cursor: pointer; border: 2px solid #0F7A57; background: #F0FAF5">
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="width: 48px; height: 48px; border-radius: 14px; background: #E3F5EC; color: #0F7A57; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 10v10"></path></svg></span><input type="radio" name="nhanh" checked style="width: 22px; height: 22px; accent-color: #0F7A57"></span>
+<span style="font-size: 20px; font-weight: 800">Tôi có nhà cho thuê</span><span style="font-size: 15px; color: #4D5F57; line-height: 1.5">Quản lý phòng, chốt số điện nước, lập và gửi hóa đơn, trả phòng. Có kèm Sổ thu chi.</span>
+<span style="font-size: 14px; font-weight: 700; color: #0B5C42">Gói 1 · Cơ bản, Tiện lợi hoặc Nhà lớn</span></label>
+      <label style="flex: 1 1 300px; display: flex; flex-direction: column; gap: 12px; padding: 22px; border-radius: 18px; cursor: pointer; border: 1px solid #C9DCD3; background: #FFFFFF">
+<span style="display: flex; justify-content: space-between; align-items: center"><span style="width: 48px; height: 48px; border-radius: 14px; background: #E3F5EC; color: #0F7A57; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M9 8h6M9 12h4"></path></svg></span><input type="radio" name="nhanh"  style="width: 22px; height: 22px; accent-color: #0F7A57"></span>
+<span style="font-size: 20px; font-weight: 800">Chỉ ghi thu chi</span><span style="font-size: 15px; color: #4D5F57; line-height: 1.5">Sổ thu chi riêng cho bạn và người nhà. Tự tổng kết cuối ngày, báo cáo theo tháng.</span>
+<span style="font-size: 14px; font-weight: 700; color: #0B5C42">Gói 2 · Sổ thu chi</span></label>
+    </div>
+  </section>
+  <section style="flex: 1 1 340px; min-width: 0; background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 24px; display: flex; flex-direction: column; gap: 16px">
+    <h2 style="margin: 0; font-size: 20px; font-weight: 800">Thông tin tài khoản</h2>
+    <label style="display: flex; flex-direction: column; gap: 6px; "><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Họ tên *</span><input value="" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px; color: #10241C; background: #FFFFFF"></label>
+    <label style="display: flex; flex-direction: column; gap: 6px; "><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Số điện thoại *</span><input value="" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px; color: #10241C; background: #FFFFFF"><span style="font-size: 13px; color: #4D5F57">Dùng để đăng nhập. Mỗi số dùng thử một lần.</span></label>
+    <label style="display: flex; flex-direction: column; gap: 6px; "><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Email</span><input value="" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px; color: #10241C; background: #FFFFFF"><span style="font-size: 13px; color: #4D5F57">Không bắt buộc. Dùng để lấy lại mật khẩu khi mất số điện thoại.</span></label>
+    <label style="display: flex; flex-direction: column; gap: 6px; "><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Mật khẩu *</span><input value="" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px; color: #10241C; background: #FFFFFF"><span style="font-size: 13px; color: #4D5F57">Ít nhất 8 ký tự</span></label>
+    <label style="display: flex; flex-direction: column; gap: 6px; "><span style="font-size: 14px; font-weight: 700; color: #2F3D36">Tên nhà *</span><input value="" style="height: 44px; box-sizing: border-box; padding: 0 12px; border: 1px solid #C9DCD3; border-radius: 10px; font: inherit; font-size: 15px; color: #10241C; background: #FFFFFF"><span style="font-size: 13px; color: #4D5F57">Ví dụ: Nhà 4 lầu Lê Văn Sỹ</span></label>
+    <button style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0F7A57; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; justify-content: center">Tiếp tục: thiết lập nhà</button>
+    <p style="margin: 0; font-size: 13px; color: #4D5F57; line-height: 1.5">Dùng thử miễn phí 2 tháng. Bước 2 nhập số phòng, giá điện nước, phí cố định.</p>
+  </section>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1000}}'>
+class Component extends DCLogic {
+  renderVals() { return {}; }
+}
+</script>
+</body>
+</html>

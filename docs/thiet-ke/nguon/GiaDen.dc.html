@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<title>Giá đền đồ đạc</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap">
+<style>
+body{margin:0}
+a{color:#0F7A57}a:hover{color:#0B5C42}
+.t{width:100%;border-collapse:separate;border-spacing:0;overflow:clip;border:1px solid #DCE9E3;border-radius:14px;background:#FFFFFF}
+.t th,.t td{padding:12px 14px;border-bottom:1px solid #EAF1ED;text-align:left;font-size:15px;vertical-align:middle}
+.t thead th{background:#F5FBF8;font-size:13px;font-weight:700;color:#4D5F57}
+.t tbody tr:last-child td,.t tbody tr:last-child th{border-bottom:0}
+
+</style>
+</helmet>
+<div style="display: flex; flex-wrap: wrap; min-height: 100vh; background: #F5FBF8; font-family: 'Be Vietnam Pro', system-ui, sans-serif; color: #10241C">
+<nav aria-label="Menu chính" style="flex: 1 1 260px; max-width: 268px; box-sizing: border-box; padding: 20px 14px; background: #FFFFFF; border-right: 1px solid #DCE9E3; display: flex; flex-direction: column; gap: 4px">
+  <div style="display: flex; align-items: center; gap: 10px; padding: 4px 8px 18px">
+    <div style="width: 40px; height: 40px; border-radius: 12px; background: #0F7A57; display: flex; align-items: center; justify-content: center">
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M7 12.5h10v7H7z"></path><path d="M12 12.5v7"></path></svg>
+    </div>
+    <div style="display: flex; flex-direction: column"><span style="font-size: 12px; color: #5F7068">Sổ tay</span><span style="font-size: 17px; font-weight: 800; color: #10241C">Nhà mình</span></div>
+  </div>
+  <a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7"></path><path d="M5 10v10h14V10"></path></svg><span>Trang chủ</span></a><a href="Phong.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"></rect><path d="M3 10h18M9 10v10"></path></svg><span>Phòng và người thuê</span></a><a href="ChiSo.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7z"></path></svg><span>Nhập chỉ số</span></a><a href="HoaDon.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 2h12v20l-3-2-3 2-3-2-3 2z"></path><path d="M9 7h6M9 11h6M9 15h4"></path></svg><span>Hóa đơn</span></a><a href="ThuTien.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"></rect><circle cx="12" cy="12" r="3"></circle></svg><span>Thu tiền</span></a><p style="margin: 16px 12px 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5F7068">Của riêng bạn</p><a href="SoThuChi.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"></path><path d="M9 8h6M9 12h4"></path></svg><span>Sổ thu chi</span></a><p style="margin: 16px 12px 6px; font-size: 12px; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: #5F7068">Quản lý</p><a href="Main.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"></path></svg><span>Báo cáo</span></a><a href="GiaDen.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; background: #E3F5EC; color: #0B5C42; font-weight: 700"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.6 2.6-2.4-.6-.6-2.4z"></path></svg><span>Giá đền đồ đạc</span></a><a href="CaiDat.dc.html" style="display: flex; align-items: center; gap: 12px; min-height: 44px; padding: 0 12px; border-radius: 10px; text-decoration: none; font-size: 15px; white-space: nowrap; color: #2F3D36; font-weight: 500"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"></circle><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"></path></svg><span>Cài đặt nhà</span></a>
+  <div style="margin-top: auto; padding: 12px; border-radius: 12px; background: #F5FBF8; display: flex; align-items: center; gap: 10px">
+    <div style="width: 36px; height: 36px; border-radius: 50%; background: #FFE2D6; color: #9A3412; display: flex; align-items: center; justify-content: center; font-weight: 800">B</div>
+    <div style="display: flex; flex-direction: column; flex: 1"><span style="font-size: 14px; font-weight: 700">Ba</span><span style="font-size: 13px; color: #5F7068">Chủ nhà · Tiện lợi</span></div>
+  </div>
+</nav>
+<main style="flex: 999 1 560px; min-width: 0; box-sizing: border-box; padding: 28px 36px 40px; display: flex; flex-direction: column; gap: 24px">
+<header style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 16px">
+  <div style="display: flex; flex-direction: column; gap: 4px"><h1 style="margin: 0; font-size: 28px; font-weight: 800; letter-spacing: -0.01em">Giá đền đồ đạc</h1><p style="margin: 0; font-size: 15px; color: #4D5F57">Chủ hộ tự đặt giá, hao mòn và phí sửa. Người nhà chỉ xem. Quản trị Sổ tay không đặt hay sửa giá của nhà.</p></div>
+  <div style="display: flex; flex-wrap: wrap; align-items: center; gap: 10px"><sc-if value="{{canAdd}}" hint-placeholder-val="{{true}}"><button onClick="{{add}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0F7A57; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"></path></svg>{{addLabel}}</button></sc-if>
+    <a href="ThongBao.dc.html" aria-label="Thông báo, 3 chưa đọc" style="position: relative; width: 44px; height: 44px; box-sizing: border-box; border-radius: 12px; border: 1px solid #DCE9E3; background: #FFFFFF; color: #2F3D36; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg><span style="position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 0 5px; box-sizing: border-box; border-radius: 999px; background: #C2410C; color: #FFFFFF; font-size: 12px; font-weight: 800; display: flex; align-items: center; justify-content: center">3</span></a>
+    <button aria-label="Bật hoặc tắt hiệu ứng" style="width: 44px; height: 44px; border-radius: 12px; border: 1px solid #DCE9E3; background: #FFFFFF; color: #0F7A57; display: flex; align-items: center; justify-content: center"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2 2M16 16l2 2M6 18l2-2M16 8l2-2"></path></svg></button>
+  </div>
+</header>
+<sc-if value="{{locked}}" hint-placeholder-val="{{true}}">
+<section role="status" style="padding: 16px 20px; border-radius: 14px; background: #FEE2E2; border: 2px solid #DC2626; display: flex; flex-wrap: wrap; gap: 16px; align-items: center; justify-content: space-between">
+  <div style="display: flex; gap: 14px; align-items: center">
+    <span aria-hidden="true" style="width: 48px; height: 48px; flex-shrink: 0; border-radius: 12px; background: #DC2626; color: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="10" rx="2"></rect><path d="M8 11V7a4 4 0 0 1 8 0v4"></path></svg></span>
+    <div style="display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 800; color: #991B1B">Bảng giá đang khóa 365 ngày</span><span style="font-size: 14px; color: #7F1D1D">Đổi giá lần gần nhất {{lockFrom}}. Mở lại ngày {{unlockDate}}. Trong thời gian khóa không ai sửa hay giảm giá các món đã có, kể cả chủ hộ. Chỉ được thêm món đồ mới mua.</span></div>
+  </div>
+  <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 6px; min-width: 220px">
+    <span style="font-size: 30px; font-weight: 800; color: #B91C1C; font-variant-numeric: tabular-nums; line-height: 1">Còn {{daysLeft}} ngày</span>
+    <span style="display: block; width: 220px; height: 8px; border-radius: 999px; background: #FECACA"><span style="display: block; height: 8px; border-radius: 999px; background: #DC2626; width: {{lockPct}}"></span></span>
+  </div>
+</section>
+</sc-if>
+<sc-if value="{{openNow}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 12px 16px; border-radius: 12px; background: #DCFCE7; color: #166534; font-size: 14px; font-weight: 700">Bảng giá đang mở. Lần đổi giá gần nhất {{lastChange}}. Lưu thay đổi xong sẽ khóa 365 ngày.</p></sc-if>
+<div style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between">
+  <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center; padding: 12px 16px; border-radius: 12px; font-size: 14px; font-weight: 600; {{bannerStyle}}">{{bannerText}}</div>
+  <div style="display: flex; align-items: center; gap: 8px"><span style="font-size: 13px; font-weight: 700; color: #4D5F57">Bản demo:</span>
+    <div role="tablist" aria-label="Trạng thái khóa" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #EEF5F1"><button role="tab" onClick="{{demoLocked}}" style="{{lockedTab}}; height: 36px; padding: 0 14px; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Đang khóa</button><button role="tab" onClick="{{demoOpen}}" style="{{openTab}}; height: 36px; padding: 0 14px; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Đã mở</button></div>
+    <div role="tablist" aria-label="Vai người xem" style="display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #EEF5F1"><button role="tab" onClick="{{asOwner}}" style="{{ownerTab}}; height: 36px; padding: 0 14px; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Chủ hộ</button><button role="tab" onClick="{{asFamily}}" style="{{familyTab}}; height: 36px; padding: 0 14px; border-radius: 9px; font: inherit; font-size: 14px; font-weight: 700; cursor: pointer">Người nhà</button></div>
+  </div>
+</div>
+<div style="overflow-x: auto"><table class="t" style="min-width: 1000px">
+  <thead><tr><th scope="col" style="width: 17%">Đồ đạc</th><th scope="col" style="width: 13%">Giá mua mới</th><th scope="col" style="width: 9%">Năm mua</th><th scope="col" style="width: 10%">Hao mòn / năm</th><th scope="col" style="width: 10%">Giữ tối thiểu</th><th scope="col" style="width: 13%">Phí sửa khi hư</th><th scope="col" style="width: 15%">Đền khi mất (năm 2026)</th><th scope="col" style="width: 5%"><br></th></tr></thead>
+  <tbody><sc-for list="{{rows}}" as="r" hint-placeholder-count="7"><tr>
+    <th scope="row" style="font-weight: 700"><input aria-label="Tên đồ đạc" value="{{r.name}}" onChange="{{r.on_name}}" readOnly="{{r.ro}}" placeholder="Tên đồ đạc" style="height: 38px; box-sizing: border-box; padding: 0 8px; border: 1px solid #C9DCD3; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #10241C; font-variant-numeric: tabular-nums; {{r.roStyle}}; width: 100%; font-weight: 700"><span style="display: block; margin-top: 3px; font-size: 12px; font-weight: 500; color: #4D5F57">{{r.note}}</span></th>
+    <td><span style="display: flex; align-items: center; gap: 4px"><input aria-label="price" value="{{r.price}}" onChange="{{r.on_price}}" readOnly="{{r.ro}}" style="height: 38px; box-sizing: border-box; padding: 0 8px; border: 1px solid #C9DCD3; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #10241C; font-variant-numeric: tabular-nums; {{r.roStyle}}; width: 100%; text-align: right"><span style="font-size: 13px; color: #4D5F57">đ</span></span></td>
+    <td><span style="display: flex; align-items: center; gap: 4px"><input aria-label="year" value="{{r.year}}" onChange="{{r.on_year}}" readOnly="{{r.ro}}" style="height: 38px; box-sizing: border-box; padding: 0 8px; border: 1px solid #C9DCD3; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #10241C; font-variant-numeric: tabular-nums; {{r.roStyle}}; width: 72px; text-align: center"></span></td>
+    <td><span style="display: flex; align-items: center; gap: 4px"><input aria-label="rate" value="{{r.rate}}" onChange="{{r.on_rate}}" readOnly="{{r.ro}}" style="height: 38px; box-sizing: border-box; padding: 0 8px; border: 1px solid #C9DCD3; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #10241C; font-variant-numeric: tabular-nums; {{r.roStyle}}; width: 56px; text-align: right"><span style="font-size: 13px; color: #4D5F57">%</span></span></td>
+    <td><span style="display: flex; align-items: center; gap: 4px"><input aria-label="floor" value="{{r.floor}}" onChange="{{r.on_floor}}" readOnly="{{r.ro}}" style="height: 38px; box-sizing: border-box; padding: 0 8px; border: 1px solid #C9DCD3; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #10241C; font-variant-numeric: tabular-nums; {{r.roStyle}}; width: 56px; text-align: right"><span style="font-size: 13px; color: #4D5F57">%</span></span></td>
+    <td><span style="display: flex; align-items: center; gap: 4px"><input aria-label="repair" value="{{r.repair}}" onChange="{{r.on_repair}}" readOnly="{{r.ro}}" style="height: 38px; box-sizing: border-box; padding: 0 8px; border: 1px solid #C9DCD3; border-radius: 8px; font: inherit; font-size: 14px; background: #FFFFFF; color: #10241C; font-variant-numeric: tabular-nums; {{r.roStyle}}; width: 100%; text-align: right"><span style="font-size: 13px; color: #4D5F57">đ</span></span></td>
+    <td style="text-align: right"><span style="display: flex; flex-direction: column; align-items: flex-end; gap: 2px"><span style="font-size: 15px; font-weight: 800; color: #B42318; font-variant-numeric: tabular-nums">{{r.lostText}}</span><span style="font-size: 12px; color: #4D5F57">{{r.lostNote}}</span></span></td>
+    <td><sc-if value="{{r.canDel}}" hint-placeholder-val="{{true}}"><button onClick="{{r.remove}}" aria-label="Xóa {{r.name}}" style="width: 36px; height: 36px; border-radius: 8px; border: 1px solid #F5C8B4; background: #FFFFFF; color: #B42318; font: inherit; font-size: 18px; font-weight: 700; cursor: pointer">×</button></sc-if></td>
+  </tr></sc-for></tbody>
+</table></div>
+<sc-if value="{{hasChanges}}" hint-placeholder-val="{{false}}">
+<section style="background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; border: 2px solid #F2C46D; padding: 20px 22px; display: flex; flex-direction: column; gap: 14px">
+  <div style="display: flex; flex-direction: column; gap: 4px"><h2 style="margin: 0; font-size: 18px; font-weight: 800">Bạn vừa sửa {{changeCount}} mục giá</h2><p style="margin: 0; font-size: 14px; color: #4D5F57">Chưa lưu. Chọn cách áp dụng rồi bấm lưu. App sẽ báo cho người thuê đang ở. <b style="color: #B91C1C">{{saveWarn}}</b></p></div>
+  <ul style="list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px"><sc-for list="{{changes}}" as="c" hint-placeholder-count="1"><li style="font-size: 15px"><b>{{c.item}}</b> · {{c.field}}: <span style="text-decoration: line-through; color: #4D5F57">{{c.from}}</span> → <b style="color: #B42318">{{c.to}}</b></li></sc-for></ul>
+  <div role="radiogroup" aria-label="Cách áp dụng" style="display: flex; flex-wrap: wrap; gap: 12px">
+    <button onClick="{{pickNew}}" style="{{newStyle}}; flex: 1 1 280px; text-align: left; padding: 14px 16px; border-radius: 14px; font: inherit; color: #10241C; cursor: pointer; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 800">Chỉ áp cho người thuê mới (khuyên dùng)</span><span style="font-size: 13px; color: #4D5F57">9 người đang ở giữ giá cũ. Họ chỉ nhận thông báo để biết.</span></button>
+    <button onClick="{{pickAsk}}" style="{{askStyle}}; flex: 1 1 280px; text-align: left; padding: 14px 16px; border-radius: 14px; font: inherit; color: #10241C; cursor: pointer; display: flex; flex-direction: column; gap: 3px"><span style="font-size: 15px; font-weight: 800">Đề nghị người đang ở đồng ý</span><span style="font-size: 13px; color: #4D5F57">Gửi qua Zalo và trong app. Ai đồng ý mới áp giá mới. 7 ngày không trả lời thì giữ giá cũ.</span></button>
+  </div>
+  <div style="display: flex; flex-wrap: wrap; gap: 10px"><button onClick="{{save}}" style="height: 44px; padding: 0 18px; border-radius: 12px; border: 0; background: #0F7A57; color: #FFFFFF; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"></path><path d="M10 20a2 2 0 0 0 4 0"></path></svg>Lưu và gửi thông báo</button><button onClick="{{undo}}" style="height: 44px; padding: 0 16px; border-radius: 12px; border: 1px solid #B9D6C8; background: #FFFFFF; color: #0B5C42; font: inherit; font-size: 15px; font-weight: 700; display: inline-flex; align-items: center; gap: 8px; cursor: pointer">Hủy thay đổi</button></div>
+</section>
+</sc-if>
+<sc-if value="{{justSaved}}" hint-placeholder-val="{{false}}"><p style="margin: 0; padding: 12px 16px; border-radius: 12px; background: #DCFCE7; color: #166534; font-size: 15px; font-weight: 700">{{savedText}}</p></sc-if>
+<section style="background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+  <h2 style="margin: 0; font-size: 18px; font-weight: 800">Nhật ký thay đổi giá</h2>
+  <div style="overflow-x: auto"><table class="t" style="min-width: 760px"><thead><tr><th scope="col" style="width: 16%">Thời gian</th><th scope="col" style="width: 12%">Người sửa</th><th scope="col" style="width: 34%">Thay đổi</th><th scope="col" style="width: 38%">Áp dụng và phản hồi</th></tr></thead>
+  <tbody><sc-for list="{{history}}" as="h" hint-placeholder-count="2"><tr><td style="color: #4D5F57; white-space: nowrap">{{h.time}}</td><td style="font-weight: 700">{{h.who}}</td><td>{{h.what}}</td><td style="color: #2F3D36">{{h.apply}}</td></tr></sc-for></tbody></table></div>
+</section>
+<div style="display: flex; flex-wrap: wrap; gap: 20px; align-items: flex-start">
+  <section style="flex: 1 1 380px; background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 800">Cách tính tiền đền</h2>
+    <ul style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #2F3D36">
+      <li><b>Hư hỏng, sửa được:</b> người thuê trả <b>phí sửa</b> chủ nhà đặt.</li>
+      <li><b>Mất hoặc hỏng hẳn:</b> giá mua mới trừ phần hao mòn theo số năm đã dùng.</li>
+      <li><b>Giữ tối thiểu:</b> dù dùng lâu, tiền đền không thấp hơn mức này so với giá mua.</li>
+    </ul>
+    <div style="padding: 14px; border-radius: 12px; background: #F5FBF8; font-size: 14px; line-height: 1.6; color: #2F3D36">Ví dụ máy lạnh: mua 2024 giá 7.500.000đ, hao mòn 10%/năm. Đến 2026 đã dùng 2 năm, còn 80% → đền khi mất <b>6.000.000đ</b>. Nếu dùng 9 năm thì vẫn giữ tối thiểu 30% → 2.250.000đ.</div>
+  </section>
+  <section style="flex: 1 1 380px; background: #FFFFFF; border: 1px solid #DCE9E3; border-radius: 16px; padding: 20px 22px; display: flex; flex-direction: column; gap: 10px">
+    <h2 style="margin: 0; font-size: 18px; font-weight: 800">Quy tắc đổi giá (đã duyệt 17/12/2026)</h2>
+    <ol style="margin: 0; padding-left: 20px; font-size: 14px; line-height: 1.6; color: #2F3D36">
+      <li><b>Mỗi năm chỉ đổi giá 1 lần.</b> Chủ hộ lưu thay đổi xong, bảng giá khóa 365 ngày, có thông báo đỏ đếm ngược. Đủ 365 ngày mới mở lại. Không có chức năng giảm giá riêng.</li>
+      <li><b>Mua đồ mới trong lúc khóa:</b> được thêm món mới vào bảng. Giá món mới khóa chung, mở cùng ngày với cả bảng. Giá các món cũ giữ nguyên.</li>
+      <li><b>Giá đã ký là giá đã khóa.</b> Khi trả phòng, app chỉ dùng giá trong bản cam kết người thuê đã ký. Không ai sửa được giá này.</li>
+      <li><b>Mặc định:</b> giá mới chỉ áp cho người thuê nhận phòng sau. Người đang ở vẫn nhận thông báo để biết.</li>
+      <li><b>Muốn áp cho người đang ở:</b> gửi đề nghị. Người thuê xem bảng cũ/mới rồi bấm Đồng ý (ký bằng mã gửi về điện thoại) hoặc Không đồng ý.</li>
+      <li><b>Im lặng không phải đồng ý.</b> Sau 7 ngày không trả lời thì giữ giá cũ.</li>
+      <li><b>Nhật ký không xóa được:</b> ai đổi, đổi gì, lúc nào, ai đã đồng ý. Người thuê xem được.</li>
+      <li>Chỉ chủ hộ được sửa. Người nhà và người thuê chỉ xem. Hao mòn do dùng bình thường không tính đền.</li>
+    </ol>
+  </section>
+</div>
+</main>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":1440,"height":1760}}'>
+class Component extends DCLogic {
+  state = { rows: [{"name": "Máy lạnh", "price": 7500000, "year": 2024, "rate": 10, "floor": 30, "repair": 300000, "note": "Vệ sinh, nạp gas"}, {"name": "Remote máy lạnh", "price": 150000, "year": 2024, "rate": 0, "floor": 100, "repair": 150000, "note": ""}, {"name": "Tủ lạnh", "price": 4500000, "year": 2023, "rate": 10, "floor": 30, "repair": 400000, "note": ""}, {"name": "Giường và nệm", "price": 3000000, "year": 2025, "rate": 15, "floor": 20, "repair": 300000, "note": ""}, {"name": "Bình nóng lạnh", "price": 2500000, "year": 2023, "rate": 10, "floor": 30, "repair": 350000, "note": ""}, {"name": "Chìa khóa phòng", "price": 50000, "year": 2026, "rate": 0, "floor": 100, "repair": 50000, "note": "Tính theo chìa"}, {"name": "Thẻ từ cổng", "price": 100000, "year": 2026, "rate": 0, "floor": 100, "repair": 100000, "note": ""}], orig: [{"name": "Máy lạnh", "price": 7500000, "year": 2024, "rate": 10, "floor": 30, "repair": 300000, "note": "Vệ sinh, nạp gas"}, {"name": "Remote máy lạnh", "price": 150000, "year": 2024, "rate": 0, "floor": 100, "repair": 150000, "note": ""}, {"name": "Tủ lạnh", "price": 4500000, "year": 2023, "rate": 10, "floor": 30, "repair": 400000, "note": ""}, {"name": "Giường và nệm", "price": 3000000, "year": 2025, "rate": 15, "floor": 20, "repair": 300000, "note": ""}, {"name": "Bình nóng lạnh", "price": 2500000, "year": 2023, "rate": 10, "floor": 30, "repair": 350000, "note": ""}, {"name": "Chìa khóa phòng", "price": 50000, "year": 2026, "rate": 0, "floor": 100, "repair": 50000, "note": "Tính theo chìa"}, {"name": "Thẻ từ cổng", "price": 100000, "year": 2026, "rate": 0, "floor": 100, "repair": 100000, "note": ""}] };
+  renderVals() {
+    const fmt = (n) => String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g, '.') + 'đ';
+    const dot = (n) => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+    const num = (v) => parseInt(String(v).replace(/\D/g, ''), 10) || 0;
+    const set = (i, k, v) => { if ((this.state.role || 'owner') !== 'owner' || (this.lockedNow && i < (this.state.orig || []).length)) return; const rows = this.state.rows.slice(); rows[i] = Object.assign({}, rows[i], { [k]: v }); this.setState({ rows: rows }); };
+    const origLen = (this.state.orig || []).length;
+    { const lf = this.state.lockFrom === undefined ? '20/11/2026' : this.state.lockFrom; let lk = false;
+      if (lf) { const [d, m, y] = lf.split('/').map(Number); lk = (new Date(y, m - 1, d).getTime() + 365 * 86400000) > new Date(2026, 11, 17).getTime(); } this.lockedNow = lk; }
+    const rows = this.state.rows.map((r, i) => {
+      const rowEdit = (this.state.role || 'owner') === 'owner' && (!this.lockedNow || i >= origLen);
+      const age = Math.max(0, 2026 - r.year);
+      const keep = r.rate ? Math.max(r.floor, 100 - r.rate * age) : 100;
+      const lost = Math.floor(r.price * keep / 100 / 1000) * 1000;
+      return {
+        ro: !rowEdit, roStyle: rowEdit ? (i >= origLen && this.lockedNow ? 'border-color: #0F7A57; background: #F0FAF5' : '') : 'background: #F3F6F4; border-color: #E2EAE6; color: #2F3D36', canDel: rowEdit,
+        name: r.name, note: (i >= origLen ? 'Món mới, chưa lưu' : (r.note || '')), price: dot(r.price), year: String(r.year), rate: String(r.rate), floor: String(r.floor), repair: dot(r.repair),
+        lostText: fmt(lost), lostNote: r.rate ? 'Đã dùng ' + age + ' năm · còn ' + keep + '%' : 'Không tính hao mòn',
+        on_name: (e) => set(i, 'name', e.target.value), on_price: (e) => set(i, 'price', num(e.target.value)), on_year: (e) => set(i, 'year', num(e.target.value) || 2026),
+        on_rate: (e) => set(i, 'rate', Math.min(100, num(e.target.value))), on_floor: (e) => set(i, 'floor', Math.min(100, num(e.target.value))), on_repair: (e) => set(i, 'repair', num(e.target.value)),
+        remove: () => this.setState({ rows: this.state.rows.filter((_, j) => j !== i) })
+      };
+    });
+    const own = (this.state.role || 'owner') === 'owner';
+    const today = new Date(2026, 11, 17);
+    const lockFrom = this.state.lockFrom === undefined ? '20/11/2026' : this.state.lockFrom;
+    const pd = (s) => { const [d, m, y] = s.split('/').map(Number); return new Date(y, m - 1, d); };
+    const fd = (dt) => String(dt.getDate()).padStart(2, '0') + '/' + String(dt.getMonth() + 1).padStart(2, '0') + '/' + dt.getFullYear();
+    let locked = false, daysLeft = 0, unlock = '';
+    if (lockFrom) { const u = new Date(pd(lockFrom).getTime() + 365 * 86400000); daysLeft = Math.ceil((u - today) / 86400000); locked = daysLeft > 0; unlock = fd(u); }
+    const editable = own && !locked;
+    const on = 'border: 0; background: #FFFFFF; color: #0B5C42; box-shadow: 0 1px 2px rgba(16,36,28,0.12)', off = 'border: 0; background: transparent; color: #4D5F57';
+    const orig = this.state.orig || [];
+    const F = [['price', 'Giá mua mới', true], ['year', 'Năm mua', false], ['rate', 'Hao mòn/năm', false], ['floor', 'Giữ tối thiểu', false], ['repair', 'Phí sửa khi hư', true]];
+    const changes = [];
+    this.state.rows.forEach((r, i) => { const o = orig[i]; if (!o) { if (r.name) changes.push({ item: r.name, field: 'Món mới', from: '—', to: fmt(r.price) }); return; }
+      F.forEach(([k, label, money]) => { if (o[k] !== r[k]) changes.push({ item: r.name, field: label, from: money ? fmt(o[k]) : (k === 'year' ? o[k] : o[k] + '%'), to: money ? fmt(r[k]) : (k === 'year' ? r[k] : r[k] + '%') }); }); });
+    const hist = (this.state.hist || [
+      { time: '02/03/2025 08:10', who: 'Ba', what: 'Tạo bảng giá 7 món', apply: 'Lập bảng giá lần đầu (không tính khóa)' },
+      { time: '15/09/2025 20:30', who: 'Ba', what: 'Bình nóng lạnh · Phí sửa: 300.000đ → 350.000đ', apply: 'Chỉ người thuê mới. Đã báo người đang ở. Khóa đến 15/09/2026' }
+    ].concat(lockFrom === '20/11/2026' ? [{ time: '20/11/2026 09:00', who: 'Ba', what: 'Máy lạnh · Giá mua mới: 7.000.000đ → 7.500.000đ', apply: 'Chỉ người thuê mới. Đã báo 9 người đang ở. Khóa đến 20/11/2027' }] : []));
+    const mode = this.state.mode || 'new';
+    const sel = 'border: 2px solid #0F7A57; background: #F0FAF5', nos = 'border: 1px solid #C9DCD3; background: #FFFFFF';
+    return { canAdd: own, addLabel: locked ? 'Thêm đồ mới mua' : 'Thêm đồ đạc', locked: locked, openNow: !locked, lockFrom: lockFrom || '', unlockDate: unlock, daysLeft: daysLeft, lockPct: Math.round(daysLeft / 365 * 100) + '%',
+      lastChange: lockFrom || '15/09/2025', saveWarn: locked ? 'Giá món mới sẽ khóa chung với bảng đến ' + unlock + '.' : 'Lưu xong bảng giá khóa 365 ngày, đến ' + fd(new Date(today.getTime() + 365 * 86400000)) + ' mới sửa lại được.', unlockIfSave: fd(new Date(today.getTime() + 365 * 86400000)),
+      lockedTab: locked ? on : off, openTab: locked ? off : on, demoLocked: () => this.setState({ lockFrom: '20/11/2026', saved: '' }), demoOpen: () => this.setState({ lockFrom: null, saved: '' }),
+      hasChanges: own && changes.length > 0, changeCount: changes.length, changes: changes, history: hist.slice().reverse(),
+      newStyle: mode === 'new' ? sel : nos, askStyle: mode === 'ask' ? sel : nos, pickNew: () => this.setState({ mode: 'new' }), pickAsk: () => this.setState({ mode: 'ask' }),
+      justSaved: !!this.state.saved, savedText: this.state.saved || '',
+      undo: () => this.setState({ rows: JSON.parse(JSON.stringify(orig)) }),
+      save: () => { const what = changes.map((c) => c.item + ' · ' + c.field + ': ' + c.from + ' → ' + c.to).join('; ');
+        const apply = mode === 'new' ? 'Chỉ người thuê mới. Đã báo 9 người đang ở qua Zalo và trong app' : 'Đã gửi đề nghị cho 9 người đang ở · 0 đồng ý · chờ đến ' + '24/12/2026';
+        this.setState({ lockFrom: locked ? lockFrom : '17/12/2026', hist: hist.concat([{ time: '17/12/2026 16:30', who: 'Ba', what: what, apply: locked ? 'Thêm đồ mới trong lúc khóa. Đã báo người đang ở. Khóa chung đến ' + unlock : apply + '. Khóa đến 17/12/2027' }]), orig: JSON.parse(JSON.stringify(this.state.rows)),
+          saved: locked ? 'Đã thêm đồ mới. Giá món mới khóa chung với bảng, mở lại ngày ' + unlock + '. Bảng giá không bị tính lại 365 ngày.' : (mode === 'new' ? 'Đã lưu. Giá mới áp cho người thuê mới. 9 người đang ở đã được báo và vẫn giữ giá cũ.' : 'Đã lưu và gửi đề nghị cho 9 người đang ở. Ai đồng ý mới áp giá mới.') + ' Bảng giá khóa đến 17/12/2027.' }); },
+      canEdit: editable, roG: !editable, roStyleG: editable ? '' : 'background: #F3F6F4; border-color: #E2EAE6; color: #2F3D36',
+      bannerText: !own ? 'Bạn là người nhà: chỉ xem được bảng giá. Muốn đổi giá, nhờ chủ hộ sửa.' : (locked ? 'Bạn là chủ hộ. Bảng giá đang khóa: chỉ thêm được đồ mới mua.' : 'Bạn là chủ hộ: đang sửa được giá. Bảng này dùng cho bản cam kết lúc nhận phòng và tất toán lúc trả phòng.'),
+      bannerStyle: own ? 'background: #E3F5EC; color: #0B5C42' : 'background: #EEF1EF; color: #3F4A45',
+      ownerTab: own ? on : off, familyTab: own ? off : on, asOwner: () => this.setState({ role: 'owner' }), asFamily: () => this.setState({ role: 'family' }),
+      rows: rows, add: () => this.setState({ rows: this.state.rows.concat([{ name: '', price: 0, year: 2026, rate: 10, floor: 30, repair: 0, note: '' }]) }) };
+  }
+}
+</script>
+</body>
+</html>
