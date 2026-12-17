@@ -3,6 +3,7 @@
 // Thu tiền tháng (F08 FR-ROOM-06) và bảng thu của kỳ theo lầu (F07 FR-ROOM-01).
 // Việc chính: mở màn → "Đã thu" ở dòng người thuê → "Xác nhận" (3 thao tác).
 import { useCallback, useEffect, useState } from "react";
+import { useSearchParams } from "next/navigation";
 
 import { ApiError } from "@/lib/api";
 import { formatVnd } from "@/lib/money";
@@ -26,7 +27,12 @@ import { PeriodBar } from "./PeriodBar";
 const ROOM_TYPE_NOTE = { family: "Phòng người nhà · không thu", vacant: "Phòng trống", inactive: "Ngưng dùng" };
 
 export function CollectScreen() {
-  const [ym, setYm] = useState(defaultPeriod);
+  const params = useSearchParams();
+  const [ym, setYm] = useState(() => {
+    const year = Number(params.get("y"));
+    const month = Number(params.get("m"));
+    return year >= 2000 && month >= 1 && month <= 12 ? { year, month } : defaultPeriod();
+  });
   const [period, setPeriod] = useState<Period | null>(null);
   const [data, setData] = useState<Collection | null>(null);
   const [error, setError] = useState("");

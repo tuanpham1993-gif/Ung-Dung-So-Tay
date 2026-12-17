@@ -41,6 +41,18 @@
   --festive-gold: #f2b233;
   --festive-red: #e53935;
 
+  /* Màu trạng thái hóa đơn (theo ảnh 07-HoaDon): nền / chữ, đều đạt ≥ 4.5:1 */
+  --status-draft-bg: #eef1ef;
+  --status-draft-text: #3f4a45;
+  --status-sent-bg: #dbeafe;
+  --status-sent-text: #1e40af;
+  --status-partial-bg: #fef3c7;
+  --status-partial-text: #92400e;
+  --status-paid-bg: #dcfce7;
+  --status-paid-text: #166534;
+  --status-overdue-bg: #fee2e2;
+  --status-overdue-text: #991b1b;
+
   /* Chữ, bo góc, bóng */
   --font-body: var(--font-be-vietnam), system-ui, sans-serif;
   --radius: 0.875rem;

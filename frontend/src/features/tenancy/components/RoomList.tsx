@@ -16,6 +16,7 @@ import {
 import { listTenancies, type Tenancy } from "../api";
 import styles from "../styles/Tenancy.module.css";
 import { CheckInForm } from "./CheckInForm";
+import { MoveInReadings } from "./MoveInReadings";
 import { MoveOutPanel } from "./MoveOutPanel";
 import { TenantEditor } from "./TenantEditor";
 
@@ -25,6 +26,9 @@ export function RoomList() {
   const [types, setTypes] = useState<VehicleType[]>([]);
   const [open, setOpen] = useState<number | null>(null);
   const [error, setError] = useState("");
+  const [meterWarning, setMeterWarning] = useState<{ tenancyId: number; text: string; typed: Record<number, string> } | null>(
+    null,
+  );
   const [pickedFloor, setPickedFloor] = useState<string | null>(null);
 
   const load = useCallback(async () => {
@@ -130,14 +134,21 @@ export function RoomList() {
                   <CheckInForm
                     room={room}
                     types={types}
-                    onDone={async (t) => {
+                    onDone={async (t, failed) => {
+                      // Giữ phòng đang mở để thấy (và sửa được) số đồng hồ lúc nhận.
                       replaceTenancy(t);
-                      setOpen(null);
+                      setMeterWarning(failed ? { tenancyId: t.id, ...failed } : null);
                     }}
                   />
                 )}
                 {open === room.id && tenancy && (
                   <>
+                    <MoveInReadings
+                      key={`so-${tenancy.id}`}
+                      tenancyId={tenancy.id}
+                      startDate={tenancy.start_date}
+                      failed={meterWarning?.tenancyId === tenancy.id ? meterWarning : undefined}
+                    />
                     <TenantEditor key={tenancy.id} tenancy={tenancy} types={types} onChanged={replaceTenancy} />
                     <MoveOutPanel
                       key={`tra-${tenancy.id}`}
