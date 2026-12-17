@@ -1,200 +1,300 @@
 # BA – Ứng dụng Sổ tay tài chính gia đình
 
-Dec 13, 2026 · @TuanPham
+Bản 1.1 · 17/12/2026 · @TuanPham
 
-Phân tích nghiệp vụ cho phiên bản 1.0. Đặc tả yêu cầu phần mềm nằm trong tài liệu SRS: Doc.
+Phân tích nghiệp vụ. Đặc tả yêu cầu phần mềm nằm trong [SRS.md](SRS.md). Danh sách thay đổi so với bản 1.0 nằm trong [THAY-DOI-1.1.md](THAY-DOI-1.1.md).
 
-**Cập nhật 14/12/2026:** app chuyển sang khung thiết lập chung để mỗi nhà tự khai báo cấu trúc, đồng hồ, bảng phí, loại xe và chu kỳ thu tiền; thêm tính tiền theo ngày, giá giữ xe theo loại xe và chia tiền điện theo hóa đơn điện lực (mục 5).
+**Bản 1.1 (17/12/2026)** ghi lại các quyết định của chủ dự án sau đợt rà soát 34 vấn đề (hạng mục 1) và đợt duyệt khung giao diện máy tính (hạng mục 3):
+
+- Hoàn cọc theo 3 mức phạt.
+- Kỳ tính theo ngày chốt.
+- Sổ chi tiêu thành sổ thu chi riêng từng người.
+- Gửi hóa đơn qua Zalo.
+- Hai gói dịch vụ, có bảng giá mới.
+- Trả phòng có kiểm đồ đạc và bản cam kết.
+- Giá đền đồ đạc khóa 365 ngày.
+- Thu tiền, thông báo, quên mật khẩu, giao diện sáng/tối.
+
+Bản thiết kế giao diện được duyệt: [canvas "Khung giao diện máy tính"](https://claude.ai/artifact/JTdrepmcEWeLxebbrpAqxg) (16 trang).
 
 # Phần I – Phân tích nghiệp vụ (BA)
 
 ## 1. Tổng quan dự án
 
-Sổ tay tài chính gia đình là một Web App (PWA) thay sổ ghi tay, giúp hộ gia đình có phòng cho thuê quản lý **tiền phòng trọ** và **chi tiêu gia đình** ở cùng một chỗ. Bản đầu phục vụ nhà người làm dự án (4 lầu, 10 phòng, 8 phòng cho thuê), sau đó mở rộng cho các nhà trong xóm.
+Sổ tay tài chính gia đình (tên hiển thị trong app: **Sổ tay Nhà mình**, tên tiếng Anh: **NestBook**) là một Web App (PWA) thay sổ ghi tay. App có hai phân hệ:
+
+- **Sổ tiền phòng:** cho hộ có phòng cho thuê. Gồm phòng, người thuê, điện nước, hóa đơn, thu tiền, trả phòng.
+- **Sổ thu chi:** cho mọi người. Mỗi tài khoản một sổ riêng, ghi khoản thu và khoản chi sinh hoạt hằng ngày.
+
+Bản đầu phục vụ nhà người làm dự án (4 lầu, 10 phòng). Sau đó app mở rộng cho các nhà trong xóm.
 
 **Bối cảnh**
 
 - Nhiều hộ cho thuê phòng nhỏ vẫn ghi sổ tay: tự đọc đồng hồ, tự cộng tiền, tự nhắc từng phòng.
 - Người thuê ngày càng trả tiền bằng chuyển khoản, nhưng chủ nhà phải tự dò sao kê.
+- Chủ trọ và người thuê ở Việt Nam liên lạc chủ yếu qua Zalo; nhiều người thuê sẽ không cài app.
+- Gia đình chi tiêu theo cảm tính, cuối tháng không biết tiền đi đâu.
 - Quy định về giá điện thu của người thuê được siết chặt từ 25/5/2026.
 
-**Mục tiêu (đề xuất)**
+**Mục tiêu**
 
 | Mục tiêu | Chỉ số đo |
 | --- | --- |
-| Lập hóa đơn nhanh | Lập xong hóa đơn cho 10 phòng trong tối đa 15 phút mỗi tháng |
+| Lập hóa đơn nhanh | Lập và gửi xong hóa đơn cho 10 phòng trong tối đa 15 phút mỗi tháng |
 | Không sai sót | 0 hóa đơn sai công thức trong 2 kỳ dùng thử tại nhà |
-| Biết ngay phòng chưa đóng | Trạng thái nợ cập nhật trong 1 phút sau khi nhận chuyển khoản (gói Tiện lợi) |
+| Biết ngay phòng chưa đóng | Trạng thái nợ cập nhật trong 1 phút sau khi nhận chuyển khoản (khi đã kết nối ngân hàng) |
+| Trả phòng không tranh cãi | Mọi lần trả phòng có biên bản đồ đạc, ảnh trước/sau và bản tất toán người thuê đã xem |
+| Gia đình biết tiền đi đâu | Mỗi người xem được tổng thu, tổng chi theo nhóm của tháng |
 | Mở rộng ra xóm | 10 hộ dùng thử và ít nhất 5 hộ trả phí sau 6 tháng |
-| Dùng được cho mọi nhà | Thiết lập được nhà có cấu trúc khác nhà mẫu (một tầng, nhiều dãy, đồng hồ chung) mà không sửa code |
+| Dùng được cho mọi nhà | Thiết lập được nhà có cấu trúc khác nhà mẫu mà không sửa code |
+
+**Giai đoạn**
+
+| Giai đoạn | Mục đích | Gồm |
+| --- | --- | --- |
+| MVP-1 | Nhà mình dùng thật | Tài khoản, thiết lập nhà, phòng và người thuê, chỉ số, hóa đơn, gửi qua Zalo, ghi đã thu, trả phòng, giá đền, sổ thu chi, trang người thuê xem hóa đơn, thông báo trong app |
+| MVP-2 | Mở cho xóm | Gói và thanh toán gói, trang quản trị, kết nối ngân hàng tự ghép tiền, đọc số từ ảnh, thông báo qua Zalo/SMS/email, quên mật khẩu qua SMS/email |
 
 **Phạm vi**
 
-| Trong phạm vi (phiên bản 1) | Ngoài phạm vi (để sau) |
+| Trong phạm vi (bản 1) | Ngoài phạm vi (để sau) |
 | --- | --- |
-| Sổ tiền phòng: phòng, người thuê, điện nước, hóa đơn, thanh toán, cọc | App trên Google Play và App Store |
-| Sổ chi tiêu gia đình | AI đọc ảnh đồng hồ, ghi chi tiêu bằng giọng nói |
-| Tài khoản riêng cho người nhà và từng phòng | Kế toán, kê khai thuế đầy đủ |
+| Sổ tiền phòng: phòng, người thuê, điện nước, hóa đơn, thu tiền, cọc, trả phòng | App trên Google Play và App Store |
+| Sổ thu chi riêng từng người | Ghi chi tiêu bằng giọng nói |
+| Tài khoản riêng cho người nhà; người thuê đăng nhập bằng số điện thoại | Kế toán, kê khai thuế đầy đủ |
 | Thiết lập nhà linh hoạt cho mọi hộ | Ví điện tử, thanh toán thẻ |
-| Thanh toán VietQR, gói thuê bao, dùng thử 1 tháng | Báo sự cố, thông báo chung (giai đoạn 2) |
+| VietQR, gửi hóa đơn qua Zalo, hai gói dịch vụ, dùng thử 2 tháng | Báo sự cố, thông báo chung cho cả nhà trọ |
+| Đọc chỉ số điện nước từ ảnh (MVP-2) | Giao diện tối áp dụng toàn bộ màn (sau khi duyệt bảng màu tối) |
 
 ## 2. Các bên liên quan và vai trò người dùng
 
-Ứng dụng có 4 vai trò; người thuê dùng miễn phí, chủ nhà là người trả phí.
+App có 5 vai trò. Người thuê dùng miễn phí. Người trả phí là chủ hộ (Gói 1) hoặc người dùng sổ thu chi (Gói 2).
 
 | Vai trò | Ai (nhà mẫu) | Nhu cầu chính | Phạm vi dữ liệu |
 | --- | --- | --- | --- |
-| Chủ nhà | Ba, mẹ | Tính tiền phòng, thu tiền, xem thu chi cả nhà, mua gói | Toàn bộ dữ liệu của hộ |
-| Người nhà | Em gái (P8): được sửa; bạn (P10): người nhà, đồng thời là quản trị hệ thống | Cùng xem, nhập liệu giúp | Theo quyền chủ nhà cấp: chỉ xem hoặc được sửa |
-| Người thuê | 8 phòng: GĐ Long, Huyền, vợ chồng Trà, chị Mai, Tâm, Quý, Hiền, Vỹ | Xem hóa đơn, trả tiền, sổ chi tiêu riêng | Chỉ phòng mình và sổ chi tiêu của mình |
-| Quản trị hệ thống | Người làm app (bạn, P10) | Theo dõi các hộ, kích hoạt và gia hạn gói, đối soát tiền gói, hỗ trợ tài khoản chủ nhà, sửa bảng giá gói | Thông tin hộ, chủ nhà, gói và tài khoản; không xem sổ chi tiêu, hóa đơn, người thuê |
+| Chủ hộ | Ba | Tính tiền phòng, thu tiền, trả phòng, đặt giá đền, mua gói | Toàn bộ dữ liệu nhà trọ của hộ; sổ thu chi của chính mình |
+| Người nhà | Mẹ, Tuấn, em gái | Cùng làm việc nhà trọ theo quyền được cấp | Nhà trọ: theo quyền chủ hộ cấp (xem, thu tiền, nhập chỉ số, lập hóa đơn). Giá đền: chỉ xem. Sổ thu chi: chỉ sổ của mình |
+| Người thuê | 9 phòng đang thuê | Xem và trả hóa đơn, chụp số điện nước, ký biên bản, trả lời đề nghị đổi giá | Chỉ phòng mình |
+| Người dùng Gói 2 | Bất kỳ ai | Ghi thu chi cá nhân, gia đình | Chỉ sổ của mình |
+| Quản trị hệ thống | Tài khoản "Tuấn – quản trị", **tách riêng** khỏi tài khoản người nhà | Theo dõi các hộ, gói, đối soát tiền gói, hỗ trợ tài khoản | Thông tin hộ, chủ hộ, gói; không xem hóa đơn, người thuê, sổ thu chi, không đặt hay sửa giá của nhà nào |
 
-**Bên ngoài hệ thống:** ngân hàng và cổng đối soát chuyển khoản (ví dụ SePay, Casso) báo tiền về; điện lực là nơi quy định mức giá điện tối đa được thu của người thuê.
+**Bên ngoài hệ thống:**
+- Ngân hàng và dịch vụ báo biến động số dư (ví dụ SePay, Casso) báo tiền về.
+- Zalo là kênh gửi hóa đơn và lời nhắc.
+- Nhà mạng gửi SMS mã xác thực.
+- Dịch vụ đọc chữ trong ảnh (OCR) đọc chỉ số đồng hồ.
+- Điện lực quy định mức giá điện tối đa được thu của người thuê.
 
 ## 3. Hiện trạng và vấn đề (As-Is)
-
-Hiện nay nhà mẫu ghi mọi thứ bằng sổ tay: mỗi tháng tự đọc đồng hồ điện nước 8 phòng, tự cộng 6 khoản phí, tự nhắc từng phòng.
 
 | Vấn đề hiện tại | Hậu quả |
 | --- | --- |
 | Ghi sổ giấy | Dễ mất sổ, khó tra lại các tháng trước |
-| Tính tay điện, nước, wifi, rác, giữ xe cho 8 phòng | Tốn thời gian, dễ cộng sai |
+| Tính tay điện, nước, wifi, rác, giữ xe cho từng phòng | Tốn thời gian, dễ cộng sai |
 | Nhớ ai đã đóng bằng trí nhớ và tin nhắn | Sót phòng chưa đóng, ngại nhắc |
-| Nhận cả tiền mặt lẫn chuyển khoản | Phải dò sao kê, khó đối soát |
-| Không có tổng thu chi của gia đình | Không biết mỗi tháng dư bao nhiêu |
+| Nhận cả tiền mặt lẫn chuyển khoản, người thuê ghi sai nội dung | Phải dò sao kê, khó đối soát |
+| Trả phòng không có biên bản đồ đạc, không có ảnh lúc nhận | Cãi nhau về hư hỏng, khó trừ cọc |
+| Chủ nhà đổi giá đền tùy lúc | Người thuê không biết, mất lòng tin |
+| Chi tiêu gia đình theo cảm tính | Không biết mỗi tháng tiêu bao nhiêu, vào đâu |
 | Giá điện thu của người thuê tự đặt | Có thể bị phạt 20–30 triệu đồng nếu cao hơn mức quy định ([Nghị định 133/2026/NĐ-CP](https://luatvietnam.vn/tin-van-ban-moi/tu-25-5-2026-chu-nha-thu-tien-dien-cua-nguoi-thue-cao-hon-quy-dinh-bi-phat-den-30-trieu-dong-186-108536-article.html)) |
-| Hợp đồng không thời hạn, cọc ghi tay | Khó đối chiếu khi người thuê trả phòng |
 
 ## 4. Quy trình nghiệp vụ mong muốn (To-Be)
 
-Quy trình chính là chu kỳ thu tiền hằng tháng: chủ nhà chỉ nhập chỉ số, phần còn lại app tự làm.
+### 4.1 Chu kỳ thu tiền hằng tháng ("Việc của kỳ")
 
-![chu kỳ thu tiền phòng hằng tháng · 8 bước, 1 nhánh](images/BA-quy-trinh-thu-tien.png)
+Trang chủ của chủ hộ là danh sách "Việc của kỳ". Các bước làm từ trên xuống, bước nào xong thì app tự đánh dấu.
 
-chu kỳ thu tiền phòng hằng tháng · 8 bước, 1 nhánh
+1. **Chốt số điện nước.**
+   - Mặc định chủ nhà nhập tay cả bảng.
+   - MVP-2: người thuê chụp đồng hồ, app tự đọc số (BR-37).
+2. **Nhập hóa đơn điện lực** của nhà, nếu hộ dùng cách chia theo hóa đơn điện lực hoặc muốn xem phần chênh lệch (BR-14, BR-21).
+3. **Lập và xem trước hóa đơn.** Phòng nào đủ số thì lập được hóa đơn cho phòng đó.
+4. **Gửi hóa đơn.** Mỗi hóa đơn có đường dẫn riêng kèm VietQR. Chủ nhà bấm "Gửi qua Zalo" (BR-30).
+5. **Theo dõi thu tiền.**
+   - Tiền mặt: bấm ghi nhận.
+   - Chuyển khoản: app tự ghép khi đã kết nối ngân hàng (BR-38). Khoản không ghép được nằm ở hàng chờ để chủ nhà ghép tay.
+   - Quá hạn đóng thì hóa đơn chuyển màu đỏ, app nhắc.
 
-Phòng chưa trả được nhắc lại đến khi trả; chuyển khoản tự khớp theo nội dung, tiền mặt do chủ nhà bấm "Đã thu".
+### 4.2 Bắt đầu dùng (một lần)
 
-Với đồng hồ chia theo hóa đơn điện lực, mỗi kỳ chủ nhà nhập thêm tổng tiền và tổng số điện trên hóa đơn điện lực trước khi gửi hóa đơn phòng.
+1. Người dùng xem trang giới thiệu và bảng giá. Bấm đăng ký thì chọn một trong hai nhánh:
+   - **"Tôi có nhà cho thuê"** (Gói 1);
+   - **"Chỉ ghi thu chi"** (Gói 2, không phải thiết lập nhà).
+2. Tài khoản mới được dùng thử miễn phí 2 tháng. Mỗi số điện thoại chỉ dùng thử một lần.
+3. Gói 1 thiết lập nhà gồm: cấu trúc (dãy, lầu, phòng), bảng phí và loại xe, đồng hồ, cài đặt trả phòng và cọc. Thiết lập nhà **không hỏi ngày chốt**: ngày chốt được ghi ở lần chốt số đầu tiên (BR-27).
+4. Chủ hộ lập **bảng giá đền đồ đạc** (BR-32).
+5. Nhận người vào ở từng phòng (4.3).
 
-**Bắt đầu dùng (một lần cho mỗi hộ)**
+### 4.3 Nhận người vào ở
 
-1. Chủ nhà đăng ký, hệ thống mở 1 tháng dùng thử gói Tiện lợi.
-2. Thiết lập nhà 5 bước: kiểu nhà; cấu trúc (dãy, lầu, phòng – app tự sinh phòng); bảng phí và loại xe; đồng hồ điện nước; chu kỳ thu tiền. Xem trước một hóa đơn mẫu rồi mới dùng.
-3. Nhập người thuê của từng phòng: tên, số người, danh sách xe theo loại, tiền cọc, ngày vào ở (vào giữa kỳ thì kỳ đầu tính theo ngày).
-4. Cấp tài khoản cho người nhà và từng phòng; người thuê đổi mật khẩu ở lần đăng nhập đầu.
+1. Nhập người thuê: họ tên, số điện thoại (dùng để đăng nhập), số người ở.
+2. Nhập ngày vào ở. **Thời hạn ở là tùy chọn:** "Chưa xác định" (mặc định) hoặc "Có thời hạn" kèm số tháng (BR-35).
+3. Nhập giá phòng và tiền cọc.
+4. **Chụp đồng hồ điện, nước lúc nhận phòng.** Ảnh và số đọc được là số đầu kỳ và là mốc nhận diện đồng hồ (BR-37).
+5. **Kiểm tra đồ đạc và cam kết bàn giao** (BR-31):
+   - Chủ nhà và người thuê cùng kiểm từng món, chụp ảnh lúc nhận.
+   - Món có lỗi sẵn thì ghi "Lỗi có sẵn" kèm mô tả.
+   - Giá đền lấy từ bảng giá đền đang hiệu lực.
+   - Hai bên ký bản cam kết. Người thuê ký trên máy chủ nhà, hoặc mở đường dẫn gửi qua Zalo và xác nhận bằng mã.
+   - Ký xong, app lưu bản cam kết kèm ảnh, gửi cho người thuê và khóa lại.
+6. App tạo tài khoản người thuê và gửi đường dẫn đăng nhập qua Zalo. Kỳ đầu tính theo số ngày ở thực tế (BR-15).
 
-**Hết dùng thử**
+### 4.4 Trả phòng
 
-1. App nhắc khi còn 10 ngày, 3 ngày và ngày cuối.
-2. Chủ nhà chọn gói 1/3/6/12 tháng, quét VietQR; tiền về thì gói tự kích hoạt.
-3. Không mua thì về gói Miễn phí; tính năng trả phí bị khóa, dữ liệu giữ nguyên.
+Trả phòng bắt đầu từ nút **"Trả phòng"** trên dòng của phòng trong danh sách phòng. Màn trả phòng có 5 bước.
 
-**Người thuê trả phòng**
+1. **Ai làm thủ tục:**
+   - Người đứng tên.
+   - Người ở cùng phòng: ghi tên và số điện thoại.
+   - Người được ủy quyền: chụp giấy ủy quyền.
+   - Ngày trả phòng.
+2. **Có báo trước không** (BR-36):
+   - **Có báo trước:** nhập ngày báo, app so với số ngày phải báo trước của nhà.
+   - **Không báo:** coi như báo trễ.
+   - Báo trễ hoặc không báo thì áp mức phạt cọc (BR-24).
+   - Ở chưa đủ thời gian tối thiểu thì không hoàn cọc (BR-20).
+3. **Kiểm đồ đạc** (BR-31, BR-32):
+   - Đối chiếu ảnh lúc nhận với ảnh lúc trả cho từng món. Mỗi món chọn Như cũ / Hư hỏng / Mất.
+   - Hư hỏng thì tính phí sửa; mất thì tính tiền đền theo giá trong bản cam kết đã ký. Lỗi có sẵn không tính.
+   - Phải có người kiểm tra phía chủ nhà, và người thuê xác nhận đã cùng kiểm thì mới xác nhận trả phòng được.
+4. **Chốt số điện nước cuối.**
+5. **Tất toán** (BR-06, BR-25, BR-26):
+   - Số hoàn = cọc − phạt cọc − nợ kỳ cuối − đền đồ đạc − phí vệ sinh ± tiền phòng trả trước.
+   - Số dương thì hoàn cho người thuê. Số âm thì người thuê trả thêm.
 
-1. Người thuê báo trả phòng; chủ nhà ghi ngày báo. App kiểm tra điều kiện hoàn cọc theo BR-20 (nhà mẫu: báo trước tối thiểu 30 ngày và ở tối thiểu 6 tháng).
-2. Chủ nhà chốt chỉ số cuối, tạo hóa đơn cuối kỳ: điện nước theo chỉ số cuối, tiền phòng và các khoản bật tính theo ngày tính đến ngày trả phòng.
-3. Tất toán: đủ điều kiện thì hoàn cọc = cọc − nợ còn lại (hóa đơn cuối kỳ) − khấu trừ hư hỏng (có ghi chú); không đủ điều kiện thì không hoàn cọc và người thuê trả riêng hóa đơn cuối kỳ (BR-06, BR-20).
-4. Chủ nhà có thể du di: hoàn cọc dù chưa đủ điều kiện, kèm ghi chú lý do (BR-22).
-5. Khóa tài khoản phòng, giữ lịch sử; phòng về trạng thái trống.
+Sau khi xác nhận:
+- App lưu biên bản trả phòng (đồ đạc, ảnh, chữ ký).
+- App gửi bản tất toán cho người thuê qua Zalo.
+- Tài khoản người thuê chuyển sang chỉ xem lịch sử.
+- Phòng về trạng thái trống.
+
+### 4.5 Đổi giá đền đồ đạc
+
+1. Chỉ chủ hộ sửa được bảng giá đền. Người nhà và người thuê chỉ xem (BR-33).
+2. Lưu thay đổi xong, bảng giá **khóa 365 ngày**. Đầu trang hiện thông báo đỏ đếm ngược. Đủ 365 ngày mới mở lại (BR-32).
+3. Giá mới mặc định chỉ áp cho người nhận phòng sau. Muốn áp cho người đang ở thì gửi đề nghị: người thuê đồng ý (xác nhận bằng mã) mới áp. Sau 7 ngày không trả lời thì giữ giá cũ (BR-34).
+
+### 4.6 Sổ thu chi hằng ngày
+
+1. Mỗi người ghi khoản **chi** (mua gì, bao nhiêu, nhóm) và khoản **thu** (ai gửi, bao nhiêu).
+2. 22:00 app tự tổng kết ngày và gửi thông báo.
+3. Khoản đã ghi sửa được trong 3 ngày, sau đó khóa. Mọi lần sửa đều được ghi lại.
+4. Lịch tháng lọc được theo tháng. Báo cáo tháng gồm tổng thu, tổng chi, chi theo nhóm.
+
+### 4.7 Hết dùng thử
+
+1. App nhắc khi còn 7 ngày và 1 ngày.
+2. Người dùng chọn gói 1/3/6/12 tháng, quét VietQR; tiền về thì gói tự kích hoạt (MVP-2).
+3. Không mua thì **chỉ xem và xuất Excel**. Người dùng không ghi mới được, không tạo hóa đơn mới được. Dữ liệu giữ nguyên.
 
 ## 5. Quy tắc nghiệp vụ
 
-App chỉ cung cấp khung chung. Mỗi hộ tự khai báo cấu trúc nhà, đồng hồ, bảng phí, loại xe và chu kỳ thu tiền lúc bắt đầu dùng, và sửa được về sau. Không có giá trị nào của một nhà cụ thể được ghi cứng trong app; nhà mẫu (mục 5.7) chỉ là dữ liệu ví dụ và dữ liệu kiểm thử.
+App chỉ cung cấp khung chung. Mỗi hộ tự khai báo cấu trúc nhà, đồng hồ, bảng phí, loại xe, giá đền, cài đặt trả phòng, và sửa được về sau. Không giá trị nào của một nhà cụ thể được ghi cứng trong app. Nhà mẫu (mục 5.7) chỉ là dữ liệu ví dụ và dữ liệu kiểm thử.
 
 ### 5.1 Cấu trúc nhà
 
-Hộ → Khu/dãy (tùy chọn) → Lầu (tùy chọn) → Phòng. Nhà chỉ có một dãy thì ẩn cấp dãy; dãy trọ một tầng thì ẩn cấp lầu. Tên dãy, lầu, phòng do chủ nhà tự đặt. Mỗi phòng thuộc một trong bốn loại: cho thuê, người nhà (không tính tiền), trống, ngưng sử dụng (đang sửa chữa).
+Thứ bậc: Hộ → Khu/dãy (tùy chọn) → Lầu (tùy chọn) → Phòng. Nhà một dãy thì ẩn cấp dãy; dãy trọ một tầng thì ẩn cấp lầu. Mỗi phòng thuộc một trong bốn loại: cho thuê, người nhà (không tính tiền), trống, ngưng sử dụng.
 
 |  | Nhà mẫu | Dãy trọ (ví dụ) | Khu trọ 2 dãy (ví dụ) |
 | --- | --- | --- | --- |
 | Cấu trúc | 1 dãy, 4 lầu, 10 phòng | 1 dãy, 1 tầng, 12 phòng | Dãy A 8 phòng, dãy B 6 phòng |
-| Phòng người nhà | P8, P10 | Không có | 1 phòng |
-| Đồng hồ | Riêng từng phòng; P8, P10 dùng chung với nhà | Điện riêng; không có đồng hồ nước | Riêng từng phòng |
+| Đồng hồ | Riêng từng phòng | Điện riêng; không có đồng hồ nước | Riêng từng phòng |
 | Cấp hiện trên app | Lầu → Phòng | Chỉ Phòng | Dãy → Phòng |
 
 ### 5.2 Đồng hồ điện nước
 
-đồng hồ là đối tượng riêng, không mặc định mỗi phòng một cái. Mỗi đồng hồ thuộc một trong ba kiểu:
+Đồng hồ là đối tượng riêng, không mặc định mỗi phòng một cái. Mỗi đồng hồ có **số seri hoặc mã dán trên đồng hồ** để nhận diện khi chụp ảnh (BR-37).
 
 | Kiểu | Cách tính | Ví dụ |
 | --- | --- | --- |
 | Riêng | Gắn một phòng; tiền = số tiêu thụ × đơn giá | Phòng cho thuê của nhà mẫu |
-| Chung | Gắn nhiều phòng; số tiêu thụ chia đều, theo số người hoặc theo tỉ lệ chủ nhà đặt (BR-13) | P8, P10 dùng chung đồng hồ với nhà |
+| Chung | Gắn nhiều phòng; chia đều, theo số người hoặc theo tỉ lệ (BR-13) | Phòng người nhà dùng chung đồng hồ với nhà |
 | Không có đồng hồ | Khoản đó tính theo người, theo phòng hoặc khoán | Nước 100.000đ/người ở dãy trọ |
 
 ### 5.3 Khoản phí và cách tính
 
-mỗi khoản phí gồm tên, cách tính, đơn giá, phạm vi áp dụng (cả nhà, một dãy, một lầu hoặc từng phòng), bật/tắt, và có tính theo ngày hay không.
+Mỗi khoản phí gồm: tên, cách tính, đơn giá, phạm vi áp dụng, bật/tắt, có tính theo ngày hay không.
 
 | Cách tính | Công thức | Ví dụ |
 | --- | --- | --- |
 | Theo chỉ số | (Chỉ số mới − chỉ số cũ) × đơn giá | Điện, nước có đồng hồ |
-| Chia theo hóa đơn điện lực | Số điện của phòng × đơn giá bình quân của kỳ (BR-14) | Điện – cách khuyến nghị |
+| Chia theo hóa đơn điện lực | Số điện của phòng × đơn giá bình quân của kỳ (BR-14) | Điện |
 | Theo người | Số người × đơn giá | Nước khoán theo người |
 | Theo phòng | Số tiền cố định mỗi kỳ | Tiền phòng, wifi, rác |
 | Theo xe | Σ (số xe từng loại × giá loại xe) (BR-16) | Giữ xe |
 | Khoán | Số tiền cố định, chủ nhà sửa được từng kỳ | Phí vệ sinh chung |
-| Một lần | Chỉ thu khi vào ở hoặc trả phòng | Tiền cọc, phí dọn phòng |
+| Khi trả phòng | Thu một lần lúc tất toán | Phí vệ sinh khi trả phòng |
 
-Giá đặt theo ba cấp: chung của hộ, theo dãy hoặc lầu, riêng từng phòng; cấp hẹp hơn ghi đè cấp rộng hơn (BR-02). Chủ nhà áp dụng hàng loạt cho cả lầu hoặc dãy, rồi chỉ sửa những phòng khác giá.
+Tiền cọc **không phải khoản phí**: cọc chỉ lưu ở lượt thuê và thu bằng hóa đơn vào ở.
+
+Giá đặt theo ba cấp: chung của hộ, theo dãy hoặc lầu, riêng từng phòng. Cấp hẹp hơn ghi đè cấp rộng hơn (BR-02).
 
 ### 5.4 Tiền điện
 
-app không tính giá bậc thang như điện lực. Chủ nhà chọn một trong hai cách cho mỗi đồng hồ điện:
+App không tính giá bậc thang như điện lực. Mỗi đồng hồ điện chọn một trong hai cách:
 
-- **Chia theo hóa đơn điện lực (khuyến nghị):** mỗi kỳ chủ nhà nhập tổng tiền và tổng số điện trên hóa đơn điện lực; đơn giá bình quân = tổng tiền ÷ tổng số điện; tiền điện của phòng = số điện của phòng × đơn giá bình quân.
-- **Đơn giá cố định (lựa chọn phụ):** chủ nhà tự đặt đơn giá mỗi số; app cảnh báo khi đơn giá vượt mức tối đa chủ nhà khai báo theo hướng dẫn của điện lực (BR-09).
+- **Chia theo hóa đơn điện lực:** mỗi kỳ chủ nhà nhập tổng tiền, tổng số điện, ngày đầu và ngày cuối trên hóa đơn điện lực.
+  - Đơn giá bình quân = tổng tiền ÷ tổng số điện.
+  - Tiền điện phòng = số điện của phòng × đơn giá bình quân.
+- **Đơn giá cố định:** chủ nhà tự đặt đơn giá mỗi số. App cảnh báo khi đơn giá vượt mức tối đa (BR-09).
 
-Dù dùng cách nào, khi đã nhập hóa đơn điện lực app luôn tính và hiển thị phần chênh lệch = tiền hóa đơn điện lực − tổng tiền điện thu của các phòng (điện dùng chung, hao hụt, phòng người nhà). Hộ chọn cách xử lý: chủ nhà chịu (mặc định) hoặc chia thêm cho các phòng theo số điện (BR-21).
-
-Nhà mẫu: mỗi phòng cho thuê có đồng hồ riêng, thu theo đơn giá cố định nên không phát sinh chênh lệch cho người thuê; vẫn nhập hóa đơn điện lực để app tính phần chênh lệch của nhà (điện dùng chung, P8, P10). Hóa đơn điện lực về ngày 28–29 hằng tháng.
+Khi đã nhập hóa đơn điện lực, app luôn hiển thị phần chênh lệch (BR-21). App khuyên hộ đặt ngày chốt gần kỳ ghi số của điện lực, để hai khoảng thời gian khớp nhau.
 
 ### 5.5 Giữ xe theo loại xe
 
-mỗi hộ tự tạo danh sách loại xe và giá giữ xe của từng loại; người thuê khai báo xe theo loại (biển số tùy chọn). Khoảng giá tham khảo, mỗi hộ tự chốt một giá cho từng loại:
+Mỗi hộ tự tạo danh sách loại xe và giá giữ xe của từng loại. Người thuê khai báo xe theo loại; biển số là tùy chọn.
 
-| Loại xe | Giá tham khảo/tháng | Ghi chú |
-| --- | --- | --- |
-| Xe tay ga | 200.000 – 300.000đ |  |
-| Xe số | 150.000 – 200.000đ |  |
-| Xe đạp | Chủ nhà tự đặt | Hộ thêm hoặc bớt loại xe tùy ý |
+### 5.6 Kỳ, chu kỳ thu tiền và tính theo ngày
 
-### 5.6 Chu kỳ thu tiền và tính theo ngày
+**Kỳ theo ngày chốt của hộ** (BR-11, BR-27):
+- Kỳ chạy từ ngày chốt đến trước ngày chốt tháng sau.
+- Ngày chốt được ghi ở lần chốt số đầu tiên.
+- Ngày chốt 29–31 gặp tháng ngắn thì lấy ngày cuối tháng.
 
-mỗi hộ tự cài ngày chốt số, hạn đóng, ngày nhắc; kiểu thu (tiền phòng thu trước và điện nước thu sau, hoặc thu tất cả cuối kỳ); làm tròn (không làm tròn, làm tròn tổng hóa đơn đến 1.000đ, hoặc làm tròn từng dòng đến 1.000đ). Kiểu thu trước: lúc vào ở thu một tháng tiền phòng tính từ ngày vào; lần thu đầu tiên thu tiếp phần còn lại của kỳ sau để từ đó thu tròn kỳ.
+**Hạn đóng** do hộ cài đặt, ví dụ ngày 5 tháng sau.
 
-Tính theo ngày (có trong MVP): người vào hoặc ra giữa kỳ thì mỗi khoản bật tính theo ngày (tiền phòng, wifi, rác, giữ xe, theo người) = đơn giá tháng × số ngày ở ÷ số ngày của kỳ (BR-15). Điện nước vẫn tính theo chỉ số thực tế. Khoản tắt tính theo ngày thì tính tròn tháng.
+**Làm tròn** (BR-18): hộ chọn một trong ba cách:
+- không làm tròn;
+- làm tròn tổng hóa đơn đến 1.000đ;
+- làm tròn từng dòng đến 1.000đ.
 
-Ví dụ: tiền phòng 2.000.000đ, vào ở ngày 16 của tháng có 31 ngày → ở 16 ngày → 2.000.000 × 16 ÷ 31 = 1.032.258đ (làm tròn 1.000đ nếu bật: 1.032.000đ).
+**Tính theo ngày:** người vào hoặc ra giữa kỳ thì mỗi khoản bật tính theo ngày = đơn giá tháng × số ngày ở ÷ số ngày của kỳ (BR-15). Điện nước tính theo chỉ số thực tế.
+
+Ví dụ: tiền phòng 2.000.000đ, hộ chốt ngày 10, kỳ 10/1–9/2 có 31 ngày. Vào ở 16/1 thì ở 25 ngày → 2.000.000 × 25 ÷ 31 = 1.612.903đ. Nếu bật làm tròn từng dòng: 1.613.000đ.
+
+**Trả phòng giữa kỳ đã trả trước** (BR-26): hộ cài đặt một lần "hoàn theo số ngày còn lại" hoặc "không hoàn". Khi trả phòng, chủ nhà vẫn đổi được cho riêng lượt đó, kèm ghi chú.
 
 ### 5.7 Ví dụ: bảng phí của nhà mẫu
 
 | Khoản | Cách tính | Đơn giá |
 | --- | --- | --- |
-| Tiền phòng | Cố định theo phòng | 1.400.000 – 3.000.000đ tùy phòng |
-| Điện | Đơn giá cố định (có thể chuyển sang chia theo hóa đơn điện lực) | 3.500đ/số |
-| Nước | (Chỉ số mới − chỉ số cũ) × đơn giá | 20.000đ/khối |
-| Wifi | Cố định theo phòng | 50.000đ/tháng |
-| Rác | Cố định theo phòng | 20.000đ/tháng |
-| Giữ xe | Σ (số xe từng loại × giá loại xe) | Xe máy 200.000đ/xe/tháng (chưa tách theo loại) |
-| Tiền cọc | 1 tháng tiền phòng | Thu một lần khi vào ở |
+| Tiền phòng | Cố định theo phòng | 2.000.000 – 3.500.000đ tùy phòng |
+| Điện | Đơn giá cố định | 3.500đ/số |
+| Nước | (Chỉ số mới − chỉ số cũ) × đơn giá | 15.000đ/khối |
+| Rác, wifi | Cố định theo phòng | 30.000đ/tháng |
+| Giữ xe | Theo loại xe | Do hộ đặt |
+| Phí vệ sinh khi trả phòng | Khi trả phòng | 150.000đ |
+
+Đây là số liệu của bản thiết kế. Số liệu thật của nhà mẫu do chủ hộ nhập lúc thiết lập.
 
 ### 5.8 Công thức hóa đơn tháng
 
 ```
-Tổng = Tiền phòng + Tiền điện + Tiền nước + Σ phí cố định + Σ (số xe từng loại × giá loại xe)
+Tổng = Tiền phòng + Tiền điện + Tiền nước + Σ phí cố định + Σ (số xe từng loại × giá loại xe) + Chênh lệch điện (nếu hộ chọn chia)
 ```
 
-Khoản bật tính theo ngày được nhân với (số ngày ở ÷ số ngày của kỳ); mỗi dòng làm tròn về đồng (BR-18).
+Khoản bật tính theo ngày được nhân với (số ngày ở ÷ số ngày của kỳ). Làm tròn theo BR-18.
 
-Ví dụ P3 (vợ chồng Trà, số liệu mẫu, ở đủ tháng, đơn giá điện cố định): 2.800.000 + 92 × 3.500 + 5 × 20.000 + 50.000 + 20.000 + 2 × 200.000 = **3.692.000đ**.
+Ví dụ P3 kỳ 11/2026 (bản thiết kế):
+3.000.000 + 150 × 3.500 + 9 × 15.000 + 30.000 + 0 (xe) + 2.000 (chênh lệch điện) = **3.692.000đ**.
 
 ### 5.9 Quy tắc
 
+Quy tắc mới hoặc viết lại trong bản 1.1 được đánh dấu **(1.1)**.
+
 #### BR-01
 
-Chỉ số mới của một đồng hồ phải lớn hơn hoặc bằng chỉ số cũ; nhỏ hơn (thay đồng hồ) thì bắt buộc nhập lý do và chỉ số đầu của đồng hồ mới.
+Chỉ số mới của một đồng hồ phải lớn hơn hoặc bằng chỉ số cũ. Nếu nhỏ hơn (thay đồng hồ hoặc đồng hồ quay vòng về 0) thì bắt buộc nhập lý do và chỉ số đầu của đồng hồ mới.
 
 #### BR-02
 
@@ -202,159 +302,348 @@ Giá riêng của phòng ghi đè giá theo dãy/lầu; giá theo dãy/lầu ghi
 
 #### BR-03
 
-Hóa đơn đã gửi không sửa trực tiếp; mọi thay đổi tạo bản điều chỉnh và lưu lịch sử.
+Hóa đơn đã gửi không sửa trực tiếp. Mọi thay đổi tạo bản điều chỉnh và lưu lịch sử.
 
-#### BR-04
+#### BR-04 (1.1)
 
-Trạng thái hóa đơn: Nháp → Đã gửi → Đã trả một phần → Đã thanh toán; qua hạn đóng mà chưa trả đủ thì là Quá hạn.
+**Trạng thái hóa đơn:** Nháp → Đã gửi → Trả một phần → Đã thu.
+- Hóa đơn nháp hủy được (trạng thái Đã hủy).
+- "Quá hạn" **không phải trạng thái**: đó là cờ tính từ hạn đóng, gắn lên hóa đơn chưa thu đủ.
+- Mỗi trạng thái có một màu riêng: Nháp xám, Đã gửi xanh dương, Trả một phần vàng, Đã thu xanh lá, Quá hạn đỏ.
+- Trả thừa thì phần dư thành số dư của lượt thuê, tự trừ vào hóa đơn kỳ sau.
 
-#### BR-05
+#### BR-05 (1.1)
 
-Chuyển khoản tự khớp theo nội dung (mã phòng + kỳ) và số tiền; không khớp thì chờ chủ nhà xác nhận.
+Mỗi hóa đơn có **mã chuyển khoản ngắn, duy nhất**. Mã VietQR có sẵn nội dung đó.
+- App ghép chuyển khoản theo mã này (BR-38).
+- Chống trùng theo mã giao dịch ngân hàng.
 
-#### BR-06
+#### BR-06 (1.1)
 
-Tiền cọc mặc định bằng 1 tháng tiền phòng, sửa được. Khi trả phòng và đủ điều kiện hoàn cọc (BR-20): số hoàn lại = cọc − nợ còn lại (hóa đơn cuối kỳ) − khấu trừ hư hỏng (có ghi chú).
+Tiền cọc mặc định bằng 1 tháng tiền phòng và sửa được. Tiền cọc là **tiền giữ hộ**, không tính là thu nhập.
 
-#### BR-07
+Khi trả phòng: số hoàn = cọc − phạt cọc (BR-24) − nợ kỳ cuối − đền đồ đạc (BR-31) − phí vệ sinh khi trả phòng ± tiền phòng trả trước (BR-26).
 
-Hợp đồng không thời hạn: lưu ngày bắt đầu; nhắc chủ nhà xem lại giá mỗi 12 tháng.
+#### BR-07 (1.1)
+
+Thời hạn ở là tùy chọn (BR-35). Với hợp đồng không thời hạn, app nhắc chủ hộ xem lại giá phòng mỗi 12 tháng.
 
 #### BR-08
 
-Phòng người nhà, phòng trống và phòng ngưng sử dụng không tạo hóa đơn.
+Phòng người nhà, phòng trống và phòng ngưng sử dụng không tạo hóa đơn tiền phòng.
 
 #### BR-09
 
-Khi dùng đơn giá điện cố định: cảnh báo nếu đơn giá cao hơn mức tối đa chủ nhà khai báo theo hướng dẫn của điện lực.
+Khi dùng đơn giá điện cố định, app cảnh báo nếu đơn giá cao hơn mức tối đa. Mức trần và ngày hiệu lực ghi theo văn bản gốc của cơ quan nhà nước; người làm app cập nhật khi văn bản đổi.
 
-#### BR-10
+#### BR-10 (1.1)
 
-Người thuê chỉ xem dữ liệu phòng mình; sổ chi tiêu cá nhân chỉ chủ sổ xem được.
+Người thuê chỉ xem dữ liệu phòng mình. Sổ thu chi của mỗi tài khoản chỉ chủ sổ xem được (BR-29).
 
-#### BR-11
+#### BR-11 (1.1)
 
-Kỳ tính tiền theo tháng; ngày chốt số và hạn đóng do từng hộ cài đặt.
+Kỳ tính tiền chạy từ ngày chốt đến trước ngày chốt tháng sau (BR-27). Hạn đóng do hộ cài đặt.
 
-#### BR-12
+#### BR-12 (bỏ trong 1.1)
 
-Tiền phòng đã thu tự ghi thành khoản thu trong sổ chi tiêu của hộ chủ nhà.
+Bỏ. Tiền phòng thu được **không** tự ghi vào sổ thu chi. Tiền phòng xem ở báo cáo tiền phòng riêng của sổ tiền phòng.
 
-#### BR-13
+#### BR-13 (1.1)
 
-Đồng hồ chung: số tiêu thụ chia cho các phòng gắn với đồng hồ theo cách chủ nhà chọn (chia đều, theo số người, theo tỉ lệ); phần của phòng người nhà, phòng trống không tính tiền.
+Đồng hồ chung chia số tiêu thụ cho các phòng gắn với đồng hồ theo cách chủ nhà chọn: chia đều, theo số người hoặc theo tỉ lệ. Phần dư do làm tròn dồn cho phòng có phần lẻ lớn nhất, để tổng các phần bằng đúng tổng.
 
-#### BR-14
+#### BR-14 (1.1)
 
-Chia theo hóa đơn điện lực: đơn giá bình quân = tổng tiền ÷ tổng số điện trên hóa đơn điện lực của kỳ; tiền điện phòng = số điện của phòng × đơn giá bình quân. Kỳ chưa nhập hóa đơn điện lực thì hóa đơn phòng dùng cách này giữ ở trạng thái Nháp.
+Chia theo hóa đơn điện lực: đơn giá bình quân = tổng tiền ÷ tổng số điện trên hóa đơn điện lực của kỳ. Hóa đơn điện lực có ngày đầu và ngày cuối. Kỳ chưa nhập hóa đơn điện lực thì hóa đơn phòng dùng cách này giữ ở trạng thái Nháp.
 
 #### BR-15
 
-Tính theo ngày: số ngày ở = ngày trả phòng − ngày vào ở (tính ngày vào, không tính ngày trả phòng); khoản bật tính theo ngày = đơn giá tháng × số ngày ở ÷ số ngày của kỳ.
+Tính theo ngày:
+- Số ngày ở = ngày trả phòng − ngày vào ở (tính ngày vào, không tính ngày trả).
+- Khoản bật tính theo ngày = đơn giá tháng × số ngày ở ÷ số ngày của kỳ.
 
 #### BR-16
 
-Giữ xe theo loại: mỗi hộ tự đặt danh sách loại xe và giá; phí giữ xe = Σ (số xe từng loại × giá loại xe).
+Giữ xe theo loại: phí giữ xe = Σ (số xe từng loại × giá loại xe).
 
-#### BR-17
+#### BR-17 (1.1)
 
-Đổi giá có hiệu lực từ kỳ chủ nhà chọn; hóa đơn đã lập giữ nguyên giá cũ.
+Đổi giá phòng, giá điện nước, phí: có hiệu lực từ kỳ sau. Hóa đơn đã lập giữ nguyên giá cũ.
 
-#### BR-18
+Mỗi lần đổi, app ghi lại ai đổi, đổi gì, lúc nào, và báo cho chủ hộ cùng người nhà. Giá đền đồ đạc theo quy tắc riêng (BR-32).
 
-Làm tròn: mỗi dòng phí làm tròn về đồng; làm tròn đến 1.000đ (nếu hộ bật) chỉ áp dụng cho tổng hóa đơn.
+#### BR-18 (1.1)
+
+Làm tròn: hộ chọn một trong ba cách: không làm tròn, làm tròn tổng đến 1.000đ, làm tròn từng dòng đến 1.000đ. Cách làm tròn là **nửa lên** (≥ 500đ lên, < 500đ xuống).
 
 #### BR-19
 
 Thêm, bớt, đổi tên phòng hoặc đổi đồng hồ không làm thay đổi hóa đơn đã lập.
 
-#### BR-20
+#### BR-20 (1.1)
 
-Điều kiện hoàn cọc, mỗi hộ tự cài: số ngày báo trước tối thiểu và thời gian ở tối thiểu (nhà mẫu: báo trước 30 ngày và ở từ 6 tháng trở lên, tính từ ngày vào ở đến ngày trả phòng). Đủ cả hai điều kiện thì hoàn cọc theo BR-06. Thiếu một trong hai thì không hoàn cọc; hóa đơn cuối kỳ (điện nước theo chỉ số, tiền phòng tính đến ngày trả phòng) người thuê trả riêng, không trừ vào cọc. App tự đề xuất, chủ nhà xác nhận khi tất toán.
+Mỗi hộ tự cài 2 điều kiện hoàn cọc: **số ngày phải báo trước** và **thời gian ở tối thiểu** (nhà mẫu: 30 ngày và 6 tháng).
+- Thời gian ở tính theo tháng lịch, từ ngày vào ở đến ngày trả phòng.
+- Số ngày báo trước = ngày trả phòng − ngày báo.
+- **Ở chưa đủ thời gian tối thiểu:** không hoàn cọc, không áp các mức phạt ở BR-24. Nợ kỳ cuối, đền đồ đạc, phí vệ sinh vượt quá cọc thì người thuê trả thêm.
+- **Ở đủ thời gian và báo đủ ngày:** không phạt cọc.
+- **Ở đủ thời gian nhưng báo trễ hoặc không báo:** áp BR-24.
 
-#### BR-22
+#### BR-21 (1.1)
 
-Du di hoàn cọc: chủ nhà được quyết định khác đề xuất của app (ví dụ người thuê ở lâu nhưng chỉ báo trước 10–20 ngày vẫn được hoàn cọc). Khi du di bắt buộc nhập ghi chú lý do; app lưu ghi chú vào lượt thuê và ghi audit log.
+Phần chênh lệch điện = tiền hóa đơn điện lực − tổng tiền điện thu của các phòng. App luôn hiển thị cho chủ nhà khi đã nhập hóa đơn điện lực.
 
-#### BR-23
+Hộ chọn một trong hai cách xử lý:
+- chủ nhà chịu (mặc định);
+- chia thêm cho các phòng theo số điện.
 
-Quản trị hệ thống chỉ xem thông tin hộ, chủ nhà, gói, số phòng và tiền gói; không xem sổ chi tiêu, hóa đơn tiền phòng, thông tin người thuê. Mọi thao tác quản trị (kích hoạt tay, khớp tay, đặt lại mật khẩu, khóa tài khoản, sửa bảng giá) bắt buộc ghi lý do và lưu audit log.
+Khi chia thêm, app kiểm tra lại đơn giá điện thực thu của từng phòng. Vượt mức trần (BR-09) thì chặn và báo.
 
-#### BR-21
+#### BR-22 (1.1)
 
-Phần chênh lệch điện = tiền hóa đơn điện lực − tổng tiền điện thu của các phòng; luôn hiển thị cho chủ nhà khi đã nhập hóa đơn điện lực; xử lý theo cài đặt của hộ: chủ nhà chịu (mặc định) hoặc chia thêm cho các phòng theo số điện.
+Mọi quyết định khác đề xuất của app khi tất toán đều bắt buộc ghi lý do, và app ghi vào nhật ký. Các quyết định đó gồm: chọn mức phạt 50%/20%, đổi cách hoàn tiền trả trước cho riêng một lượt, bỏ một khoản đền.
+
+#### BR-23 (1.1)
+
+Quản trị hệ thống dùng **tài khoản riêng**, tách khỏi tài khoản người nhà. Quản trị chỉ xem thông tin hộ, chủ hộ, gói, số phòng và tiền gói. Quản trị không xem hóa đơn, người thuê, sổ thu chi, không đặt hay sửa giá của nhà nào. Mọi thao tác quản trị bắt buộc ghi lý do và lưu nhật ký.
+
+#### BR-24 (1.1, mới) – Phạt cọc 3 mức
+
+Áp khi người thuê ở đủ thời gian tối thiểu nhưng báo trễ hoặc không báo.
+- **Báo trễ hoặc không báo, không có lý do:** app đề xuất phạt **100%** cọc.
+- **Có lý do chính đáng:** chủ nhà chọn **50%** hoặc **20%**, bắt buộc ghi lý do.
+
+Ví dụ: cọc 2.800.000đ, nợ kỳ cuối 422.000đ (chưa tính đền, phí vệ sinh):
+- phạt 100% → hoàn 0đ, người thuê trả thêm 422.000đ;
+- phạt 50% → hoàn 978.000đ;
+- phạt 20% → hoàn 1.818.000đ.
+
+#### BR-25 (1.1, mới) – Kết quả tất toán âm
+
+Số hoàn âm thì phần âm thành **khoản người thuê còn nợ**. Khoản này hiện trên bản tất toán và trên hóa đơn cuối, thu như một hóa đơn thường.
+
+#### BR-26 (1.1, mới) – Hoàn tiền phòng trả trước
+
+Hộ cài đặt một lần: **hoàn theo số ngày còn lại** hoặc **không hoàn**. Khi trả phòng, chủ nhà đổi được cho riêng lượt đó, kèm ghi chú (BR-22).
+
+Bản tất toán ghi rõ dòng hoàn (ví dụ: trả trước kỳ 1/3–31/3, trả phòng 20/3 → hoàn 2.000.000 × 12 ÷ 31 = 774.194đ) hoặc ghi "không hoàn".
+
+#### BR-27 (1.1, mới) – Ngày chốt
+
+Thiết lập nhà không hỏi ngày chốt. Ở lần chốt số đầu tiên, chủ hộ ghi ngày chốt, và ngày đó thành ngày chốt hằng tháng. Đổi ngày chốt có hiệu lực từ kỳ sau.
+
+#### BR-28 (1.1, mới) – Sổ thu chi
+
+- Sổ có hai phần, **Thu** và **Chi**:
+  - khoản thu ghi ai gửi, bao nhiêu (ví dụ lương người nhà gửi về);
+  - khoản chi ghi mua gì, bao nhiêu, thuộc nhóm nào.
+- 22:00 mỗi ngày app tự tổng kết ngày.
+- Khoản đã ghi sửa được trong 3 ngày, sau đó khóa. Mọi lần sửa đều được ghi lại.
+- Sổ thu chi không nhận tiền phòng (BR-12 đã bỏ).
+
+#### BR-29 (1.1, mới) – Sổ riêng từng người
+
+Mỗi tài khoản có một sổ thu chi riêng. Sổ gắn với người, không gắn với hộ. Chủ hộ, người nhà và người thuê không xem được sổ của nhau.
+
+#### BR-30 (1.1, mới) – Gửi hóa đơn
+
+Mọi gói đều gửi hóa đơn bằng **đường dẫn xem riêng** kèm ảnh và mã VietQR, qua nút "Gửi qua Zalo".
+- Người thuê không cần đăng nhập để xem.
+- Đường dẫn dài, khó đoán, và hết hiệu lực khi hóa đơn bị hủy.
+
+#### BR-31 (1.1, mới) – Kiểm đồ đạc và bản cam kết bàn giao
+
+**Lúc nhận phòng:**
+- Hai bên cùng kiểm từng món, chụp ảnh. Lỗi có sẵn thì ghi rõ.
+- Hai bên ký bản cam kết.
+- Ký xong, app khóa bản cam kết; không ai sửa được.
+
+**Bản cam kết gồm 3 điều:**
+1. Đồ đạc đúng như danh sách và ảnh, ở tình trạng tốt, trừ lỗi đã ghi.
+2. Khi trả phòng, đồ hư hỏng hoặc mất thì người thuê sửa hoặc đền theo giá trong danh sách, trừ vào cọc.
+3. Lỗi có sẵn và hao mòn do dùng bình thường thì không phải đền.
+
+**Lúc trả phòng:**
+- Đối chiếu ảnh trước/sau. Mỗi món chọn Như cũ / Hư hỏng (phí sửa) / Mất (tiền đền).
+- Phải có người kiểm phía chủ nhà và người thuê xác nhận thì mới xác nhận trả phòng.
+
+#### BR-32 (1.1, mới) – Giá đền đồ đạc
+
+Chủ hộ tự đặt cho từng món: giá mua mới, năm mua, hao mòn mỗi năm (%), mức giữ tối thiểu (%), phí sửa khi hư.
+
+**Cách tính:**
+- Đền khi hư = phí sửa.
+- Đền khi mất = giá mua mới × max(mức giữ tối thiểu, 100% − hao mòn × số năm đã dùng), làm tròn xuống 1.000đ.
+
+**Khóa giá:**
+- **Giá đã ký là giá đã khóa:** khi trả phòng, app chỉ dùng giá trong bản cam kết người thuê đã ký. Không ai sửa được giá đó, kể cả giảm.
+- **Mỗi năm chỉ đổi giá 1 lần:** chủ hộ lưu thay đổi xong thì cả bảng giá **khóa 365 ngày**.
+  - Trang giá hiện **thông báo đỏ đếm ngược** số ngày còn lại và ngày mở lại.
+  - Trong thời gian khóa không ai sửa được giá các món đã có, kể cả chủ hộ. Không có chức năng giảm giá riêng.
+  - Lần lập bảng giá đầu tiên không tính khóa.
+- **Mua đồ mới trong lúc khóa:** được thêm món mới. Giá món mới khóa chung với cả bảng, mở cùng ngày. Đồng hồ 365 ngày không bị tính lại.
+- Trước khi mở khóa 7 ngày và đúng ngày mở, app báo cho chủ hộ.
+
+Ví dụ: máy lạnh mua 2024 giá 7.500.000đ, hao mòn 10%/năm, giữ tối thiểu 30%.
+- Đến 2026 còn 80% → đền khi mất 6.000.000đ.
+- Dùng 9 năm vẫn giữ 30% → 2.250.000đ.
+
+#### BR-33 (1.1, mới) – Quyền sửa giá đền
+
+Chỉ chủ hộ được sửa bảng giá đền. Người nhà và người thuê chỉ xem. Quản trị hệ thống không đặt và không sửa giá.
+
+#### BR-34 (1.1, mới) – Áp giá đền mới cho người đang ở
+
+**Mặc định:** giá mới chỉ áp cho người nhận phòng sau. Người đang ở vẫn được báo.
+
+**Muốn áp cho người đang ở:** chủ hộ gửi đề nghị.
+- Người thuê xem bảng giá đã ký và giá mới, rồi chọn **Đồng ý** (xác nhận bằng mã) hoặc **Không đồng ý**.
+- **Im lặng không phải là đồng ý:** sau 7 ngày không trả lời thì giữ giá cũ. App nhắc lại người thuê sau 3 ngày.
+
+**Nhật ký thay đổi giá** không xóa được. Nhật ký ghi ai đổi, đổi gì, lúc nào, áp cho ai, ai đã đồng ý. Người thuê xem được nhật ký này.
+
+#### BR-35 (1.1, mới) – Thời hạn ở
+
+Lúc nhận người, thời hạn ở là tùy chọn: "Chưa xác định" (mặc định) hoặc "Có thời hạn" kèm số tháng. Điều kiện hoàn cọc không phụ thuộc thời hạn ở.
+
+#### BR-36 (1.1, mới) – Báo trả phòng
+
+Khi trả phòng, chủ nhà chọn một trong hai:
+- **Có báo trước:** nhập ngày báo.
+- **Không báo:** coi như báo trễ.
+
+Báo chưa đủ số ngày quy định thì xử lý như không báo. Người thuê cũng báo trả phòng được trên điện thoại của mình; app ghi ngày báo và báo cho chủ hộ.
+
+#### BR-37 (1.1, mới, MVP-2) – Đọc chỉ số từ ảnh
+
+1. Lúc nhận phòng, chủ nhà chụp đồng hồ làm mốc. Mỗi đồng hồ có seri hoặc tem mã phòng.
+2. Trước ngày chốt 2 ngày, app nhắc người thuê qua Zalo.
+3. Người thuê chụp **trực tiếp trong app**, không chọn ảnh có sẵn. App ghi giờ chụp và so seri đồng hồ.
+4. App đọc số và kiểm tra hợp lý: số mới không nhỏ hơn số cũ; mức dùng không vượt gấp đôi trung bình 3 kỳ trước.
+5. App chắc chắn từ 90% trở lên và số hợp lý thì tự cập nhật. Không thì chờ chủ nhà duyệt.
+6. Quá hạn mà chưa gửi ảnh thì chủ nhà tự chụp hoặc nhập tay.
+7. Chủ nhà luôn sửa được số; mọi lần sửa đều được ghi lại.
+8. Ảnh lưu ít nhất 12 tháng.
+
+Luôn còn cách nhập tay cả bảng.
+
+#### BR-38 (1.1, mới) – Ghép tiền
+
+**Khi hộ đã kết nối ngân hàng** qua dịch vụ báo biến động số dư:
+- Tiền vào có mã chuyển khoản thì app tự ghép với hóa đơn.
+- Tiền ghi sai nội dung vào **hàng chờ ghép**, kèm gợi ý theo số tiền hoặc số điện thoại người thuê.
+- Chủ nhà bấm ghép vào hóa đơn gợi ý hoặc chọn hóa đơn khác.
+- Trả thiếu thì hóa đơn ở Trả một phần.
+
+**Chưa kết nối ngân hàng:** chủ nhà bấm "Ghi nhận tiền" trên từng hóa đơn.
+
+Tiền mặt luôn ghi tay, có ghi người nhận.
+
+#### BR-39 (1.1, mới) – Thông báo
+
+**Mức độ:** mỗi loại thông báo có một mức: Thường, Cần xử lý, Bảo mật, Nhẹ (gộp theo ngày).
+
+**Kênh nhận:**
+- Mọi thông báo có trong app (chuông).
+- Kênh Zalo, SMS, email do người dùng bật/tắt (MVP-2). SMS chỉ dùng cho tin bảo mật, vì mỗi tin có phí.
+
+**Giờ yên lặng 22:00–7:00:**
+- Tin thường gửi gộp lúc 7:00.
+- Tin bảo mật gửi ngay.
+
+Danh sách 23 loại thông báo nằm trong SRS mục 3.9.
+
+#### BR-40 (1.1, mới) – Gói dịch vụ
+
+Xem mục 6.
+
+#### BR-41 (1.1, mới) – Lấy lại mật khẩu
+
+- Lấy lại qua số điện thoại hoặc email đã đăng ký: mã 6 số, hiệu lực 5 phút.
+  - Nhập sai 5 lần thì khóa 15 phút.
+  - Mỗi tài khoản tối đa 5 mã mỗi ngày.
+- App luôn báo "đã gửi mã", kể cả khi số hoặc email chưa đăng ký, để người lạ không dò ra tài khoản nào đang có.
+- Đổi mật khẩu xong, app đăng xuất mọi máy khác và báo về số điện thoại cùng email.
+- Đổi số điện thoại phải xác thực cả số cũ lẫn số mới. Đổi email phải xác thực email mới.
+- MVP-1: chủ hộ đặt lại mật khẩu cho người nhà và người thuê.
 
 ## 6. Mô hình kinh doanh
 
-Người thuê dùng miễn phí. Chủ nhà được dùng thử 1 tháng đầy đủ gói Tiện lợi, sau đó mua gói hoặc tự về gói Miễn phí, dữ liệu giữ nguyên.
-
-### 6.1 Các gói
+### 6.1 Hai gói
 
 | Gói | Dành cho | Gồm có |
 | --- | --- | --- |
-| Miễn phí | Tối đa 10 phòng | Sổ chi tiêu, nhập điện nước bằng tay, tự tính hóa đơn, mã VietQR, xuất Excel, tin phòng trống |
-| Tiện lợi | Tối đa 10 phòng | Miễn phí + tài khoản riêng từng phòng, tự gạch nợ khi chuyển khoản, tự nhắc phòng chưa đóng, hợp đồng và tiền cọc, tính điện theo hóa đơn điện lực, báo cáo cả năm |
-| Nhà lớn | Trên 10 phòng, nhiều dãy | Tiện lợi + quản lý nhiều dãy |
+| Gói 2 – Sổ thu chi | Ai cũng dùng được, không cần có nhà trọ | Sổ thu chi riêng, tự tổng kết 22h, báo cáo tháng, xuất Excel |
+| Gói 1 – Nhà trọ + Sổ thu chi | Chủ hộ có phòng cho thuê | Toàn bộ sổ tiền phòng và sổ thu chi. Có 3 mức theo số phòng: Cơ bản (tối đa 5 phòng), Tiện lợi (tối đa 15 phòng, nhiều dãy), Nhà lớn (tối đa 50 phòng) |
 
-### 6.2 Bảng giá (đề xuất, chốt sau khi hỏi 5–10 hộ đầu tiên)
+Chia theo hóa đơn điện lực, kết nối ngân hàng tự ghép tiền, tự nhắc nợ thuộc mức Tiện lợi trở lên. Người thuê dùng miễn phí. Người nhà dùng chung gói của chủ hộ, mỗi người một sổ thu chi riêng.
 
-| Thời hạn | Tiện lợi | Nhà lớn |
-| --- | --- | --- |
-| 1 tháng | 39.000đ | 79.000đ |
-| 3 tháng (nổi bật) | 99.000đ | 199.000đ |
-| 6 tháng | 189.000đ | 379.000đ |
-| 12 tháng | 349.000đ | 699.000đ |
+### 6.2 Bảng giá (chốt 17/12/2026)
 
-### 6.3 Thu tiền gói và hết hạn
+2 tháng đầu miễn phí cho mọi gói. Trả trước 3/6/12 tháng được giảm 10%/15%/25%, làm tròn xuống 1.000đ.
 
-- Thanh toán bằng VietQR có nội dung riêng của từng hộ; cổng đối soát báo về, gói tự kích hoạt. Trả tiền mặt thì quản trị kích hoạt tay.
-- Nhắc gia hạn trước 7 ngày và 1 ngày; sau khi hết hạn có 7 ngày ân hạn, rồi về gói Miễn phí. Không bao giờ xóa dữ liệu.
-- Dùng thử nên bắt đầu ngay trước ngày thu tiền phòng, để tháng đầu trùng một kỳ thu tiền.
+| Gói | 2 tháng đầu | 1 tháng | 3 tháng | 6 tháng | 12 tháng |
+| --- | --- | --- | --- | --- | --- |
+| Gói 2 – Sổ thu chi | Miễn phí | 19.000đ | 51.000đ | 96.000đ | 171.000đ |
+| Gói 1 – Cơ bản (5 phòng) | Miễn phí | 29.000đ | 78.000đ | 147.000đ | 261.000đ |
+| Gói 1 – Tiện lợi (15 phòng) | Miễn phí | 39.000đ | 105.000đ | 198.000đ | 351.000đ |
+| Gói 1 – Nhà lớn (50 phòng) | Miễn phí | 89.000đ | 240.000đ | 453.000đ | 801.000đ |
+
+### 6.3 Quy tắc gói
+
+1. Người chọn Gói 2 dùng thử Sổ thu chi. Người chọn Gói 1 dùng thử mức Tiện lợi.
+2. **Hết thử mà chưa mua:** chỉ xem và xuất Excel. Không ghi mới, không tạo hóa đơn mới. Dữ liệu giữ nguyên.
+3. **Vượt số phòng của gói:** chặn tạo phòng mới, hiện nút nâng gói. Phòng cũ và dữ liệu giữ nguyên.
+4. **Nâng gói giữa chừng:** số ngày còn lại của gói cũ quy ra tiền, trừ vào giá gói mới.
+   - Ví dụ: Cơ bản 1 tháng còn 20/30 ngày → 19.333đ, làm tròn xuống 19.000đ.
+   - Nâng lên Tiện lợi trả 39.000 − 19.000 = 20.000đ.
+5. Người dùng Gói 2 nâng lên Gói 1 trong app; sổ thu chi cũ giữ nguyên.
+6. Mỗi số điện thoại chỉ dùng thử một lần.
+7. Thanh toán gói bằng VietQR có nội dung riêng của từng tài khoản. Trả tiền mặt thì quản trị kích hoạt tay, kèm lý do (MVP-2).
+8. Trước khi thu tiền gói của hộ khác, chủ dự án tìm hiểu thủ tục đăng ký kinh doanh và thuế cho việc bán phần mềm.
 
 ### 6.4 Chi phí vận hành (ước tính)
 
-giai đoạn thử dùng gói miễn phí của dịch vụ đám mây, gần như 0đ; khi có khách trả phí chuyển sang VPS khoảng 100–200 nghìn đồng/tháng, hòa vốn với khoảng 6 hộ mua gói 3 tháng.
+- **Giai đoạn thử:** dùng gói miễn phí của dịch vụ đám mây.
+- **Khi có khách trả phí:** chuyển sang VPS khoảng 100–200 nghìn đồng/tháng.
+- **Chi phí theo lượt dùng:** SMS mã xác thực, đọc số từ ảnh, dịch vụ báo biến động số dư. Các khoản này cần tính vào giá gói trước khi mở MVP-2.
 
-### 6.5 Trang quản trị
+### 6.5 Trang quản trị (MVP-2)
 
-dành cho người làm app, dùng trên máy tính hoặc điện thoại. Gồm:
+Trang quản trị gồm:
+- tổng quan số hộ theo trạng thái;
+- danh sách hộ;
+- kích hoạt và gia hạn tay;
+- đối soát tiền gói;
+- hỗ trợ tài khoản;
+- bảng giá gói;
+- nhật ký quản trị.
 
-- **Tổng quan:** số hộ theo trạng thái (dùng thử, trả phí, ân hạn, miễn phí), doanh thu gói trong tháng, hộ sắp hết hạn trong 7 ngày.
-- **Danh sách hộ:** tìm theo tên hộ, số điện thoại chủ nhà; lọc theo gói và trạng thái; xem chi tiết hộ gồm chủ nhà, gói, ngày hết hạn, số phòng, lịch sử trả tiền gói.
-- **Kích hoạt và gia hạn tay:** khi chủ nhà trả tiền mặt hoặc chuyển khoản sai nội dung; bắt buộc ghi lý do.
-- **Đối soát tiền gói:** xem giao dịch chuyển khoản vào tài khoản của app; giao dịch chưa khớp thì quản trị khớp tay với hộ.
-- **Hỗ trợ tài khoản:** đặt lại mật khẩu chủ nhà (mật khẩu tạm, bắt đổi ở lần đăng nhập sau), khóa và mở khóa tài khoản khi vi phạm.
-- **Bảng giá gói:** sửa giá, thời hạn, giới hạn phòng, số ngày dùng thử và ân hạn; giá mới chỉ áp cho lần mua sau.
-- **Nhật ký quản trị:** mọi thao tác của quản trị được ghi lại kèm người làm, thời điểm và lý do.
-
-Quản trị chỉ thấy thông tin để vận hành gói và hỗ trợ; không thấy sổ chi tiêu, hóa đơn tiền phòng và thông tin người thuê của bất kỳ hộ nào (BR-23).
+Quản trị dùng tài khoản riêng và không thấy dữ liệu nhà trọ hay sổ thu chi của bất kỳ ai (BR-23).
 
 ## 7. Giả định, ràng buộc, rủi ro
 
 **Giả định**
 
-- Chủ nhà và người thuê có điện thoại thông minh, có Internet.
-- Ở nhà mẫu wifi và rác tính theo phòng; các nhà khác tự chọn cách tính.
-- Giai đoạn 1 nhập chỉ số điện nước bằng tay.
-- Không giả định mỗi phòng có đồng hồ riêng; ở nhà mẫu P8 và P10 dùng chung đồng hồ với nhà.
-- Chủ nhà nhận được hóa đơn điện lực hằng tháng (bản giấy hoặc trên ứng dụng của điện lực) để nhập tổng tiền và tổng số điện.
+- Chủ nhà và người thuê có điện thoại thông minh, có Internet, có Zalo.
+- MVP-1 nhập chỉ số bằng tay. Đọc số từ ảnh làm ở MVP-2.
+- Chủ nhà nhận được hóa đơn điện lực hằng tháng.
 
 **Ràng buộc**
 
-- Phát hành dạng Web App (PWA), chưa lên Google Play và App Store để tiết kiệm chi phí.
-- iPhone ở Việt Nam không cài app ngoài App Store, nên PWA là cách duy nhất miễn phí cho người dùng iPhone.
-- Google bắt đầu yêu cầu xác minh nhà phát triển cho cả app cài ngoài cửa hàng và sẽ mở rộng toàn cầu năm 2027 ([Android Developers](https://developer.android.com/blog/posts/android-developer-verification-rolling-out-to-all-developers-on-play-console-and-android-developer-console)).
+- Phát hành dạng Web App (PWA).
+- Giai đoạn hiện tại làm và kiểm chuẩn trên máy tính (Chrome, Edge; 1440px và 1280px). Điện thoại kiểm sau.
 - Ngân sách giai đoạn thử gần 0đ; một người phát triển.
 
 **Rủi ro**
 
 | Rủi ro | Mức độ | Cách giảm |
 | --- | --- | --- |
-| Người lớn tuổi thấy khó dùng | Cao | Chữ to, ít bước; người làm app cài đặt giúp lần đầu |
-| Mất dữ liệu khi dùng hạ tầng miễn phí | Cao | Sao lưu tự động hằng ngày, cho xuất Excel bất cứ lúc nào |
-| Lộ dữ liệu người thuê | Cao | Kiểm tra quyền ở máy chủ cho mọi yêu cầu, HTTPS, chính sách bảo mật |
-| Thu tiền điện sai quy định | Trung bình | Cảnh báo đơn giá, chế độ chia theo hóa đơn điện lực |
-| Khách không trả phí sau dùng thử | Trung bình | Dùng thử trùng kỳ thu tiền, gói 3 tháng dưới 100.000đ |
-| Gói miễn phí của hạ tầng đổi điều kiện | Trung bình | Đóng gói bằng Docker để chuyển sang VPS trong 1 ngày |
-| Thiết lập phức tạp làm chủ nhà bỏ cuộc | Trung bình | Mẫu nhà có sẵn, app tự sinh phòng, giá trị mặc định hợp lý, xem trước hóa đơn mẫu; người làm app cài giúp lần đầu |
-| Hóa đơn điện lực về sau ngày chốt số | Trung bình | Nhà mẫu nhận hóa đơn ngày 28–29; app nhắc chủ nhà nhập hóa đơn điện lực; kỳ chưa nhập thì hóa đơn phòng chia theo hóa đơn điện lực giữ ở Nháp (BR-14) |
+| Người lớn tuổi thấy khó dùng | Cao | Trang chủ "Việc của kỳ", chữ to, ít bước; người làm app cài giúp lần đầu |
+| Mất dữ liệu | Cao | Sao lưu tự động hằng ngày ra nơi lưu trữ khác máy chủ; thử khôi phục mỗi tháng; cho xuất Excel bất cứ lúc nào |
+| Lộ dữ liệu người thuê | Cao | Kiểm tra quyền ở máy chủ cho mọi yêu cầu; đường dẫn hóa đơn khó đoán; tách tài khoản quản trị |
+| Tranh chấp khi trả phòng | Cao | Ảnh đồ đạc lúc nhận, bản cam kết có chữ ký, giá đền khóa 365 ngày, nhật ký không xóa được |
+| Thu tiền điện sai quy định | Trung bình | Cảnh báo đơn giá, kiểm trần khi chia chênh lệch |
+| App đọc sai số từ ảnh | Trung bình | Ngưỡng 90%, kiểm tra hợp lý, chủ nhà duyệt khi nghi ngờ, luôn nhập tay được |
+| Chi phí SMS, OCR, ngân hàng tăng theo số hộ | Trung bình | Chỉ gửi SMS cho tin bảo mật; tính chi phí vào giá gói trước MVP-2 |
+| Khách không trả phí sau dùng thử | Trung bình | Dùng thử 2 tháng trùng kỳ thu tiền; bảng giá rẻ hơn thị trường |
