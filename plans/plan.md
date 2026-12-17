@@ -56,7 +56,7 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 - Đề xuất: thêm trường `code` (mã lỗi máy đọc được, ví dụ `PHONG_DANG_CO_NGUOI`) vào phản hồi lỗi của `AppError`, để giao diện xử lý từng lỗi mà không dựa vào câu chữ. Cần chủ dự án duyệt.
 - Tên tiếng Anh của app: **NestBook** (chốt 16/12/2026); trong app vẫn hiện "Sổ tay Nhà mình". Con giáp mới có hình vẽ cho năm Mùi (dê), các năm khác còn emoji.
 - FR-ROOM-01 (F07, 17/12/2026, chờ chốt): hóa đơn cuối kỳ có cộng vào tổng phải thu của kỳ không (đề xuất: không, vì tất toán bằng cọc); màn tình hình thu tiền đặt ở `/chu-nha/thanh-toan` hay trong "Phòng và người thuê".
-- F07 bản 1.1: PR 1 (tháng lịch, hạn đóng) xong. Đến khi PR 2 gộp: lần chốt trong tháng vào ở vẫn thu điện nước; trả phòng không tự hủy hóa đơn tháng còn nháp (đừng gửi nháp đó); người mới vào có thể phải trả điện của người cũ nếu người cũ trả phòng sau ngày chốt. Giao diện chưa có chỗ sửa ngày chốt (BR-27, làm ở PR 3). Chưa thử `downgrade` của migration `0010` (lệnh bị chặn trong phiên AI).
+- F07 bản 1.1: PR 1, PR 2 xong; giao diện ở PR 3 (chưa có ô nhập số lúc nhận phòng). Đồng hồ dùng chung vẫn chia cả tháng kể cả người mới vào. Tất toán trả phòng chưa trừ hóa đơn đã gửi mà chưa trả, kể cả hóa đơn vào ở có cọc (F03/F08). Chưa thử `downgrade` của migration `0010`.
 
 ## Nhật ký
 - 2026-12-16: Bộ nhận diện: logo ngôi nhà ôm cuốn sổ, biểu tượng PWA tách bản thường và maskable, apple-touch-icon, favicon bản gọn, hình con dê Đinh Mùi 2027 cho lời chúc Tết. Tên tiếng Anh NestBook.

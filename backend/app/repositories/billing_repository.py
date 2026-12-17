@@ -40,6 +40,10 @@ class BillingRepository(BaseRepository):
         )
         return self.db.scalars(stmt).first()
 
+    def get_period_by_id(self, hid: int, period_id: int) -> BillingPeriod:
+        stmt = select(BillingPeriod).where(BillingPeriod.household_id == hid, BillingPeriod.id == period_id)
+        return self.db.scalars(stmt).one()
+
     def add_period(self, hid: int, **fields) -> BillingPeriod:
         """Tạo kỳ; hai yêu cầu cùng tạo một kỳ thì yêu cầu sau lấy lại kỳ đã có (khóa duy nhất)."""
         try:
@@ -113,28 +117,72 @@ class BillingRepository(BaseRepository):
         )
         return self.db.scalars(stmt).first()
 
-    def billed_reading_since(
-        self, hid: int, meter_id: int, tenancy_id: int, period: BillingPeriod
-    ) -> MeterReading | None:
-        """Lần chốt mới nhất, từ tháng `period` trở đi, đã nằm trên hóa đơn tháng đã gửi của lượt thuê."""
+    def billed_meter_lines(self, hid: int, tenancy_id: int) -> list[tuple[InvoiceLine, date]]:
+        """Dòng điện nước đã gửi cho lượt thuê trên hóa đơn tháng, kèm ngày đầu tháng, mới nhất trước."""
         stmt = (
-            select(MeterReading)
-            .join(BillingPeriod, BillingPeriod.id == MeterReading.period_id)
-            .join(Invoice, Invoice.period_id == MeterReading.period_id)
+            select(InvoiceLine, BillingPeriod.start_date)
+            .join(Invoice, Invoice.id == InvoiceLine.invoice_id)
+            .join(BillingPeriod, BillingPeriod.id == Invoice.period_id)
             .where(
-                MeterReading.household_id == hid,
-                MeterReading.meter_id == meter_id,
-                MeterReading.kind == "period_end",
-                MeterReading.skipped_by_invoice_id.is_(None),
-                BillingPeriod.start_date >= period.start_date,
+                InvoiceLine.household_id == hid,
                 Invoice.household_id == hid,
                 Invoice.tenancy_id == tenancy_id,
                 Invoice.kind == "monthly",
                 Invoice.status.not_in(("draft", "cancelled")),
+                InvoiceLine.meta.has_key("meter_id"),
             )
             .order_by(BillingPeriod.start_date.desc())
         )
+        return [(line, start) for line, start in self.db.execute(stmt)]
+
+    def get_move_in_reading(self, hid: int, meter_id: int, tenancy_id: int) -> MeterReading | None:
+        stmt = select(MeterReading).where(
+            MeterReading.household_id == hid,
+            MeterReading.meter_id == meter_id,
+            MeterReading.tenancy_id == tenancy_id,
+            MeterReading.kind == "move_in",
+        )
         return self.db.scalars(stmt).first()
+
+    def latest_reading_until(self, hid: int, meter_id: int, day: date) -> MeterReading | None:
+        """Chỉ số gần nhất (chốt tháng hoặc trả phòng) ghi không sau ngày `day`."""
+        stmt = (
+            select(MeterReading)
+            .where(
+                MeterReading.household_id == hid,
+                MeterReading.meter_id == meter_id,
+                MeterReading.kind.in_(("period_end", "move_out")),
+                MeterReading.read_on <= day,
+            )
+            .order_by(MeterReading.read_on.desc(), MeterReading.id.desc())
+        )
+        return self.db.scalars(stmt).first()
+
+    def period_readings_between(self, hid: int, meter_id: int, after: date, until: date) -> list[MeterReading]:
+        """Các lần chốt tháng của đồng hồ ghi sau ngày `after`, không sau ngày `until`."""
+        stmt = select(MeterReading).where(
+            MeterReading.household_id == hid,
+            MeterReading.meter_id == meter_id,
+            MeterReading.kind == "period_end",
+            MeterReading.read_on > after,
+            MeterReading.read_on <= until,
+        )
+        return list(self.db.scalars(stmt.order_by(MeterReading.read_on, MeterReading.id)))
+
+    def monthly_periods_of_tenancy(self, hid: int, tenancy_id: int) -> list[BillingPeriod]:
+        """Các tháng đã từng lập hóa đơn tháng cho lượt thuê (kể cả nháp, đã hủy), cũ nhất trước."""
+        stmt = (
+            select(BillingPeriod)
+            .join(Invoice, Invoice.period_id == BillingPeriod.id)
+            .where(
+                BillingPeriod.household_id == hid,
+                Invoice.household_id == hid,
+                Invoice.tenancy_id == tenancy_id,
+                Invoice.kind == "monthly",
+            )
+            .order_by(BillingPeriod.start_date)
+        )
+        return list(self.db.scalars(stmt))
 
     def has_reading_after(self, hid: int, meter_id: int, period: BillingPeriod) -> bool:
         stmt = (
@@ -155,12 +203,35 @@ class BillingRepository(BaseRepository):
         self.db.flush()
         return obj
 
-    def period_has_sent_invoice(self, hid: int, period_id: int) -> bool:
-        stmt = select(Invoice.id).where(
-            Invoice.household_id == hid,
-            Invoice.period_id == period_id,
-            Invoice.kind == "monthly",
-            Invoice.status.not_in(("draft", "cancelled")),
+    def utility_bill_billed_in_period(self, hid: int, period_id: int) -> bool:
+        """Đã gửi hóa đơn có tiền điện chia theo hóa đơn điện lực của tháng."""
+        stmt = (
+            select(InvoiceLine.id)
+            .join(Invoice, Invoice.id == InvoiceLine.invoice_id)
+            .where(
+                InvoiceLine.household_id == hid,
+                Invoice.household_id == hid,
+                Invoice.period_id == period_id,
+                Invoice.kind == "monthly",
+                Invoice.status.not_in(("draft", "cancelled")),
+                InvoiceLine.meta.has_key("average_unit_price"),
+            )
+        )
+        return self.db.scalars(stmt).first() is not None
+
+    def meter_billed_in_period(self, hid: int, period_id: int, meter_id: int) -> bool:
+        """Chỉ số của đồng hồ trong tháng đã nằm trên một hóa đơn tháng đã gửi."""
+        stmt = (
+            select(InvoiceLine.id)
+            .join(Invoice, Invoice.id == InvoiceLine.invoice_id)
+            .where(
+                InvoiceLine.household_id == hid,
+                Invoice.household_id == hid,
+                Invoice.period_id == period_id,
+                Invoice.kind == "monthly",
+                Invoice.status.not_in(("draft", "cancelled")),
+                InvoiceLine.meta["meter_id"].as_integer() == meter_id,
+            )
         )
         return self.db.scalars(stmt).first() is not None
 
@@ -234,8 +305,8 @@ class BillingRepository(BaseRepository):
     # --- hóa đơn ---
     def get_invoice(self, hid: int, invoice_id: int, for_update: bool = False) -> Invoice | None:
         stmt = select(Invoice).where(Invoice.household_id == hid, Invoice.id == invoice_id)
-        if for_update:
-            stmt = stmt.with_for_update()
+        if for_update:  # đọc lại sau khi khóa, tránh dùng bản đã nạp trước đó
+            stmt = stmt.with_for_update().execution_options(populate_existing=True)
         return self.db.scalars(stmt).first()
 
     def get_monthly_invoice(self, hid: int, tenancy_id: int, period_id: int) -> Invoice | None:
@@ -246,6 +317,7 @@ class BillingRepository(BaseRepository):
                 Invoice.tenancy_id == tenancy_id,
                 Invoice.period_id == period_id,
                 Invoice.kind == "monthly",
+                Invoice.status != "cancelled",
             )
             .with_for_update()
         )
@@ -254,17 +326,26 @@ class BillingRepository(BaseRepository):
     def get_tenancy_invoice(self, hid: int, tenancy_id: int, kind: str) -> Invoice | None:
         stmt = (
             select(Invoice)
-            .where(Invoice.household_id == hid, Invoice.tenancy_id == tenancy_id, Invoice.kind == kind)
+            .where(
+                Invoice.household_id == hid,
+                Invoice.tenancy_id == tenancy_id,
+                Invoice.kind == kind,
+                Invoice.status != "cancelled",
+            )
             .with_for_update()
         )
         return self.db.scalars(stmt).first()
 
     def invoices_of_period(self, hid: int, period_id: int) -> list[Invoice]:
-        stmt = select(Invoice).where(Invoice.household_id == hid, Invoice.period_id == period_id)
+        stmt = select(Invoice).where(
+            Invoice.household_id == hid, Invoice.period_id == period_id, Invoice.status != "cancelled"
+        )
         return list(self.db.scalars(stmt.order_by(Invoice.room_id, Invoice.id)))
 
     def invoices_of_tenancy(self, hid: int, tenancy_id: int) -> list[Invoice]:
-        stmt = select(Invoice).where(Invoice.household_id == hid, Invoice.tenancy_id == tenancy_id)
+        stmt = select(Invoice).where(
+            Invoice.household_id == hid, Invoice.tenancy_id == tenancy_id, Invoice.status != "cancelled"
+        )
         return list(self.db.scalars(stmt.order_by(Invoice.id)))
 
     def lines_of(self, hid: int, invoice_ids: list[int]) -> list[InvoiceLine]:

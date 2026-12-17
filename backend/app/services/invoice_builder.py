@@ -202,7 +202,8 @@ def meter_fee_lines(fees: list[FeeInput], shares: list[MeterShare], bill: Utilit
 def round_lines(lines: list[Line]) -> None:
     """Làm tròn từng dòng đến 1.000đ, nửa lên (vd 52.500 → 53.000), khi hộ chọn làm tròn từng dòng."""
     for line in lines:
-        line.amount = round_to_thousand(line.amount)
+        if not (line.meta or {}).get("deposit"):  # tiền cọc giữ đúng số đã thỏa thuận
+            line.amount = round_to_thousand(line.amount)
 
 
 def totals(lines: list[Line], rounding: str) -> tuple[int, int, int]:

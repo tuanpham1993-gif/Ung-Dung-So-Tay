@@ -20,8 +20,10 @@ from app.schemas.billing import (
     InvoiceOut,
     MeterReadingIn,
     MeterReadingRow,
+    MoveInReadingsIn,
     PeriodOut,
     SendAllResult,
+    SendRentOnlyIn,
     UtilityBillIn,
     UtilityBillOut,
     UtilityVarianceOut,
@@ -40,7 +42,7 @@ def get_service(db: Session = Depends(get_db)) -> BillingService:
 def get_period(
     year: int, month: int, ctx: HouseholdContext = Depends(require_household_member), svc=Depends(get_service)
 ):
-    """Kỳ (year, month) của hộ: từ ngày chốt tháng đó đến trước ngày chốt tháng sau. Chưa có thì tạo."""
+    """Kỳ (year, month) của hộ: tháng lịch. Chưa có thì tạo."""
     return svc.period(ctx.household_id, year, month)
 
 
@@ -124,6 +126,41 @@ def send_invoice(invoice_id: int, ctx: HouseholdContext = Depends(require_can_ed
     return svc.send(ctx.household_id, ctx.user.id, invoice_id, today_vn())
 
 
+@router.post("/invoices/{invoice_id}/send-rent-only", response_model=InvoiceOut)
+def send_rent_only(
+    invoice_id: int,
+    data: SendRentOnlyIn,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc=Depends(get_service),
+):
+    """Gửi trước tiền phòng khi chưa có chỉ số; điện nước gộp vào tháng sau."""
+    return svc.send_rent_only(ctx.household_id, ctx.user.id, invoice_id, data, today_vn())
+
+
+@router.post("/invoices/{invoice_id}/cancel", response_model=InvoiceOut)
+def cancel_invoice(invoice_id: int, ctx: HouseholdContext = Depends(require_can_edit), svc=Depends(get_service)):
+    """Hủy hóa đơn còn Nháp (BR-04); hóa đơn đã gửi phải lập bản điều chỉnh."""
+    return svc.cancel(ctx.household_id, ctx.user.id, invoice_id, today_vn())
+
+
+@router.get("/tenancies/{tenancy_id}/move-in-meters", response_model=list[MeterReadingRow])
+def move_in_meters(
+    tenancy_id: int, ctx: HouseholdContext = Depends(require_household_member), svc=Depends(get_service)
+):
+    return svc.move_in_meters(ctx.household_id, tenancy_id)
+
+
+@router.put("/tenancies/{tenancy_id}/move-in-readings", response_model=list[MeterReadingRow])
+def save_move_in_readings(
+    tenancy_id: int,
+    data: MoveInReadingsIn,
+    ctx: HouseholdContext = Depends(require_can_edit),
+    svc=Depends(get_service),
+):
+    """Ghi chỉ số điện nước lúc nhận phòng; tiền điện nước của người thuê tính từ số này."""
+    return svc.save_move_in_readings(ctx.household_id, ctx.user.id, tenancy_id, data)
+
+
 @router.post("/invoices/{invoice_id}/adjustments", response_model=InvoiceOut, status_code=status.HTTP_201_CREATED)
 def add_adjustment(
     invoice_id: int,
@@ -137,7 +174,7 @@ def add_adjustment(
 
 @router.post("/tenancies/{tenancy_id}/move-in-invoice", response_model=InvoiceOut)
 def move_in_invoice(tenancy_id: int, ctx: HouseholdContext = Depends(require_can_edit), svc=Depends(get_service)):
-    """Kiểu thu trước: hóa đơn thu phí cố định từ ngày vào ở đến hết kỳ."""
+    """Hóa đơn lúc vào ở: cọc và tiền phòng tới hết tháng."""
     return svc.move_in_invoice(ctx.household_id, ctx.user.id, tenancy_id, today_vn())
 
 

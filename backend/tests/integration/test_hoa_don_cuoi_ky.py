@@ -75,10 +75,10 @@ def test_tra_phong_truoc_khi_lap_hoa_don_thang_van_thu_phi_thang_truoc(pg_client
         db.get(Tenancy, tid).end_date = date(2026, 12, 16)
         db.commit()
     pg_client.post(T, headers=h, json={"room_id": rooms["P3"]["id"], "display_name": "Mới", "start_date": "2026-12-16"})
-    pg_client.put(f"{DEC}/readings/{elec['meter_id']}", headers=h, json={"reading": 158, "read_on": "2026-12-16"})
-    p3 = by_room(pg_client.post(f"{DEC}/invoices/generate", headers=h).json())["P3"]
-    elec_line = next(ln for ln in p3["lines"] if ln["label"] == "Điện")
-    assert (elec_line["quantity"], elec_line["amount"]) == (18, 18 * 3_500)
+    new = pg_client.get(f"{T}", headers=h).json()
+    new_id = next(t["id"] for t in new if t["display_name"] == "Mới")
+    rows = pg_client.get(f"{B}/tenancies/{new_id}/move-in-meters", headers=h).json()
+    assert next(r for r in rows if r["meter_name"] == "Điện P3")["previous_reading"] == 140
 
 
 def test_ho_khong_hoan_tien_phong_thu_truoc(pg_client, session_factory):

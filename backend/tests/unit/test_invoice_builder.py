@@ -129,3 +129,9 @@ def test_lam_tron_tong_nua_len():
     lines = [b.Line(None, "Điện", 71, 3_500, 248_500)]
     assert b.totals(lines, "total") == (248_500, 500, 249_000)
     assert b.totals(lines, "none") == (248_500, 0, 248_500)
+
+
+def test_lam_tron_tung_dong_khong_doi_tien_coc():
+    lines = [b.Line(None, "Tiền cọc", 1, 2_000_500, 2_000_500, meta={"deposit": True})]
+    b.round_lines(lines)
+    assert lines[0].amount == 2_000_500

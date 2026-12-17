@@ -41,6 +41,8 @@ class PaymentsService:
                 if done.invoice_id != inv.id:
                     raise AppError(409, "Mã chống trùng đã dùng cho hóa đơn khác")
                 return self._result(hid, done, inv, today)
+        if inv.status == "cancelled":
+            raise AppError(409, "Hóa đơn đã hủy")
         if inv.status == "draft":
             raise AppError(409, "Hóa đơn còn Nháp: gửi hóa đơn trước rồi mới thu")
         left = col.remaining(inv.total, inv.paid_amount)

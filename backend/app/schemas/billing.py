@@ -140,6 +140,16 @@ class MoveOutReadingIn(BaseModel):
     reading: int = Field(ge=0, le=READING_MAX)
 
 
+class MoveInReadingsIn(BaseModel):
+    """Chỉ số điện nước lúc nhận phòng (đồng hồ riêng của phòng), ghi theo ngày vào ở."""
+
+    readings: list[MoveOutReadingIn] = Field(min_length=1, max_length=20)
+
+
+class SendRentOnlyIn(BaseModel):
+    reason: str | None = Field(default=None, max_length=500)
+
+
 class FinalInvoiceIn(BaseModel):
     """Hóa đơn cuối kỳ: ngày trả phòng và chỉ số điện nước ghi đúng ngày đó (đồng hồ riêng của phòng)."""
 
