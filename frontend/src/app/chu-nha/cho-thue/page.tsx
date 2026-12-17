@@ -1,4 +1,4 @@
-// Sổ tay cho thuê: lối vào các phần đã làm xong (F02, F03). Tổng đã thu/phải thu thêm khi có F07–F08.
+// Sổ tay cho thuê: lối vào các phần đã làm xong (F02, F03, F07). Tổng đã thu/phải thu thêm khi có F08.
 import Link from "next/link";
 
 import { Icon, type IconName } from "@/components/ui/icons";
@@ -14,6 +14,18 @@ const ENTRIES: { href: string; title: string; text: string; icon: IconName; main
     text: "Nhận người vào ở, sửa thông tin, xe",
     icon: "users",
     main: true,
+  },
+  {
+    href: "/chu-nha/chi-so",
+    title: "Nhập chỉ số điện nước",
+    text: "Ghi số đồng hồ từng phòng, hóa đơn điện lực",
+    icon: "zap",
+  },
+  {
+    href: "/chu-nha/hoa-don",
+    title: "Hóa đơn tháng",
+    text: "Lập, xem trước và gửi hóa đơn cho từng phòng",
+    icon: "receipt",
   },
   {
     href: "/chu-nha/thiet-lap",

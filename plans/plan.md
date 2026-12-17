@@ -15,7 +15,7 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 | Mã | Tính năng | Người làm | Đợt | Trạng thái | Việc xong | Nhánh |
 |---|---|---|---|---|---|---|
 | [F01](features/F01-tai-khoan-phan-quyen.md) | Tài khoản và phân quyền | Tuấn | 1 | Đang làm | 11/19 | `feature/f01-tai-khoan-phan-quyen` |
-| [F02](features/F02-thiet-lap-nha.md) | Thiết lập nhà | Tuấn | 2 | Chờ review | 26/26 | `feature/f02-dang-ky-nha` |
+| [F02](features/F02-thiet-lap-nha.md) | Thiết lập nhà | Tuấn | 2 | Xong | 26/26 | `feature/f02-dang-ky-nha` |
 | [F03](features/F03-nguoi-thue-tra-phong.md) | Người thuê, trả phòng, hoàn cọc, du di | Tuấn | 3, 5 | Đang làm | 15/16 | `feature/f03-nguoi-thue-tra-phong` |
 | [F04](features/F04-so-chi-tieu.md) | Sổ chi tiêu (hộ và người thuê) | Tuấn | 4 | Chưa bắt đầu | 0/10 | `feature/f04-so-chi-tieu` |
 | [F05](features/F05-bao-cao-xuat-excel.md) | Báo cáo, xuất Excel | Tuấn | 6 | Chưa bắt đầu | 0/4 | `feature/f05-bao-cao-xuat-excel` |
@@ -26,7 +26,7 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 | [F10](features/F10-thong-bao-nhac-no.md) | Thông báo, nhắc nợ | Tuấn | 5 | Chưa bắt đầu | 0/7 | `feature/f10-thong-bao-nhac-no` |
 | [F11](features/F11-goi-dung-thu.md) | Gói, dùng thử | Tuấn | 6 | Chưa bắt đầu | 0/9 | `feature/f11-goi-dung-thu` |
 | [F12](features/F12-trang-quan-tri.md) | Trang quản trị hệ thống | Tuấn | 6 | Chưa bắt đầu | 0/11 | `feature/f12-trang-quan-tri` |
-| [F13](features/F13-khung-giao-dien-pwa.md) | Khung giao diện dùng chung, PWA | Tuấn | 1 | Chờ review | 12/16 | `feature/f13-trang-chu-hai-so` |
+| [F13](features/F13-khung-giao-dien-pwa.md) | Khung giao diện dùng chung, PWA | Tuấn | 1 | Đang làm | 12/16 | `feature/f13-trang-chu-hai-so` |
 | [F14](features/F14-ha-tang.md) | Hạ tầng: Docker, CI, sao lưu, triển khai | Tuấn | 1-6 | Đang làm | 4/7 | `feature/f14-ha-tang` |
 
 "Việc xong" đếm các ô tick trong mục "Công việc" của file tính năng; cập nhật khi tick. Đối chiếu lại với code thật ngày 16/12/2026.
@@ -45,12 +45,12 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 - Chạy hết tiêu chí nghiệm thu SRS mục 7, sau đó PR `develop` vào `main` (đợt 5).
 
 ## Đang làm
-- Nhánh `chore/thiet-lap-ai`: gộp các nhánh thiết lập nhà (F02), người thuê vào ở (F03), giao diện (F13) vào một chỗ; thống nhất luật, CI, cấu hình Claude Code. Sau khi gộp vào `develop`, tiếp theo là F03 (phần còn lại) và F07.
+- 17/12/2026: develop đã có luồng mới sau đăng nhập (trang chủ 2 sổ, đăng ký nhà 3 bước, PR #21–#24). Tiếp theo: F07 FR-ROOM-01 (danh sách phòng theo lầu, trạng thái thu tiền), rồi F08.
 
 ## Vấn đề còn mở
 - Kỳ tính tiền chạy theo ngày chốt của hộ (F07, đã chốt 16/12/2026), khác ví dụ tháng lịch trong BA mục 5.6; cần cập nhật BA cho khớp.
 - `require_room_access` trong `backend/app/api/deps.py` vẫn là `NotImplementedError`; cần làm cùng F03 trước khi có trang người thuê (F09).
-- Trang chưa có API thật đang trả 404 (F13, 16/12/2026), làm thật ở tính năng ghi trong ngoặc: `/chu-nha/chi-so`, `/chu-nha/hoa-don` (F07); `/chu-nha/thanh-toan` (F08); `/chu-nha/tra-phong` (F03); `/chu-nha/chi-tieu`, `/nguoi-thue/chi-tieu` (F04); `/chu-nha/bao-cao` (F05); `/nguoi-thue/hoa-don` (F09); `/chu-nha/thong-bao` (F10); `/chu-nha/goi` (F11); `/chu-nha/thiet-lap/nha-nguyen-can`, `/chu-nha/thiet-lap/chung-cu-mini` (F02, kiểu nhà làm sau). `/nguoi-thue` và `/quan-tri` là trang tài khoản tối giản (lời chào, đổi mật khẩu) cho đến F09, F12. Bản demo dữ liệu giả cũ đã xóa, xem lại trong lịch sử git (commit `b2464f5`).
+- Trang chưa có API thật đang trả 404 (F13, 16/12/2026), làm thật ở tính năng ghi trong ngoặc: `/chu-nha/thanh-toan` (F08); `/chu-nha/tra-phong` (F03); `/chu-nha/chi-tieu`, `/nguoi-thue/chi-tieu` (F04); `/chu-nha/bao-cao` (F05); `/nguoi-thue/hoa-don` (F09); `/chu-nha/thong-bao` (F10); `/chu-nha/goi` (F11); `/chu-nha/thiet-lap/nha-nguyen-can`, `/chu-nha/thiet-lap/chung-cu-mini` (F02, kiểu nhà làm sau). `/nguoi-thue` và `/quan-tri` là trang tài khoản tối giản (lời chào, đổi mật khẩu) cho đến F09, F12. Bản demo dữ liệu giả cũ đã xóa, xem lại trong lịch sử git (commit `b2464f5`).
 - Trang 404 nằm trong khu đã đăng nhập (`/chu-nha/...`) trả mã HTTP 200 kèm `noindex` vì layout kiểm tra đăng nhập ở trình duyệt (Next.js stream trước khi biết 404). Không ảnh hưởng người dùng; app riêng tư nên không cần sửa.
 - Danh mục địa giới lấy từ gói npm `vietnam-address-database` (MIT) vì trang danhmuchanhchinh.gso.gov.vn bị chặn trong máy ảo; nên đối chiếu lại với danh mục chính thức khi có dịp. Hai chủ khác nhau cùng địa chỉ đang cho phép kèm ghi nhật ký (anh Tuấn có thể đổi thành chặn).
 - Tiêu chí "tạo hộ 10 phòng trong tối đa 15 phút" (F02) cần thử bằng tay trên điện thoại.
