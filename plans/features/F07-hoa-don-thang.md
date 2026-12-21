@@ -144,7 +144,7 @@ Không phân trang: số phòng của một hộ nhỏ. API chỉ đọc, không
 - [x] PR 1 `feature/f07-thang-lich`: tháng lịch, hạn đóng theo số ngày sau khi gửi, migration `0010`, cài đặt hộ, hóa đơn tháng M = phòng tháng M + phí tháng M−1 + điện nước tháng M, hóa đơn cuối không tính ngày trả.
 - [x] PR 2 `feature/f07-hoa-don-tong`: chỉ số lúc nhận phòng (`move-in-meters`, `move-in-readings`), tiền cọc trên hóa đơn vào ở (bấm lập trong tháng vào ở thì ra hóa đơn vào ở), tháng vào ở không thu điện nước đồng hồ riêng, điện nước tính từ số đã thu tới, gửi trước tiền phòng, hủy nháp, chặn gửi nháp đã cũ, chỉ khóa chỉ số đã gửi.
 - [x] PR 3 `feature/f07-giao-dien-nhan-phong`: ô ghi số lúc nhận phòng, màn hóa đơn theo ảnh 07-HoaDon (Hủy, Gửi trước tiền phòng), kỳ mặc định là tháng này.
-- [ ] PR 4: menu trái dùng chung theo thiết kế.
+- [x] PR 4 `feature/f07-menu-trai`: menu trái cố định ở khu chủ nhà (máy tính từ 64rem; điện thoại giữ thanh đầu trang). Chỉ liệt kê trang đã có thật; Sổ thu chi, Báo cáo, Giá đền đồ đạc thêm khi trang làm xong. Đăng xuất và nút hiệu ứng chuyển vào ô người dùng; chuông thông báo chưa có (trang 404).
 - [ ] PR 5: màn chỉ số theo ảnh 05-ChiSo (nhập tay cả bảng), chỗ sửa ngày chốt (BR-27).
 
 **Làm sớm trong PR 1** (bỏ `collect_mode` thì phải làm luôn): công thức `generate`, hóa đơn vào ở tính tới hết tháng, hóa đơn cuối thu cả phí tháng trước, không tính ngày trả.
