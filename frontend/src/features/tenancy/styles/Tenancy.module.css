@@ -99,3 +99,7 @@
   flex-wrap: wrap;
   gap: 0.5rem;
 }
+.sectionTitle {
+  font-weight: 700;
+  color: var(--brand-dark);
+}
