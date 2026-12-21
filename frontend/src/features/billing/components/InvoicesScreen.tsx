@@ -11,33 +11,23 @@ import {
   defaultPeriod,
   generateInvoices,
   getPeriod,
-  getVariance,
   KIND_LABELS,
   listInvoices,
-  listUtilityBills,
-  saveUtilityBill,
   sendAll,
   shiftPeriod,
   vnDate,
   type Invoice,
   type Period,
-  type UtilityBill,
-  type Variance,
 } from "../api";
 import styles from "../styles/Billing.module.css";
 import { InvoiceDetail, StatusPill } from "./InvoiceDetail";
 import { PeriodBar } from "./PeriodBar";
 
-const digits = (v: string) => v.replace(/\D/g, "");
 
 export function InvoicesScreen() {
   const [ym, setYm] = useState(defaultPeriod);
   const [period, setPeriod] = useState<Period | null>(null);
   const [invoices, setInvoices] = useState<Invoice[] | null>(null);
-  const [bill, setBill] = useState<UtilityBill | null>(null);
-  const [variance, setVariance] = useState<Variance | null>(null);
-  const [billAmount, setBillAmount] = useState("");
-  const [billKwh, setBillKwh] = useState("");
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -49,21 +39,11 @@ export function InvoicesScreen() {
     setError("");
     const request = ++latestLoad.current;
     try {
-      const [p, list, bills, v] = await Promise.all([
-        getPeriod(ym.year, ym.month),
-        listInvoices(ym.year, ym.month),
-        listUtilityBills(ym.year, ym.month),
-        getVariance(ym.year, ym.month),
-      ]);
+      const [p, list] = await Promise.all([getPeriod(ym.year, ym.month), listInvoices(ym.year, ym.month)]);
       // Đã đổi kỳ trong lúc tải: bỏ kết quả cũ, không để số của tháng trước đè lên.
       if (request !== latestLoad.current) return;
-      const house = bills.find((b) => b.meter_id === null) ?? null;
       setPeriod(p);
       setInvoices(list);
-      setBill(house);
-      setVariance(v);
-      setBillAmount(house ? String(house.total_amount) : "");
-      setBillKwh(house ? String(house.total_kwh) : "");
     } catch (err) {
       if (request !== latestLoad.current) return;
       setError(err instanceof ApiError ? err.message : "Không tải được hóa đơn của kỳ");
@@ -78,10 +58,6 @@ export function InvoicesScreen() {
     setInvoices(null);
     setSelectedId(null);
     setMessage("");
-    setBill(null);
-    setVariance(null);
-    setBillAmount("");
-    setBillKwh("");
     setYm((p) => shiftPeriod(p, delta));
   };
 
@@ -233,53 +209,6 @@ export function InvoicesScreen() {
         </div>
       )}
 
-      <section className={styles.card} aria-label="Hóa đơn điện lực">
-        <p className={styles.strong}>Hóa đơn điện lực của kỳ</p>
-        <div className={styles.grid2}>
-          <label className="field-label">
-            Tổng tiền (đồng)
-            <input
-              className="input"
-              inputMode="numeric"
-              value={billAmount}
-              onChange={(e) => setBillAmount(digits(e.target.value))}
-            />
-          </label>
-          <label className="field-label">
-            Tổng số điện
-            <input
-              className="input"
-              inputMode="numeric"
-              value={billKwh}
-              onChange={(e) => setBillKwh(digits(e.target.value))}
-            />
-          </label>
-        </div>
-        {bill && <p className="text-muted">Đơn giá bình quân: {formatVnd(bill.average_unit_price)}/số</p>}
-        {variance && (
-          <p className="text-muted">
-            Tiền điện thu từ các phòng {formatVnd(variance.collected_from_rooms)} · chênh lệch{" "}
-            <span className={styles.strong}>{formatVnd(variance.variance)}</span> (điện chung, hao hụt, phòng người nhà;
-            gần đúng nếu điện lực ghi số khác ngày chốt)
-          </p>
-        )}
-        <button
-          type="button"
-          className={`btn ${styles.secondary}`}
-          disabled={pending || !billAmount || !Number(billKwh)}
-          onClick={() =>
-            run(async () => {
-              await saveUtilityBill(ym.year, ym.month, {
-                total_amount: Number(billAmount),
-                total_kwh: Number(billKwh),
-              });
-              return "Đã lưu hóa đơn điện lực";
-            })
-          }
-        >
-          Lưu hóa đơn điện lực
-        </button>
-      </section>
     </div>
   );
 }

@@ -145,10 +145,10 @@ Không phân trang: số phòng của một hộ nhỏ. API chỉ đọc, không
 - [x] PR 2 `feature/f07-hoa-don-tong`: chỉ số lúc nhận phòng (`move-in-meters`, `move-in-readings`), tiền cọc trên hóa đơn vào ở (bấm lập trong tháng vào ở thì ra hóa đơn vào ở), tháng vào ở không thu điện nước đồng hồ riêng, điện nước tính từ số đã thu tới, gửi trước tiền phòng, hủy nháp, chặn gửi nháp đã cũ, chỉ khóa chỉ số đã gửi.
 - [x] PR 3 `feature/f07-giao-dien-nhan-phong`: ô ghi số lúc nhận phòng, màn hóa đơn theo ảnh 07-HoaDon (Hủy, Gửi trước tiền phòng), kỳ mặc định là tháng này.
 - [x] PR 4 `feature/f07-menu-trai`: menu trái cố định ở khu chủ nhà (máy tính từ 64rem; điện thoại giữ thanh đầu trang). Chỉ liệt kê trang đã có thật; Sổ thu chi, Báo cáo, Giá đền đồ đạc thêm khi trang làm xong. Đăng xuất và nút hiệu ứng chuyển vào ô người dùng; chuông thông báo chưa có (trang 404).
-- [ ] PR 5: màn chỉ số theo ảnh 05-ChiSo (nhập tay cả bảng), chỗ sửa ngày chốt (BR-27).
+- [x] PR 5 `feature/f07-man-chi-so`: màn chỉ số theo ảnh 05-ChiSo (thẻ theo phòng, nhập tay cả bảng), ô hóa đơn điện lực chuyển sang trang chỉ số, đổi ngày chốt (BR-27): chưa gửi hóa đơn kỳ này thì đổi ngay; đã gửi thì ghi đề nghị, chủ nhà xác nhận từ kỳ sau (migration `0011`, `POST /households/current/closing-day/confirm|cancel`).
 
 **Làm sớm trong PR 1** (bỏ `collect_mode` thì phải làm luôn): công thức `generate`, hóa đơn vào ở tính tới hết tháng, hóa đơn cuối thu cả phí tháng trước, không tính ngày trả.
 
-**Chỗ lệch ảnh thiết kế (chủ dự án đã đồng ý làm sau):** chưa có VietQR (F08), gửi Zalo (F10), chụp ảnh đọc số (MVP-2), kiểm đồ đạc và cam kết (F03). Form nhận người nằm trong thẻ phòng, chưa phải trang riêng; chưa có thời hạn ở và giá phòng; số điện thoại vẫn không bắt buộc. Bảng hóa đơn chưa có ô chọn từng dòng. Ô hóa đơn điện lực còn ở trang hóa đơn, chuyển sang trang chỉ số ở PR 5.
+**Chỗ lệch ảnh thiết kế (chủ dự án đã đồng ý làm sau):** chưa có VietQR (F08), gửi Zalo (F10), chụp ảnh đọc số (MVP-2), kiểm đồ đạc và cam kết (F03). Form nhận người nằm trong thẻ phòng, chưa phải trang riêng; chưa có thời hạn ở và giá phòng; số điện thoại vẫn không bắt buộc. Bảng hóa đơn chưa có ô chọn từng dòng. Màn chỉ số: chưa có tab "Ảnh người thuê gửi" và nhắc qua Zalo (MVP-2), chưa có chip "cần duyệt"; chip đếm theo nhóm (phòng hoặc "Dùng chung").
 
 **Còn mở:** đồng hồ dùng chung vẫn chia theo số của cả tháng, kể cả tháng người thuê mới vào.

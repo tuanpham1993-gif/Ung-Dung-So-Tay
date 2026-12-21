@@ -9,10 +9,12 @@ from sqlalchemy.exc import IntegrityError
 
 from app.core.errors import AppError
 from app.models import (
+    BillingPeriod,
     Building,
     FeePriceHistory,
     Floor,
     Household,
+    Invoice,
     Membership,
     MeterRoom,
     Room,
@@ -28,6 +30,28 @@ class HouseholdsRepository(BaseRepository):
     # --- hộ ---
     def get_household(self, household_id: int) -> Household | None:
         return self.db.get(Household, household_id)
+
+    def get_household_for_update(self, household_id: int) -> Household | None:
+        """Khóa dòng hộ: hai người đổi hay xác nhận ngày chốt cùng lúc phải xếp hàng (BR-27)."""
+        return self.db.scalar(select(Household).where(Household.id == household_id).with_for_update())
+
+    def has_sent_invoice_in_month(self, hid: int, year: int, month: int) -> bool:
+        """Tháng này đã có hóa đơn nào gửi đi (đã gửi, trả một phần, đã thu) chưa."""
+        return (
+            self.db.scalar(
+                select(Invoice.id)
+                .join(BillingPeriod, BillingPeriod.id == Invoice.period_id)
+                .where(
+                    Invoice.household_id == hid,
+                    BillingPeriod.household_id == hid,
+                    BillingPeriod.year == year,
+                    BillingPeriod.month == month,
+                    Invoice.status.in_(("sent", "partially_paid", "paid")),
+                )
+                .limit(1)
+            )
+            is not None
+        )
 
     # --- dãy ---
     def list_buildings(self, hid: int) -> list[Building]:
