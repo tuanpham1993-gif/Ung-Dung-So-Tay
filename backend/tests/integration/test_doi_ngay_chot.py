@@ -156,3 +156,16 @@ def test_chon_lai_dung_ngay_dang_dung_thi_bo_de_nghi_va_ghi_nhat_ky(pg_client, s
     with session_factory() as db:
         actions = list(db.scalars(select(AuditLog.action).where(AuditLog.household_id == hid)))
     assert "request_closing_day" in actions and "cancel_closing_day" in actions
+
+
+def test_ky_chi_co_hoa_don_nhap_hoac_da_huy_thi_van_doi_ngay_chot_ngay(pg_client, session_factory, today):
+    h, *_ = setup(pg_client, session_factory)
+    enter_readings(pg_client, h)
+    invoices = pg_client.post(f"{NOV}/invoices/generate", headers=h).json()["invoices"]
+    assert invoices and all(i["status"] == "draft" for i in invoices)
+    body = pg_client.patch(H, headers=h, json={"closing_day": 10}).json()  # chỉ có nháp
+    assert (body["closing_day"], body["pending_closing_day"]) == (10, None)
+    for inv in invoices:  # hủy hết nháp rồi đổi tiếp: vẫn đổi ngay
+        assert pg_client.post(f"{B}/invoices/{inv['id']}/cancel", headers=h).status_code == 200
+    body = pg_client.patch(H, headers=h, json={"closing_day": 12}).json()
+    assert (body["closing_day"], body["pending_closing_day"]) == (12, None)

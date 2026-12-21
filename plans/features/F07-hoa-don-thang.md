@@ -48,9 +48,11 @@ Dùng từ tính năng khác: `tenancy_service.get_active_tenancy`, `get_tenancy
 - [x] Hóa đơn điện lực 1.000.000đ cho 400 số: đơn giá bình quân 2.500đ; phòng dùng 92 số ra 230.000đ
 - [x] Phòng có 1 xe tay ga và 1 xe số tính đúng theo giá từng loại do hộ đặt
 - [x] Hóa đơn điện lực 1.000.000đ, tổng điện thu từ các phòng 900.000đ: hiển thị chênh lệch 100.000đ
-- [ ] Tạo hóa đơn cho 10 phòng dưới 3 giây (NFR-01)
+- [x] Tạo hóa đơn cho 10 phòng dưới 3 giây (NFR-01): `assert elapsed < 3` trong `test_nghiem_thu_hoa_don_P3_ra_3692000`
 
-## Quy ước và cách làm phần 1–3 (đã duyệt 16/12/2026)
+## Quy ước và cách làm phần 1–3 (đã duyệt 16/12/2026) – ĐÃ THAY THẾ bởi bản 1.1
+
+> Mục này và mục "Chỉnh theo sổ thu tiền thật" bên dưới là quy ước bản 1.0 (kỳ theo ngày chốt, kiểu thu trước/sau `collect_mode`, `line_thousand`). Bản 1.1 bỏ các quy ước đó: kỳ là tháng lịch, tiền phòng luôn thu trước, điện nước thu sau, hóa đơn tổng. Xem mục "Cách làm – chuyển hóa đơn sang bản 1.1" ở cuối file và `docs/THAY-DOI-1.1.md`.
 Chia 3 PR: (1) dữ liệu, chỉ số, hóa đơn điện lực; (2) tính và lập hóa đơn, `create_final_invoice`, F03 phần 2; (3) giao diện.
 
 Quy ước đã chốt với chủ dự án:
