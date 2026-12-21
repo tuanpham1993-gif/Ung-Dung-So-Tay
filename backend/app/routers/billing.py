@@ -28,7 +28,9 @@ from app.schemas.billing import (
     UtilityBillOut,
     UtilityVarianceOut,
 )
+from app.schemas.payment_info import PaymentInfoOut
 from app.services.billing_service import BillingService
+from app.services.payment_info_service import PaymentInfoService
 
 router = APIRouter(prefix="/billing", tags=["billing"])
 P = "/periods/{year}/{month}"
@@ -124,6 +126,22 @@ def get_invoice(invoice_id: int, ctx: HouseholdContext = Depends(require_househo
 @router.post("/invoices/{invoice_id}/send", response_model=InvoiceOut)
 def send_invoice(invoice_id: int, ctx: HouseholdContext = Depends(require_can_edit), svc=Depends(get_service)):
     return svc.send(ctx.household_id, ctx.user.id, invoice_id, today_vn())
+
+
+@router.get("/invoices/{invoice_id}/payment-info", response_model=PaymentInfoOut)
+def payment_info(
+    invoice_id: int, ctx: HouseholdContext = Depends(require_household_member), db: Session = Depends(get_db)
+):
+    """Mã chuyển khoản, VietQR theo số còn nợ và đường dẫn xem của hóa đơn đã gửi (FR-ROOM-05, BR-05)."""
+    return PaymentInfoService(BillingRepository(db)).payment_info(ctx.household_id, invoice_id)
+
+
+@router.post("/invoices/{invoice_id}/transfer-code", response_model=PaymentInfoOut)
+def assign_transfer_code(
+    invoice_id: int, ctx: HouseholdContext = Depends(require_can_edit), db: Session = Depends(get_db)
+):
+    """Cấp mã chuyển khoản cho hóa đơn gửi từ trước khi có mã (idempotent)."""
+    return PaymentInfoService(BillingRepository(db)).assign_code(ctx.household_id, invoice_id)
 
 
 @router.post("/invoices/{invoice_id}/send-rent-only", response_model=InvoiceOut)

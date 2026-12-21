@@ -31,6 +31,7 @@ from app.schemas.billing import (
 )
 from app.services import billing_calculator as calc
 from app.services import invoice_builder as ib
+from app.services.payment_info_service import ensure_transfer_code
 from app.services.pricing import FeeScope, PriceRow, RoomRef, fee_applies, resolve_unit_price
 
 
@@ -982,6 +983,7 @@ class BillingService:
         inv.sent_at = now
         if inv.public_token is None:
             inv.public_token = secrets.token_urlsafe(32)
+        ensure_transfer_code(self.repo, hid, inv)  # BR-05: mã chuyển khoản cấp một lần lúc gửi
         if inv.kind == "final":
             self._cancel_drafts_before_final(hid, user_id, inv)
         if inv.due_date is None:

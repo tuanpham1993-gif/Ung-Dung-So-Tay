@@ -1,17 +1,23 @@
 "use client";
 
-// Danh sách phòng theo lầu và trạng thái; bấm một phòng để nhận người thuê hoặc sửa thông tin (FR-ROOM-01, 02).
-import { useCallback, useEffect, useState } from "react";
+// Phòng và người thuê (FR-ROOM-01, 02, ảnh 02-Phong): bảng phòng bên trái, khung chi tiết bên phải.
+// Điện thoại: bảng cuộn ngang, khung chi tiết nằm dưới bảng. Chọn một phòng để nhận người, sửa thông tin hoặc trả phòng.
+import Link from "next/link";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-import { ApiError } from "@/lib/api";
 import {
+  currentPeriodStart,
+  getResolvedPrices,
   getStructure,
+  listFees,
   listVehicleTypes,
   ROOM_TYPE_LABELS,
   type Room,
   type Structure,
   type VehicleType,
 } from "@/features/setup/api";
+import { ApiError } from "@/lib/api";
+import { formatVnd } from "@/lib/money";
 
 import { listTenancies, type Tenancy } from "../api";
 import styles from "../styles/Tenancy.module.css";
@@ -20,16 +26,41 @@ import { MoveInReadings } from "./MoveInReadings";
 import { MoveOutPanel } from "./MoveOutPanel";
 import { TenantEditor } from "./TenantEditor";
 
+type Filter = "all" | "renting" | "family" | "leaving" | "empty";
+type Status = { key: "renting" | "leaving" | "family" | "empty" | "other"; label: string };
+
+const vnDate = (iso: string) => iso.split("-").reverse().join("/");
+
+/** Số tháng tròn từ ngày vào ở đến hôm nay (tháng lịch từ ngày vào, BR-20). */
+function monthsSince(startIso: string, now = new Date()): number {
+  const [y, m, d] = startIso.split("-").map(Number);
+  const months = (now.getFullYear() - y) * 12 + (now.getMonth() + 1 - m);
+  return Math.max(0, now.getDate() < d ? months - 1 : months);
+}
+
+function statusOf(room: Room, tenancy: Tenancy | undefined): Status {
+  if (room.type === "family") return { key: "family", label: "Người nhà" };
+  if (room.type !== "rental") return { key: "other", label: ROOM_TYPE_LABELS[room.type] };
+  if (!tenancy) return { key: "empty", label: "Phòng trống" };
+  if (tenancy.notice_date) return { key: "leaving", label: `Báo trả ${vnDate(tenancy.notice_date).slice(0, 5)}` };
+  return { key: "renting", label: "Đang thuê" };
+}
+
 export function RoomList() {
   const [structure, setStructure] = useState<Structure | null>(null);
   const [tenancies, setTenancies] = useState<Tenancy[]>([]);
   const [types, setTypes] = useState<VehicleType[]>([]);
-  const [open, setOpen] = useState<number | null>(null);
+  const [rents, setRents] = useState<Record<number, number>>({});
+  const [selected, setSelected] = useState<number | null>(null);
+  const [filter, setFilter] = useState<Filter>("all");
+  const [query, setQuery] = useState("");
   const [error, setError] = useState("");
-  const [meterWarning, setMeterWarning] = useState<{ tenancyId: number; text: string; typed: Record<number, string> } | null>(
-    null,
-  );
-  const [pickedFloor, setPickedFloor] = useState<string | null>(null);
+  const [meterWarning, setMeterWarning] = useState<{
+    tenancyId: number;
+    text: string;
+    typed: Record<number, string>;
+  } | null>(null);
+  const panelRef = useRef<HTMLElement>(null);
 
   const load = useCallback(async () => {
     try {
@@ -40,6 +71,16 @@ export function RoomList() {
     } catch (err) {
       setError(err instanceof ApiError ? err.message : "Không tải được danh sách phòng");
     }
+    // Giá phòng chỉ để hiện thêm; không đọc được thì bỏ trống cột, không báo lỗi cả trang.
+    try {
+      const rent = (await listFees()).find((fee) => fee.is_rent);
+      if (rent) {
+        const rows = await getResolvedPrices(rent.id, currentPeriodStart());
+        setRents(Object.fromEntries(rows.filter((r) => r.unit_price !== null).map((r) => [r.room_id, r.unit_price!])));
+      }
+    } catch {
+      setRents({});
+    }
   }, []);
   useEffect(() => {
     // eslint-disable-next-line react-hooks/set-state-in-effect
@@ -47,10 +88,24 @@ export function RoomList() {
   }, [load]);
 
   const replaceTenancy = (t: Tenancy) => setTenancies((list) => [...list.filter((x) => x.id !== t.id), t]);
-  const removeTenancy = (t: Tenancy) => {
-    setTenancies((list) => list.filter((x) => x.id !== t.id));
-    setOpen(null);
-  };
+  const removeTenancy = (t: Tenancy) => setTenancies((list) => list.filter((x) => x.id !== t.id));
+
+  const byRoom = useMemo(() => new Map(tenancies.map((t) => [t.room_id, t])), [tenancies]);
+  const rows = useMemo(() => {
+    if (!structure) return [];
+    const floorName = new Map(structure.floors.map((f) => [f.id, f.name]));
+    const floorOrder = new Map(structure.floors.map((f, i) => [f.id, i]));
+    return [...structure.rooms]
+      .sort(
+        (a, b) =>
+          (floorOrder.get(a.floor_id ?? -1) ?? 999) - (floorOrder.get(b.floor_id ?? -1) ?? 999) ||
+          a.code.localeCompare(b.code, "vi", { numeric: true }),
+      )
+      .map((room) => {
+        const tenancy = byRoom.get(room.id);
+        return { room, tenancy, status: statusOf(room, tenancy), floor: floorName.get(room.floor_id ?? -1) ?? "" };
+      });
+  }, [structure, byRoom]);
 
   if (error) {
     return (
@@ -64,105 +119,227 @@ export function RoomList() {
     return <p className="text-muted">Chưa có phòng nào. Hãy thiết lập nhà trước.</p>;
   }
 
-  const byRoom = new Map(tenancies.map((t) => [t.room_id, t]));
-  const groups: { title: string; rooms: Room[] }[] = [];
-  for (const floor of structure.floors) {
-    const rooms = structure.rooms.filter((r) => r.floor_id === floor.id);
-    if (rooms.length) groups.push({ title: floor.name, rooms });
-  }
-  const loose = structure.rooms.filter(
-    (r) => r.floor_id === null || !structure.floors.some((f) => f.id === r.floor_id),
-  );
-  if (loose.length)
-    groups.push({
-      title: groups.length ? "Các phòng khác" : "Các phòng",
-      rooms: loose,
-    });
+  const count = (f: Filter) =>
+    rows.filter((r) =>
+      f === "all"
+        ? true
+        : f === "renting"
+          ? r.tenancy !== undefined
+          : f === "family"
+            ? r.status.key === "family"
+            : f === "leaving"
+              ? r.status.key === "leaving"
+              : r.status.key === "empty",
+    ).length;
+  const q = query.trim().toLowerCase();
+  const shown = rows.filter((r) => {
+    const inFilter =
+      filter === "all" ||
+      (filter === "renting" && r.tenancy !== undefined) ||
+      (filter === "family" && r.status.key === "family") ||
+      (filter === "leaving" && r.status.key === "leaving") ||
+      (filter === "empty" && r.status.key === "empty");
+    const text = `${r.room.code} ${r.tenancy?.display_name ?? ""} ${r.tenancy?.phone ?? ""}`.toLowerCase();
+    return inFilter && (q === "" || text.includes(q));
+  });
+  const current = rows.find((r) => r.room.id === selected) ?? null;
+  const filters: { key: Filter; label: string }[] = [
+    { key: "all", label: "Tất cả" },
+    { key: "renting", label: "Đang thuê" },
+    { key: "family", label: "Người nhà" },
+    { key: "leaving", label: "Sắp trả phòng" },
+    { key: "empty", label: "Phòng trống" },
+  ];
 
-  // Chọn lầu trước rồi mới hiện phòng của lầu đó, để danh sách không quá dài.
-  const current = groups.find((g) => g.title === pickedFloor) ?? groups[0];
-  const shown = groups.length > 1 ? [current] : groups;
+  function choose(id: number) {
+    setSelected(id);
+    // Điện thoại: khung chi tiết nằm dưới bảng, cuộn tới cho thấy.
+    requestAnimationFrame(() => panelRef.current?.scrollIntoView({ block: "nearest", behavior: "smooth" }));
+  }
 
   return (
     <div className="stack">
-      {groups.length > 1 && (
-        <div className={styles.floorTabs} role="group" aria-label="Chọn lầu">
-          {groups.map((g) => (
+      <p className="text-muted">
+        {rows.length} phòng · {count("renting")} đang có người · {count("empty")} phòng trống
+      </p>
+      <div className={styles.toolbar}>
+        <div className={styles.chips} role="group" aria-label="Lọc phòng">
+          {filters.map((f) => (
             <button
-              key={g.title}
+              key={f.key}
               type="button"
-              aria-pressed={g.title === current.title}
-              className={`btn ${g.title === current.title ? "btn-primary" : styles.secondary}`}
-              onClick={() => {
-                setPickedFloor(g.title);
-                setOpen(null);
-              }}
+              aria-pressed={filter === f.key}
+              className={`${styles.chip} ${filter === f.key ? styles.chipOn : ""}`}
+              onClick={() => setFilter(f.key)}
             >
-              {g.title} ({g.rooms.length} phòng)
+              {f.label} {count(f.key)}
             </button>
           ))}
         </div>
-      )}
-      {shown.map((g) => (
-        <section key={g.title} className={styles.floor}>
-          <h2 className={styles.floorTitle}>{g.title}</h2>
-          {g.rooms.map((room) => {
-            const tenancy = byRoom.get(room.id);
-            const rentable = room.type === "rental";
-            return (
-              <div key={room.id} className={styles.room}>
-                <div className={styles.roomHead}>
-                  <div>
-                    <p className={styles.roomCode}>Phòng {room.code}</p>
-                    <p className="text-muted">{tenancy ? tenancy.display_name : ROOM_TYPE_LABELS[room.type]}</p>
+        <label className={styles.search}>
+          <span className={styles.srOnly}>Tìm phòng, số điện thoại, tên</span>
+          <input
+            className="input"
+            type="search"
+            placeholder="Tìm phòng, số điện thoại, tên"
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+          />
+        </label>
+      </div>
+      <p className="text-muted">
+        Hiện {shown.length} / {rows.length} phòng
+      </p>
+
+      <div className={styles.columns}>
+        <div className={styles.tableWrap}>
+          <table className={styles.table}>
+            <thead>
+              <tr>
+                <th scope="col">Phòng</th>
+                <th scope="col">Người thuê</th>
+                <th scope="col">Điện thoại</th>
+                <th scope="col" className={styles.money}>
+                  Giá phòng
+                </th>
+                <th scope="col">Tình trạng</th>
+                <th scope="col">Thao tác</th>
+              </tr>
+            </thead>
+            <tbody>
+              {shown.map(({ room, tenancy, status, floor }) => (
+                <tr
+                  key={room.id}
+                  className={room.id === selected ? styles.rowOn : undefined}
+                  onClick={() => choose(room.id)}
+                >
+                  <th scope="row">
+                    <span className={styles.roomLink}>{room.code}</span>
+                    {floor && <span className={styles.sub}>{floor}</span>}
+                  </th>
+                  <td className={styles.strongCell}>{tenancy?.display_name ?? "—"}</td>
+                  <td>{tenancy?.phone ?? "—"}</td>
+                  <td className={styles.money}>{rents[room.id] !== undefined ? formatVnd(rents[room.id]) : "—"}</td>
+                  <td>
+                    <span className={`${styles.pill} ${styles[status.key]}`}>{status.label}</span>
+                  </td>
+                  <td>
+                    {(tenancy || status.key === "empty") && (
+                      <button
+                        type="button"
+                        className={`btn ${tenancy ? styles.secondary : "btn-primary"}`}
+                        aria-pressed={room.id === selected}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          choose(room.id);
+                        }}
+                      >
+                        {tenancy ? "Xem và sửa" : "Nhận người"}
+                      </button>
+                    )}
+                  </td>
+                </tr>
+              ))}
+              {shown.length === 0 && (
+                <tr>
+                  <td colSpan={6} className="text-muted">
+                    Không có phòng nào khớp.
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+
+        <aside className={styles.detail} ref={panelRef} aria-label="Chi tiết phòng">
+          {!current && <p className="text-muted">Chọn một phòng ở bảng để nhận người, sửa thông tin hoặc trả phòng.</p>}
+          {current && (
+            <div className={styles.room}>
+              <div className={styles.roomHead}>
+                <h2 className={styles.roomCode}>Phòng {current.room.code}</h2>
+                <span className={`${styles.pill} ${styles[current.status.key]}`}>{current.status.label}</span>
+              </div>
+
+              {current.tenancy ? (
+                <>
+                  <div className={styles.facts}>
+                    <p>
+                      <span>Người thuê</span>
+                      <strong>
+                        {current.tenancy.display_name}
+                        {current.tenancy.phone ? ` · ${current.tenancy.phone}` : ""}
+                      </strong>
+                    </p>
+                    <p>
+                      <span>Số người ở</span>
+                      <strong>{current.tenancy.people_count}</strong>
+                    </p>
+                    <p>
+                      <span>Vào ở từ</span>
+                      <strong>{vnDate(current.tenancy.start_date)}</strong>
+                    </p>
+                    <p>
+                      <span>Đã ở</span>
+                      <strong>{monthsSince(current.tenancy.start_date)} tháng</strong>
+                    </p>
+                    <p>
+                      <span>Tiền cọc</span>
+                      <strong>{formatVnd(current.tenancy.deposit)}</strong>
+                    </p>
+                    {rents[current.room.id] !== undefined && (
+                      <p>
+                        <span>Giá phòng</span>
+                        <strong>{formatVnd(rents[current.room.id])}</strong>
+                      </p>
+                    )}
                   </div>
-                  <span className={`${styles.badge} ${tenancy || !rentable ? "" : styles.badgeFree}`}>
-                    {tenancy ? "Đang thuê" : rentable ? "Trống" : ROOM_TYPE_LABELS[room.type]}
-                  </span>
-                </div>
-                {rentable && (
-                  <button
-                    type="button"
-                    className={`btn ${tenancy ? styles.secondary : "btn-primary"}`}
-                    aria-expanded={open === room.id}
-                    onClick={() => setOpen(open === room.id ? null : room.id)}
-                  >
-                    {open === room.id ? "Đóng" : tenancy ? "Xem và sửa" : "Nhận người thuê"}
-                  </button>
-                )}
-                {open === room.id && rentable && !tenancy && (
-                  <CheckInForm
-                    room={room}
+                  <Link href="/chu-nha/hoa-don" className="btn">
+                    Xem hóa đơn
+                  </Link>
+                  <MoveInReadings
+                    key={`so-${current.tenancy.id}`}
+                    tenancyId={current.tenancy.id}
+                    startDate={current.tenancy.start_date}
+                    failed={meterWarning?.tenancyId === current.tenancy.id ? meterWarning : undefined}
+                  />
+                  <TenantEditor
+                    key={current.tenancy.id}
+                    tenancy={current.tenancy}
                     types={types}
-                    onDone={async (t, failed) => {
-                      // Giữ phòng đang mở để thấy (và sửa được) số đồng hồ lúc nhận.
-                      replaceTenancy(t);
-                      setMeterWarning(failed ? { tenancyId: t.id, ...failed } : null);
+                    onChanged={replaceTenancy}
+                  />
+                  <MoveOutPanel
+                    key={`tra-${current.tenancy.id}`}
+                    tenancy={current.tenancy}
+                    onNoticed={replaceTenancy}
+                    onMovedOut={(t) => {
+                      removeTenancy(t);
+                      setSelected(null);
                     }}
                   />
-                )}
-                {open === room.id && tenancy && (
-                  <>
-                    <MoveInReadings
-                      key={`so-${tenancy.id}`}
-                      tenancyId={tenancy.id}
-                      startDate={tenancy.start_date}
-                      failed={meterWarning?.tenancyId === tenancy.id ? meterWarning : undefined}
-                    />
-                    <TenantEditor key={tenancy.id} tenancy={tenancy} types={types} onChanged={replaceTenancy} />
-                    <MoveOutPanel
-                      key={`tra-${tenancy.id}`}
-                      tenancy={tenancy}
-                      onNoticed={replaceTenancy}
-                      onMovedOut={removeTenancy}
-                    />
-                  </>
-                )}
-              </div>
-            );
-          })}
-        </section>
-      ))}
+                </>
+              ) : current.status.key === "empty" ? (
+                <CheckInForm
+                  key={`vao-${current.room.id}`}
+                  room={current.room}
+                  types={types}
+                  onDone={async (t, failed) => {
+                    // Giữ phòng đang chọn để thấy (và sửa được) số đồng hồ lúc nhận.
+                    replaceTenancy(t);
+                    setMeterWarning(failed ? { tenancyId: t.id, ...failed } : null);
+                  }}
+                />
+              ) : (
+                <p className="text-muted">
+                  {current.status.key === "family"
+                    ? "Phòng người nhà: không thu tiền phòng, không có người thuê."
+                    : "Phòng này không cho thuê."}
+                </p>
+              )}
+            </div>
+          )}
+        </aside>
+      </div>
     </div>
   );
 }

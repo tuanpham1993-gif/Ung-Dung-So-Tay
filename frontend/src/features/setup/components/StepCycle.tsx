@@ -1,7 +1,7 @@
 "use client";
 
 // Bước 5: chu kỳ thu tiền và điều kiện hoàn cọc, rồi xem trước một hóa đơn mẫu và hoàn tất. FR-SET-01, FR-SET-07.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { DayField } from "@/components/DayField";
 import { FieldLabel } from "@/components/FieldLabel";
@@ -10,6 +10,7 @@ import { formatVnd } from "@/lib/money";
 
 import {
   completeSetup,
+  listBanks,
   previewInvoice,
   updateHousehold,
   type Household,
@@ -54,6 +55,12 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
   const [preview, setPreview] = useState<Preview | null>(null);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [banks, setBanks] = useState<{ code: string; name: string }[]>([]);
+  useEffect(() => {
+    listBanks()
+      .then(setBanks)
+      .catch(() => setBanks([])); // không tải được danh sách: vẫn lưu được các ô khác
+  }, []);
 
   const set = (key: keyof typeof form, value: string) => setForm({ ...form, [key]: value });
 
@@ -206,12 +213,33 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
 
       <div className={styles.group}>
         <p className={styles.groupTitle}>Tài khoản nhận tiền phòng (tùy chọn)</p>
-        {(["bank_code", "bank_account_no", "bank_account_name"] as const).map((k) => (
+        <div className="field">
+          <label className="field-label">
+            <FieldLabel optional>Ngân hàng</FieldLabel>
+            <select
+              className="input"
+              style={{ display: "block", width: "100%" }}
+              value={banks.some((b) => b.code === form.bank_code) ? form.bank_code : ""}
+              onChange={(e) => set("bank_code", e.target.value)}
+            >
+              <option value="">Chọn ngân hàng</option>
+              {banks.map((b) => (
+                <option key={b.code} value={b.code}>
+                  {b.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          {form.bank_code && banks.length > 0 && !banks.some((b) => b.code === form.bank_code) && (
+            <p className="field-hint">
+              Đã lưu “{form.bank_code}” từ trước nhưng chưa khớp danh sách; hãy chọn lại để có mã QR chuyển khoản.
+            </p>
+          )}
+        </div>
+        {(["bank_account_no", "bank_account_name"] as const).map((k) => (
           <div className="field" key={k}>
             <label className="field-label">
-              <FieldLabel optional>
-                {{ bank_code: "Ngân hàng", bank_account_no: "Số tài khoản", bank_account_name: "Tên chủ tài khoản" }[k]}
-              </FieldLabel>
+              <FieldLabel optional>{{ bank_account_no: "Số tài khoản", bank_account_name: "Tên chủ tài khoản" }[k]}</FieldLabel>
               <input
                 className="input"
                 style={{ display: "block", width: "100%" }}
