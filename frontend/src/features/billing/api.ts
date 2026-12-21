@@ -97,6 +97,47 @@ export const saveMoveInReadings = (tenancyId: number, readings: { meter_id: numb
 export const addAdjustment = (id: number, data: { label: string; amount: number; note: string }) =>
   api<Invoice>(`/billing/invoices/${id}/adjustments`, json("POST", data));
 
+// --- thanh toán của hóa đơn: mã chuyển khoản, VietQR, trang xem công khai (F08 FR-ROOM-05, BR-05, BR-30) ---
+export type BankAccount = { bank_name: string; account_no: string; account_name: string | null };
+export type QrMissing = "no_bank" | "no_amount" | "not_sent" | "no_code";
+export type PaymentInfo = {
+  transfer_code: string | null;
+  amount_due: number;
+  bank: BankAccount | null;
+  qr_svg: string | null;
+  qr_missing: QrMissing | null;
+  public_path: string | null;
+};
+export type PublicInvoice = {
+  room_code: string;
+  tenant_name: string;
+  kind: Invoice["kind"];
+  status: Invoice["status"];
+  display_status: Invoice["display_status"];
+  due_date: string | null;
+  lines: {
+    label: string;
+    quantity: number;
+    unit_price: number;
+    days: number | null;
+    period_days: number | null;
+    amount: number;
+    detail: Record<string, unknown> | null;
+  }[];
+  rounding_adjustment: number;
+  total: number;
+  paid_amount: number;
+  amount_due: number;
+  transfer_code: string | null;
+  bank: BankAccount | null;
+  qr_svg: string | null;
+  qr_missing: QrMissing | null;
+};
+export const getPaymentInfo = (invoiceId: number) => api<PaymentInfo>(`/billing/invoices/${invoiceId}/payment-info`);
+export const assignTransferCode = (invoiceId: number) =>
+  api<PaymentInfo>(`/billing/invoices/${invoiceId}/transfer-code`, { method: "POST" });
+export const getPublicInvoice = (token: string) => api<PublicInvoice>(`/public/invoices/${encodeURIComponent(token)}`);
+
 export const STATUS_LABELS: Record<Invoice["display_status"], string> = {
   draft: "Nháp",
   sent: "Đã gửi, chờ thu",
