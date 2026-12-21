@@ -21,7 +21,7 @@ Người làm tính năng tự tick trong PR của mình.
 - [ ] Migration: bank_transactions (chống trùng giao dịch webhook)
 
 ### Backend
-- [ ] FR-ROOM-05 sinh VietQR đúng số tiền và nội dung; `get_invoice_for_qr`
+- [x] FR-ROOM-05 sinh VietQR đúng số tiền còn nợ và nội dung (`GET /billing/invoices/{id}/payment-info`), mã chuyển khoản cấp lúc gửi (BR-05), trang xem công khai `/hoa-don/[token]` (BR-30), chọn ngân hàng ở thiết lập
 - [x] FR-ROOM-06 nút Đã thu (tiền mặt hoặc chuyển khoản tự xác nhận), thu một phần, hủy lần thu có lý do, trả lại cho hóa đơn âm
 - [ ] FR-ROOM-07 webhook: xác thực chữ ký (NFR-04), khớp theo nội dung (BR-05), chống trùng
 - [x] `payments_service.record` / `void`: tính lại `paid_amount` và trạng thái từ các lần thu còn hiệu lực (thay cho `apply_payment`)
@@ -30,7 +30,7 @@ Người làm tính năng tự tick trong PR của mình.
 
 ### Frontend
 - [x] Màn thu tiền /chu-nha/thanh-toan: theo lầu, tên người thuê làm tiêu đề, nút Đã thu, lịch sử thu
-- [ ] Hiện mã VietQR trên màn thu tiền
+- [ ] Hiện mã VietQR trên màn thu tiền (đã hiện ở chi tiết hóa đơn trang Hóa đơn; màn Thu tiền chưa)
 
 ### Test
 - [x] Test thu đủ, thu thiếu, thu quá, bấm 2 lần, hóa đơn nháp, hủy, trả lại, quyền người nhà và hộ khác

@@ -160,6 +160,7 @@ const post = <T>(path: string, body: unknown) => api<T>(path, { method: "POST", 
 const patch = <T>(path: string, body: unknown) => api<T>(path, { method: "PATCH", body: JSON.stringify(body) });
 const put = <T>(path: string, body: unknown) => api<T>(path, { method: "PUT", body: JSON.stringify(body) });
 
+export const listBanks = () => api<{ code: string; name: string }[]>("/setup/banks");
 export const getHousehold = () => api<Household>(BASE);
 export const updateHousehold = (data: HouseholdPatch) => patch<Household>(BASE, data);
 export const confirmClosingDay = () => post<Household>(`${BASE}/closing-day/confirm`, {});

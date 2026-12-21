@@ -11,7 +11,9 @@ from app.core.database import get_db
 from app.repositories.fees_repository import FeesRepository
 from app.repositories.households_repository import HouseholdsRepository
 from app.repositories.meters_repository import MetersRepository
+from app.schemas.payment_info import BankOut
 from app.schemas.setup import PresetsOut, PreviewIn, PreviewOut
+from app.services.bank_catalog import BANKS
 from app.services.setup_service import SetupService, get_presets
 
 router = APIRouter(prefix="/setup", tags=["setup"])
@@ -24,6 +26,12 @@ def get_service(db: Session = Depends(get_db)) -> SetupService:
 @router.get("/presets", response_model=PresetsOut)
 def presets(_: HouseholdContext = Depends(require_household_member)):
     return get_presets()
+
+
+@router.get("/banks", response_model=list[BankOut])
+def banks(_: HouseholdContext = Depends(require_household_member)):
+    """Ngân hàng chọn khi cài tài khoản nhận tiền (mã VietQR cần mã số ngân hàng)."""
+    return [BankOut(code=b.code, name=b.name) for b in BANKS]
 
 
 @router.post("/preview-invoice", response_model=PreviewOut)
