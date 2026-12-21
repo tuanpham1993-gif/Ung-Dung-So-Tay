@@ -116,63 +116,101 @@ export function SetupWizard() {
           </Link>
         </p>
       )}
-      <nav aria-label="Các bước thiết lập" className="stack" style={{ gap: "0.5rem" }}>
-        <div className={reg.progress}>
-          {STEP_NAMES.map((name, i) => (
-            <span key={name} className={i <= step ? reg.on : ""} />
-          ))}
+      <div className={styles.wizard}>
+        <nav aria-label="Các bước thiết lập" className={styles.sideSteps}>
+          <ol className={styles.sideList}>
+            {STEP_NAMES.map((name, i) => {
+              // Chưa thiết lập xong: chỉ quay lại bước đã qua. Đã xong: xem và sửa bước nào cũng được.
+              const reachable = data.household.setup_completed || i <= step;
+              return (
+                <li key={name}>
+                  <button
+                    type="button"
+                    disabled={!reachable}
+                    aria-current={i === step ? "step" : undefined}
+                    className={`${styles.sideItem} ${i === step ? styles.sideOn : ""}`}
+                    onClick={() => setStep(i)}
+                  >
+                    <span className={`${styles.sideMark} ${i < step ? styles.sideDone : ""}`} aria-hidden="true">
+                      {i < step ? "✓" : i + 1}
+                    </span>
+                    {name}
+                  </button>
+                </li>
+              );
+            })}
+          </ol>
+        </nav>
+        <div className={styles.content}>
+          <nav
+            aria-label="Các bước thiết lập (điện thoại)"
+            className={`stack ${styles.topSteps}`}
+            style={{ gap: "0.5rem" }}
+          >
+            <div className={reg.progress}>
+              {STEP_NAMES.map((name, i) => (
+                <span key={name} className={i <= step ? reg.on : ""} />
+              ))}
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <p className={reg.stepLabel} aria-current="step">
+                Bước {step + 1}/{STEP_NAMES.length} · {STEP_NAMES[step]}
+              </p>
+              {step > 0 ? (
+                <button type="button" className="brand-label min-h-11" onClick={() => setStep(step - 1)}>
+                  Quay lại bước {step}
+                </button>
+              ) : null}
+            </div>
+          </nav>
+          {step === 0 && <StepOwnerProfile household={data.household} onDone={advance} />}
+          {step === 1 && <StepHouseKind household={data.household} locked={hasRooms} onDone={advance} />}
+          {step === 2 && hasRooms && houseType && (
+            <StepStructure
+              houseType={houseType}
+              structure={data.structure}
+              onSaved={reload}
+              onBack={back}
+              onNext={next}
+            />
+          )}
+          {step === 2 && !hasRooms && data.household.house_kind && (
+            <StepBuild kind={data.household.house_kind} onDone={advance} />
+          )}
+          {step === 3 && (
+            <StepFees
+              presets={data.presets.fees}
+              vehiclePresets={data.presets.vehicle_types}
+              fees={data.fees}
+              vehicles={data.vehicles}
+              rooms={data.structure.rooms}
+              onSaved={reload}
+              onBack={back}
+              onNext={next}
+            />
+          )}
+          {step === 4 && (
+            <StepMeters
+              household={data.household}
+              rooms={data.structure.rooms}
+              fees={data.fees}
+              meters={data.meters}
+              onSaved={reload}
+              onBack={back}
+              onNext={next}
+            />
+          )}
+          {step === 5 && (
+            <StepCycle
+              household={data.household}
+              rooms={data.structure.rooms}
+              vehicles={data.vehicles}
+              onBack={back}
+              onDone={() => router.replace("/chu-nha")}
+            />
+          )}
         </div>
-        <div className="flex items-center justify-between gap-2">
-          <p className={reg.stepLabel} aria-current="step">
-            Bước {step + 1}/{STEP_NAMES.length} · {STEP_NAMES[step]}
-          </p>
-          {step > 0 ? (
-            <button type="button" className="brand-label min-h-11" onClick={() => setStep(step - 1)}>
-              Quay lại bước {step}
-            </button>
-          ) : null}
-        </div>
-      </nav>
-      {step === 0 && <StepOwnerProfile household={data.household} onDone={advance} />}
-      {step === 1 && <StepHouseKind household={data.household} locked={hasRooms} onDone={advance} />}
-      {step === 2 && hasRooms && houseType && (
-        <StepStructure houseType={houseType} structure={data.structure} onSaved={reload} onBack={back} onNext={next} />
-      )}
-      {step === 2 && !hasRooms && data.household.house_kind && (
-        <StepBuild kind={data.household.house_kind} onDone={advance} />
-      )}
-      {step === 3 && (
-        <StepFees
-          presets={data.presets.fees}
-          vehiclePresets={data.presets.vehicle_types}
-          fees={data.fees}
-          vehicles={data.vehicles}
-          rooms={data.structure.rooms}
-          onSaved={reload}
-          onBack={back}
-          onNext={next}
-        />
-      )}
-      {step === 4 && (
-        <StepMeters
-          household={data.household}
-          rooms={data.structure.rooms}
-          fees={data.fees}
-          meters={data.meters}
-          onSaved={reload}
-          onBack={back}
-          onNext={next}
-        />
-      )}
-      {step === 5 && (
-        <StepCycle
-          household={data.household}
-          rooms={data.structure.rooms}
-          vehicles={data.vehicles}
-          onBack={back}
-          onDone={() => router.replace("/chu-nha")}
-        />
-      )}
+      </div>
     </div>
   );
 }

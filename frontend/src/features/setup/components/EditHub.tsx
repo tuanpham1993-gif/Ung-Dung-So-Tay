@@ -38,29 +38,33 @@ export function EditHub() {
   return (
     <div className="stack">
       <h1 className="page-title">Sửa phí, đồng hồ, loại xe</h1>
-      <div className={styles.tabs} role="tablist">
-        {TABS.map((t) => (
-          <button
-            key={t.key}
-            type="button"
-            role="tab"
-            aria-selected={tab === t.key}
-            className={`${styles.tab} ${tab === t.key ? styles.tabOn : ""}`}
-            onClick={() => setTab(t.key)}
-          >
-            {t.label}
-          </button>
-        ))}
+      <div className={styles.hub}>
+        <div className={styles.tabs} role="tablist" aria-orientation="vertical">
+          {TABS.map((t) => (
+            <button
+              key={t.key}
+              type="button"
+              role="tab"
+              aria-selected={tab === t.key}
+              className={`${styles.tab} ${tab === t.key ? styles.tabOn : ""}`}
+              onClick={() => setTab(t.key)}
+            >
+              {t.label}
+            </button>
+          ))}
+        </div>
+        <div className={styles.hubBody}>
+          {error && (
+            <p role="alert" className="alert-error">
+              {error}
+            </p>
+          )}
+          {rooms === null && !error && <p className="text-muted">Đang tải...</p>}
+          {rooms && tab === "fees" && <FeesEditor rooms={rooms} />}
+          {rooms && tab === "meters" && <MetersEditor rooms={rooms} />}
+          {rooms && tab === "vehicles" && <VehiclesEditor />}
+        </div>
       </div>
-      {error && (
-        <p role="alert" className="alert-error">
-          {error}
-        </p>
-      )}
-      {rooms === null && !error && <p className="text-muted">Đang tải...</p>}
-      {rooms && tab === "fees" && <FeesEditor rooms={rooms} />}
-      {rooms && tab === "meters" && <MetersEditor rooms={rooms} />}
-      {rooms && tab === "vehicles" && <VehiclesEditor />}
     </div>
   );
 }
