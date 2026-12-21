@@ -266,6 +266,12 @@
   width: 1.5rem;
   height: 1.5rem;
 }
+.cardSave {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
 
 /* Khung chuyển khoản và trang xem hóa đơn của người thuê. */
 .paymentCard {
