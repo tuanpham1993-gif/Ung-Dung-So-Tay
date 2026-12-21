@@ -103,3 +103,149 @@
   font-weight: 700;
   color: var(--brand-dark);
 }
+
+/* Màn Phòng và người thuê (ảnh 02-Phong): bảng bên trái, chi tiết bên phải; điện thoại xếp chồng. */
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.chip {
+  min-height: 2.75rem;
+  border: 1px solid var(--brand-border);
+  border-radius: 999px;
+  background: var(--surface);
+  padding: 0 1rem;
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--foreground);
+}
+.chipOn {
+  border-color: var(--foreground);
+  background: var(--foreground);
+  color: var(--surface);
+}
+.search {
+  flex: 1 1 16rem;
+  max-width: 24rem;
+}
+.search :global(.input) {
+  width: 100%;
+}
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+.tableWrap {
+  flex: 999 1 36rem;
+  min-width: 0;
+  overflow-x: auto;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.table {
+  width: 100%;
+  min-width: 40rem;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: 0.5rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+.table thead th {
+  background: var(--background);
+  color: var(--muted);
+  font-size: 1rem;
+}
+.table tbody tr {
+  cursor: pointer;
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.rowOn {
+  background: var(--brand-soft);
+}
+.money {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.roomLink {
+  display: block;
+  font-weight: 800;
+  color: var(--brand-dark);
+  text-decoration: underline;
+}
+.sub {
+  display: block;
+  color: var(--muted);
+  font-size: 1rem;
+  font-weight: 400;
+}
+.strongCell {
+  font-weight: 700;
+}
+.detail {
+  flex: 1 1 22rem;
+  min-width: 0;
+}
+.facts {
+  display: flex;
+  flex-direction: column;
+}
+.facts p {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  border-bottom: 1px solid var(--line);
+  padding: 0.375rem 0;
+}
+.facts span {
+  color: var(--muted);
+}
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.25rem 0.625rem;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.renting {
+  background: var(--status-paid-bg);
+  color: var(--status-paid-text);
+}
+.leaving {
+  background: var(--status-partial-bg);
+  color: var(--status-partial-text);
+}
+.family {
+  background: var(--status-sent-bg);
+  color: var(--status-sent-text);
+}
+.empty,
+.other {
+  background: var(--status-draft-bg);
+  color: var(--status-draft-text);
+}
