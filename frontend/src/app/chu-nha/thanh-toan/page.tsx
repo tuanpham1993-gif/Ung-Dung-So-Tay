@@ -9,7 +9,7 @@ export const instant = false;
 
 export default function ThanhToanPage() {
   return (
-    <main className="container-narrow stack">
+    <main className="container-wide stack">
       <h1 className="page-title">Thu tiền tháng</h1>
       <Suspense>
         <CollectScreen />
