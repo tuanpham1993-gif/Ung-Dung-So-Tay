@@ -92,42 +92,82 @@ export function CollectScreen() {
       )}
       {!data && !error && <p className="text-muted">Đang tải…</p>}
       {data && data.groups.length === 0 && <p className="text-muted">Nhà chưa có phòng.</p>}
-      {data?.groups.map((g) => (
-        <section key={g.name} className="stack" aria-label={g.name}>
-          <h2 className={styles.group}>{g.name}</h2>
-          <ul className={styles.list}>
-            {g.rooms.map((room) =>
-              room.tenants.length === 0 ? (
-                <li key={room.room_id} className={`${styles.row} ${styles.rowMuted}`}>
-                  <span className={styles.who}>
-                    <span className={styles.name}>{room.room_code}</span>
-                    <span className={styles.room}>
-                      {room.room_type === "rental" ? "Chưa có người ở" : ROOM_TYPE_NOTE[room.room_type]}
-                    </span>
-                  </span>
-                </li>
-              ) : (
-                room.tenants.map((t) => (
-                  <TenantRow
-                    key={t.tenancy_id}
-                    roomCode={room.room_code}
-                    tenant={t}
-                    paying={paying === t.tenancy_id}
-                    showHistory={history === t.tenancy_id}
-                    onPay={() => {
-                      setMessage("");
-                      setPaying(paying === t.tenancy_id ? null : t.tenancy_id);
-                    }}
-                    onHistory={() => setHistory(history === t.tenancy_id ? null : t.tenancy_id)}
-                    onDone={done}
-                  />
-                ))
-              ),
-            )}
-          </ul>
-        </section>
-      ))}
+      {data && data.groups.length > 0 && (
+        <div className={styles.columns}>
+          <div className={styles.main}>
+            {data.groups.map((g) => (
+              <section key={g.name} className="stack" aria-label={g.name}>
+                <h2 className={styles.group}>{g.name}</h2>
+                <ul className={styles.list}>
+                  {g.rooms.map((room) =>
+                    room.tenants.length === 0 ? (
+                      <li key={room.room_id} className={`${styles.row} ${styles.rowMuted}`}>
+                        <span className={styles.who}>
+                          <span className={styles.name}>{room.room_code}</span>
+                          <span className={styles.room}>
+                            {room.room_type === "rental" ? "Chưa có người ở" : ROOM_TYPE_NOTE[room.room_type]}
+                          </span>
+                        </span>
+                      </li>
+                    ) : (
+                      room.tenants.map((t) => (
+                        <TenantRow
+                          key={t.tenancy_id}
+                          roomCode={room.room_code}
+                          tenant={t}
+                          paying={paying === t.tenancy_id}
+                          showHistory={history === t.tenancy_id}
+                          onPay={() => {
+                            setMessage("");
+                            setPaying(paying === t.tenancy_id ? null : t.tenancy_id);
+                          }}
+                          onHistory={() => setHistory(history === t.tenancy_id ? null : t.tenancy_id)}
+                          onDone={done}
+                        />
+                      ))
+                    ),
+                  )}
+                </ul>
+              </section>
+            ))}
+          </div>
+          <Debtors data={data} />
+        </div>
+      )}
     </div>
+  );
+}
+
+/** Khung "Còn nợ theo phòng" bên phải (ảnh 08-ThuTien): ai còn nợ bao nhiêu, nợ nhiều nhất lên trên. */
+function Debtors({ data }: { data: Collection }) {
+  const debtors = data.groups
+    .flatMap((g) => g.rooms.flatMap((r) => r.tenants.map((t) => ({ room: r.room_code, tenant: t }))))
+    .filter(({ tenant }) => tenant.owed > 0)
+    .sort((a, b) => b.tenant.owed - a.tenant.owed);
+  return (
+    <aside className={styles.aside} aria-label="Còn nợ theo phòng">
+      <h2 className={styles.asideTitle}>Còn nợ theo phòng</h2>
+      {debtors.length === 0 && <p className="text-muted">Không phòng nào còn nợ.</p>}
+      <ul className={styles.debtList}>
+        {debtors.map(({ room, tenant }) => (
+          <li key={tenant.tenancy_id} className={styles.debtRow}>
+            <span className={styles.who}>
+              <span className={styles.name}>
+                {room} · {tenant.tenant_name}
+              </span>
+              <span className={styles.room}>{TENANT_STATUS[tenant.status].label}</span>
+            </span>
+            <span className={styles.owed}>{formatVnd(tenant.owed)}</span>
+          </li>
+        ))}
+      </ul>
+      {debtors.length > 0 && (
+        <p className={styles.debtTotal}>
+          <span>Tổng còn nợ</span>
+          <span>{formatVnd(debtors.reduce((s, d) => s + d.tenant.owed, 0))}</span>
+        </p>
+      )}
+    </aside>
   );
 }
 
