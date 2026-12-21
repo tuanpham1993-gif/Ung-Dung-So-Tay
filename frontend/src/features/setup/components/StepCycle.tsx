@@ -1,7 +1,7 @@
 "use client";
 
 // Bước 5: chu kỳ thu tiền và điều kiện hoàn cọc, rồi xem trước một hóa đơn mẫu và hoàn tất. FR-SET-01, FR-SET-07.
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 import { DayField } from "@/components/DayField";
 import { FieldLabel } from "@/components/FieldLabel";
@@ -10,6 +10,8 @@ import { formatVnd } from "@/lib/money";
 
 import {
   completeSetup,
+  listFeePrices,
+  listFees,
   previewInvoice,
   updateHousehold,
   type Household,
@@ -19,7 +21,15 @@ import {
   type VehicleType,
 } from "../api";
 import styles from "../styles/Setup.module.css";
-import { MoneyField } from "./MoneyField";
+import {
+  CLEANING_FEES,
+  exitFeeChoices,
+  MIN_STAY_MONTHS,
+  money,
+  NOTICE_DAYS,
+  PENALTY_PERCENTS,
+} from "../lib/cycle-choices";
+import { SelectField } from "./SelectField";
 
 type Props = { household: Household; rooms: Room[]; vehicles: VehicleType[]; onBack: () => void; onDone: () => void };
 
@@ -56,6 +66,26 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
   const [pending, setPending] = useState(false);
 
   const set = (key: keyof typeof form, value: string) => setForm({ ...form, [key]: value });
+
+  // Giá phòng cao nhất đã đặt: mức trần của "chỉ trừ khi có lý do chính đáng".
+  const [maxRent, setMaxRent] = useState(0);
+  const [rentError, setRentError] = useState(false);
+  useEffect(() => {
+    let cancelled = false;
+    listFees()
+      .then(async (fees) => {
+        const rent = fees.find((fee) => fee.is_rent);
+        if (!rent) return;
+        const prices = await listFeePrices(rent.id);
+        if (!cancelled) setMaxRent(Math.max(rent.current_unit_price ?? 0, ...prices.map((p) => p.unit_price)));
+      })
+      .catch(() => {
+        if (!cancelled) setRentError(true); // không đọc được giá phòng: chỉ hiện mức tối thiểu và báo rõ
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   async function run(action: () => Promise<void>) {
     setPending(true);
@@ -180,27 +210,54 @@ export function StepCycle({ household, rooms, vehicles, onBack, onDone }: Props)
       <div className={styles.group}>
         <p className={styles.groupTitle}>Điều kiện hoàn tiền cọc</p>
         <div className={styles.row}>
-          {numField("refund_notice_days", "Báo trước tối thiểu (ngày)")}
-          {numField("refund_min_stay_months", "Ở tối thiểu (tháng)")}
+          <SelectField
+            label="Báo trước tối thiểu"
+            value={form.refund_notice_days}
+            onChange={(v) => set("refund_notice_days", v)}
+            choices={NOTICE_DAYS}
+            savedLabel={(v) => `${v} ngày`}
+          />
+          <SelectField
+            label="Ở tối thiểu"
+            value={form.refund_min_stay_months}
+            onChange={(v) => set("refund_min_stay_months", v)}
+            choices={MIN_STAY_MONTHS}
+            savedLabel={(v) => `${v} tháng`}
+          />
         </div>
-        {numField(
-          "no_notice_penalty_percent",
-          "Ở đủ tháng nhưng báo trước chưa đủ ngày: trừ bao nhiêu % cọc",
-          "Phần còn lại vẫn hoàn. Để trống: mất hết cọc.",
-        )}
-        <MoneyField
-          label="Có lý do chính đáng: chỉ trừ (đồng)"
+        <p className="field-hint">
+          Để trống một trong hai ô trên thì không áp dụng điều kiện hoàn cọc theo ngày báo và thời gian ở.
+        </p>
+        <SelectField
+          label="Ở đủ tháng nhưng báo trước chưa đủ ngày: trừ"
+          value={form.no_notice_penalty_percent}
+          onChange={(v) => set("no_notice_penalty_percent", v)}
+          choices={PENALTY_PERCENTS}
+          savedLabel={(v) => `${v}% tiền cọc`}
+          blankLabel="Không đặt (mất hết cọc)"
+          hint="Phần còn lại vẫn hoàn."
+        />
+        <SelectField
+          label="Có lý do chính đáng: chỉ trừ"
           value={form.justified_exit_fee}
           onChange={(v) => set("justified_exit_fee", v)}
-          hint="Ví dụ phí môi giới tìm người mới. Chủ nhà chọn khi chốt trả phòng, phải ghi lý do."
-          optional
+          choices={exitFeeChoices(maxRent)}
+          savedLabel={(v) => money(Number(v))}
+          hint={
+            rentError
+              ? "Không đọc được giá phòng nên chỉ có mức 300.000đ; tải lại trang để thử lại."
+              : maxRent > 0
+                ? "Từ 300.000đ đến mức giá phòng cao nhất của nhà. Ví dụ phí môi giới tìm người mới; chủ nhà chọn khi chốt trả phòng và phải ghi lý do."
+                : "Chưa đặt giá phòng nên chỉ có mức 300.000đ; đặt giá phòng ở bước trước để có thêm mức. Chủ nhà chọn khi chốt trả phòng và phải ghi lý do."
+          }
         />
-        <MoneyField
-          label="Phí vệ sinh khi trả phòng (đồng)"
+        <SelectField
+          label="Phí vệ sinh khi trả phòng"
           value={form.move_out_cleaning_fee}
           onChange={(v) => set("move_out_cleaning_fee", v)}
-          hint="Cộng vào hóa đơn cuối kỳ; miễn khi người thuê trả phòng sạch như ban đầu. Để trống nếu không thu."
-          optional
+          choices={CLEANING_FEES}
+          savedLabel={(v) => money(Number(v))}
+          hint="Cộng vào hóa đơn cuối kỳ; miễn khi người thuê trả phòng sạch như ban đầu."
         />
       </div>
 

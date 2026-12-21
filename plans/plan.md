@@ -57,6 +57,7 @@ Trạng thái dùng 4 giá trị: Chưa bắt đầu, Đang làm, Chờ review, 
 - Tên tiếng Anh của app: **NestBook** (chốt 16/12/2026); trong app vẫn hiện "Sổ tay Nhà mình". Con giáp mới có hình vẽ cho năm Mùi (dê), các năm khác còn emoji.
 - FR-ROOM-01 (F07, 17/12/2026, chờ chốt): hóa đơn cuối kỳ có cộng vào tổng phải thu của kỳ không (đề xuất: không, vì tất toán bằng cọc); màn tình hình thu tiền đặt ở `/chu-nha/thanh-toan` hay trong "Phòng và người thuê".
 - F07 bản 1.1: PR 1–5 xong (F07 bản 1.1 hoàn tất phần giao diện). Hiện ngày chốt chỉ để hiển thị và nhắc: kỳ tiền vẫn là tháng lịch, chưa có chỗ nào dùng ngày chốt để cắt kỳ điện nước. Đồng hồ dùng chung vẫn chia cả tháng kể cả người mới vào. Tất toán trả phòng chưa trừ hóa đơn đã gửi mà chưa trả, kể cả hóa đơn vào ở có cọc (F03/F08). Chưa thử `downgrade` của migration `0010` và `0011`.
+- Cài đặt hoàn cọc (22/12/2026): chủ dự án chọn mức trừ cọc khi báo trước chưa đủ ngày là 20/50/70/100%, nhưng BA BR-24 chỉ có 100/50/20 và mức 50/20 chủ nhà chọn lúc trả phòng kèm lý do. Giao diện đã theo yêu cầu (có 70%); backend chấp nhận 0–100 nên chạy được. Cần cập nhật BA mục BR-24 và SRS cho khớp, hoặc bỏ mức 70%.
 
 ## Nhật ký
 - 2026-12-16: Bộ nhận diện: logo ngôi nhà ôm cuốn sổ, biểu tượng PWA tách bản thường và maskable, apple-touch-icon, favicon bản gọn, hình con dê Đinh Mùi 2027 cho lời chúc Tết. Tên tiếng Anh NestBook.
