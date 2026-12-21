@@ -6,7 +6,7 @@ export const instant = false;
 
 export default function ChuNhaChinhSuaPage() {
   return (
-    <main className="container-narrow stack">
+    <main className="container-wide stack">
       <EditHub />
     </main>
   );

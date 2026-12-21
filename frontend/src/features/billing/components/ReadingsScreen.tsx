@@ -2,7 +2,8 @@
 
 // Nhập chỉ số cuối kỳ cho mọi đồng hồ, gom theo phòng (FR-ROOM-03, BR-01, ảnh 05-ChiSo, chế độ "Nhập tay cả bảng").
 // Chỉ số cũ do máy chủ điền sẵn. Ảnh người thuê gửi và đọc số tự động là MVP-2 (BR-37), chưa làm.
-// Việc chính: mở màn → gõ chỉ số → "Lưu tất cả" (3 thao tác).
+// Mỗi phòng có nút lưu riêng (không phải bấm hết mới lưu); vẫn có "Lưu tất cả" cho ai nhập cả bảng.
+// Việc chính: mở màn → gõ chỉ số của phòng → "Lưu số phòng này" (3 thao tác).
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -81,6 +82,7 @@ export function ReadingsScreen() {
   const [loadError, setLoadError] = useState("");
   const [pending, setPending] = useState(false);
   const [done, setDone] = useState("");
+  const [roomDone, setRoomDone] = useState<Record<string, string>>({});
   const [generated, setGenerated] = useState("");
   const latest = useRef(0);
   const busy = useRef(false);
@@ -90,6 +92,7 @@ export function ReadingsScreen() {
     setLoadError("");
     setRows(null);
     setDone("");
+    setRoomDone({});
     setGenerated("");
     setErrors({});
     try {
@@ -120,17 +123,24 @@ export function ReadingsScreen() {
   const update = (id: number, patch: Partial<Draft>) =>
     setDrafts((all) => ({ ...all, [id]: { ...all[id], ...patch } }));
 
-  async function saveAll() {
-    if (!rows || busy.current) return;
+  /** Các đồng hồ đã gõ số và khác với số đã lưu. */
+  const changedOf = (list: ReadingRow[]) =>
+    list.filter((r) => {
+      const d = drafts[r.meter_id];
+      return d && d.reading !== "" && JSON.stringify(d) !== JSON.stringify(toDraft(r));
+    });
+
+  /** Lưu các đồng hồ `targets`; `scope` là "all" hoặc khóa của một phòng, để hiện kết quả đúng chỗ. */
+  async function save(targets: ReadingRow[], scope: string) {
+    if (busy.current || targets.length === 0) return;
     busy.current = true;
     setPending(true);
-    setDone("");
+    if (scope === "all") setDone("");
+    else setRoomDone((m) => ({ ...m, [scope]: "" }));
     const nextErrors: Record<number, string> = {};
     let saved = 0;
-    for (const row of rows) {
+    for (const row of targets) {
       const d = drafts[row.meter_id];
-      const changed = JSON.stringify(d) !== JSON.stringify(toDraft(row));
-      if (!d || d.reading === "" || !changed) continue;
       try {
         const out = await saveReading(ym.year, ym.month, row.meter_id, {
           reading: Number(d.reading),
@@ -146,11 +156,18 @@ export function ReadingsScreen() {
         nextErrors[row.meter_id] = err instanceof ApiError ? err.message : "Không lưu được, vui lòng thử lại";
       }
     }
-    setErrors(nextErrors);
+    // Chỉ xóa lỗi của các đồng hồ vừa lưu; lỗi của phòng khác giữ nguyên.
+    setErrors((old) => {
+      const kept = { ...old };
+      for (const r of targets) delete kept[r.meter_id];
+      return { ...kept, ...nextErrors };
+    });
     busy.current = false;
     setPending(false);
     const failed = Object.keys(nextErrors).length;
-    setDone(failed ? `Đã lưu ${saved} đồng hồ, ${failed} đồng hồ cần sửa` : `Đã lưu ${saved} đồng hồ`);
+    const text = failed ? `Đã lưu ${saved} đồng hồ, ${failed} đồng hồ cần sửa` : `Đã lưu ${saved} đồng hồ`;
+    if (scope === "all") setDone(text);
+    else setRoomDone((m) => ({ ...m, [scope]: text }));
   }
 
   async function generate() {
@@ -299,13 +316,29 @@ export function ReadingsScreen() {
                       </div>
                     );
                   })}
+                  <div className={styles.cardSave}>
+                    <button
+                      type="button"
+                      className="btn btn-primary"
+                      disabled={pending || !readOn || changedOf(g.rows).length === 0}
+                      onClick={() => save(changedOf(g.rows), g.key)}
+                    >
+                      {g.key === "shared" ? "Lưu số dùng chung" : `Lưu số phòng ${g.title}`}
+                    </button>
+                    {roomDone[g.key] && <p className={styles.ok}>{roomDone[g.key]}</p>}
+                  </div>
                 </article>
               ))}
             </div>
             <aside className={styles.side} aria-label="Lưu và lập hóa đơn">
               {done && <p className={styles.ok}>{done}</p>}
-              <button type="button" className="btn btn-primary" disabled={pending || !readOn} onClick={saveAll}>
-                {pending ? "Đang xử lý..." : "Lưu tất cả"}
+              <button
+                type="button"
+                className="btn"
+                disabled={pending || !readOn || changedOf(rows ?? []).length === 0}
+                onClick={() => save(changedOf(rows ?? []), "all")}
+              >
+                {pending ? "Đang xử lý..." : "Lưu tất cả các phòng đã nhập"}
               </button>
               <UtilityBillBox year={ym.year} month={ym.month} />
               <section className={styles.card}>

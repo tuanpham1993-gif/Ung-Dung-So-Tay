@@ -10,7 +10,7 @@
   flex: 1;
   border-top: 0.25rem solid var(--brand-border);
   padding-top: 0.25rem;
-  font-size: 0.875rem;
+  font-size: 1rem;
   color: var(--muted);
 }
 .stepActive {
@@ -142,4 +142,106 @@
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+/* Máy tính: danh sách bước bên trái, nội dung bước trong khung bên phải, ô nhập chia 2 cột (ảnh 11-CaiDat).
+   Điện thoại: thanh tiến trình trên cùng, một cột như cũ. */
+.wizard {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+.sideSteps {
+  display: none;
+}
+.topSteps {
+  width: 100%;
+}
+.content {
+  flex: 1 1 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+@media (min-width: 64rem) {
+  .topSteps {
+    display: none;
+  }
+  .sideSteps {
+    display: block;
+    flex: 0 0 15rem;
+    border: 1px solid var(--brand-border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    padding: 0.75rem;
+  }
+  .sideList {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+  .sideItem {
+    display: flex;
+    width: 100%;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.625rem;
+    padding: 0 0.75rem;
+    text-align: left;
+    font-size: 1rem;
+    color: var(--foreground);
+  }
+  .sideItem:disabled {
+    color: var(--muted);
+    cursor: not-allowed;
+  }
+  .sideItem:not(:disabled):hover {
+    background: var(--background);
+  }
+  .sideOn {
+    background: var(--brand-soft);
+    color: var(--brand-dark);
+    font-weight: 700;
+  }
+  .sideMark {
+    display: flex;
+    flex: 0 0 1.75rem;
+    height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--status-draft-bg);
+    color: var(--status-draft-text);
+    font-size: 1rem;
+    font-weight: 800;
+  }
+  .sideDone {
+    background: var(--brand);
+    color: var(--on-brand);
+  }
+  .content {
+    flex: 1 1 32rem;
+    max-width: 60rem;
+    border: 1px solid var(--brand-border);
+    border-radius: var(--radius-lg);
+    background: var(--surface);
+    padding: 1.5rem;
+  }
+  .content > :global(.stack) {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 1.5rem;
+  }
+  .content > :global(.stack) > * {
+    grid-column: 1 / -1;
+  }
+  .content > :global(.stack) > :global(.field) {
+    grid-column: auto;
+  }
 }

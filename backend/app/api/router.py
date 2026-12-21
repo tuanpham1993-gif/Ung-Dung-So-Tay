@@ -10,6 +10,7 @@ from app.routers import (
     meters,
     notifications,
     payments,
+    public_invoices,
     reports,
     setup,
     subscriptions,
@@ -28,6 +29,7 @@ api_router.include_router(setup.router)
 api_router.include_router(tenancies.router)
 api_router.include_router(billing.router)
 api_router.include_router(payments.router)
+api_router.include_router(public_invoices.router)
 api_router.include_router(tenant_portal.router)
 api_router.include_router(expenses.router)
 api_router.include_router(subscriptions.router)

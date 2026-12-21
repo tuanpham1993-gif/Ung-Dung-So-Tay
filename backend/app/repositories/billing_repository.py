@@ -309,6 +309,24 @@ class BillingRepository(BaseRepository):
             stmt = stmt.with_for_update().execution_options(populate_existing=True)
         return self.db.scalars(stmt).first()
 
+    def transfer_code_exists(self, code: str) -> bool:
+        return self.db.scalar(select(Invoice.id).where(Invoice.transfer_code == code).limit(1)) is not None
+
+    def try_set_transfer_code(self, inv: Invoice, code: str) -> bool:
+        """Gán mã trong savepoint: trùng (có yêu cầu khác vừa lấy mã này) thì hoàn tác riêng phần này, trả False."""
+        try:
+            with self.db.begin_nested():
+                inv.transfer_code = code
+                self.db.flush()
+        except IntegrityError:
+            inv.transfer_code = None
+            return False
+        return True
+
+    def get_invoice_by_token(self, token: str) -> Invoice | None:
+        """Đường công khai (BR-30): tìm theo token dài ngẫu nhiên, không có hộ của người gọi. Chỉ dùng ở đó."""
+        return self.db.scalars(select(Invoice).where(Invoice.public_token == token)).first()
+
     def get_monthly_invoice(self, hid: int, tenancy_id: int, period_id: int) -> Invoice | None:
         stmt = (
             select(Invoice)

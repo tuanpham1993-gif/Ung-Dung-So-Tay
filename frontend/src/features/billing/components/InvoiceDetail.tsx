@@ -19,6 +19,7 @@ import {
   type InvoiceLine,
 } from "../api";
 import styles from "../styles/Billing.module.css";
+import { PaymentInfoBox } from "./PaymentInfoBox";
 
 const number = (value: unknown) => (typeof value === "number" ? value.toLocaleString("vi-VN") : "?");
 
@@ -113,6 +114,8 @@ export function InvoiceDetail({ invoice, period, onChanged }: Props) {
       ))}
       {invoice.note && <p className="text-muted">Lý do: {invoice.note}</p>}
 
+      {!isDraft && <PaymentInfoBox invoiceId={invoice.id} version={`${invoice.total}:${invoice.paid_amount}`} />}
+
       <div className={styles.actions}>
         {isDraft && !missing && (
           <button
@@ -195,7 +198,11 @@ export function InvoiceDetail({ invoice, period, onChanged }: Props) {
             disabled={pending || !label.trim() || !note.trim() || !amountNumber}
             onClick={() =>
               run(async () => {
-                await addAdjustment(invoice.id, { label: label.trim(), amount: amountNumber, note: note.trim() });
+                await addAdjustment(invoice.id, {
+                  label: label.trim(),
+                  amount: amountNumber,
+                  note: note.trim(),
+                });
                 setAdjusting(false);
               })
             }
