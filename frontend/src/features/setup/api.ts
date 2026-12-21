@@ -13,6 +13,9 @@ export type Household = {
   id: number;
   name: string;
   closing_day: number | null;
+  /** Đề nghị đổi ngày chốt đang chờ chủ nhà xác nhận từ kỳ `pending_closing_from` (BR-27). */
+  pending_closing_day?: number | null;
+  pending_closing_from?: string | null;
   due_days: number | null;
   reminder_day: number | null;
   utility_bill_reminder_day: number | null;
@@ -159,6 +162,8 @@ const put = <T>(path: string, body: unknown) => api<T>(path, { method: "PUT", bo
 
 export const getHousehold = () => api<Household>(BASE);
 export const updateHousehold = (data: HouseholdPatch) => patch<Household>(BASE, data);
+export const confirmClosingDay = () => post<Household>(`${BASE}/closing-day/confirm`, {});
+export const cancelClosingDay = () => post<Household>(`${BASE}/closing-day/cancel`, {});
 export const completeSetup = () => post<Household>(`${BASE}/complete-setup`, {});
 export const getProfile = () => api<Profile>("/auth/me/profile");
 export const updateProfile = (data: Partial<Profile>) => patch<Profile>("/auth/me/profile", data);

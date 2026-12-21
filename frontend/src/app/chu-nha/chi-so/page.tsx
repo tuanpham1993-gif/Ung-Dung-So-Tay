@@ -6,8 +6,8 @@ export const instant = false;
 
 export default function ChuNhaChiSoPage() {
   return (
-    <main className="container-narrow stack">
-      <h1 className="page-title">Nhập chỉ số điện nước</h1>
+    <main className="container-wide stack">
+      <h1 className="page-title">Chỉ số điện nước</h1>
       <ReadingsScreen />
     </main>
   );

@@ -3,6 +3,7 @@
 Yêu cầu: FR-SET-01..09, BR-02, BR-13, BR-16, BR-17, BR-19. Phụ trách: Tuấn.
 """
 
+from datetime import date
 from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -17,6 +18,8 @@ class HouseholdOut(BaseModel):
     id: int
     name: str
     closing_day: int | None
+    pending_closing_day: int | None = None
+    pending_closing_from: date | None = None
     due_days: int | None
     reminder_day: int | None
     utility_bill_reminder_day: int | None

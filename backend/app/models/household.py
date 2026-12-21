@@ -27,6 +27,10 @@ class Household(TimestampMixin, Base):
     __tablename__ = "households"
     __table_args__ = (
         CheckConstraint("closing_day BETWEEN 1 AND 31", name="ck_households_closing_day"),
+        CheckConstraint("pending_closing_day BETWEEN 1 AND 31", name="ck_households_pending_closing_day"),
+        CheckConstraint(
+            "(pending_closing_day IS NULL) = (pending_closing_from IS NULL)", name="ck_households_pending_closing_pair"
+        ),
         CheckConstraint("due_days BETWEEN 0 AND 60", name="ck_households_due_days"),
         CheckConstraint("reminder_day BETWEEN 1 AND 31", name="ck_households_reminder_day"),
         CheckConstraint("utility_bill_reminder_day BETWEEN 1 AND 31", name="ck_households_utility_reminder_day"),
@@ -62,6 +66,9 @@ class Household(TimestampMixin, Base):
     address_key: Mapped[str | None] = mapped_column(String(300), index=True)
     # Chu kỳ thu tiền (FR-SET-07, BR-11): NULL = chưa cài.
     closing_day: Mapped[int | None] = mapped_column(SmallInteger)
+    # Đề nghị đổi ngày chốt khi kỳ đang có hóa đơn đã gửi (BR-27): áp dụng từ pending_closing_from, chủ nhà xác nhận.
+    pending_closing_day: Mapped[int | None] = mapped_column(SmallInteger)
+    pending_closing_from: Mapped[date | None] = mapped_column(Date)
     due_days: Mapped[int | None] = mapped_column(SmallInteger)  # hạn đóng: số ngày sau khi gửi hóa đơn
     reminder_day: Mapped[int | None] = mapped_column(SmallInteger)
     utility_bill_reminder_day: Mapped[int | None] = mapped_column(SmallInteger)

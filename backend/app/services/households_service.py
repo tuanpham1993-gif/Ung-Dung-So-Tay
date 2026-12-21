@@ -4,8 +4,9 @@ Yêu cầu: FR-SET-01, 02, 06, 07, 09, BR-19. Phụ trách: Tuấn.
 Quyền do dependency ở router kiểm tra; ở đây household_id luôn là của người gọi.
 """
 
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 
+from app.core.clock import today_vn
 from app.core.errors import AppError, not_found
 from app.models import Building, Floor, Household, Room, RoomCategory, VehicleType
 from app.repositories.households_repository import HouseholdsRepository
@@ -53,6 +54,10 @@ OPEN_HOUSE_KINDS = ("multi_floor", "row_house")  # nguyên căn, chung cư mini:
 REGISTRATION_FIELDS = ("house_kind", "address_line", "province_code", "ward_code")
 
 
+def _first_of_next_month(day: date) -> date:
+    return date(day.year + (day.month == 12), day.month % 12 + 1, 1)
+
+
 def household_out(h: Household) -> HouseholdOut:
     data = {f: getattr(h, f) for f in HouseholdOut.model_fields if f != "setup_completed"}
     return HouseholdOut(**data, setup_completed=h.setup_completed_at is not None)
@@ -63,8 +68,8 @@ class HouseholdsService:
         self.repo = repo
 
     # --- cài đặt hộ / chu kỳ (FR-SET-07) ---
-    def _household(self, hid: int) -> Household:
-        household = self.repo.get_household(hid)
+    def _household(self, hid: int, for_update: bool = False) -> Household:
+        household = self.repo.get_household_for_update(hid) if for_update else self.repo.get_household(hid)
         if household is None:
             raise not_found()
         return household
@@ -72,13 +77,106 @@ class HouseholdsService:
     def get_settings(self, hid: int) -> HouseholdOut:
         return household_out(self._household(hid))
 
-    def update_settings(self, hid: int, user_id: int, data: HouseholdUpdate) -> HouseholdOut:
-        household = self._household(hid)
+    def update_settings(self, hid: int, user_id: int, data: HouseholdUpdate, today: date | None = None) -> HouseholdOut:
         changes = data.model_dump(exclude_unset=True)
+        household = self._household(hid, for_update="closing_day" in changes)
+        if "closing_day" in changes:
+            self._change_closing_day(hid, user_id, household, changes.pop("closing_day"), today or today_vn())
         before = {k: getattr(household, k) for k in changes}
         for key, value in changes.items():
             setattr(household, key, value)
-        self.repo.add_audit_log(hid, user_id, "update_settings", "households", hid, before=before, after=changes)
+        if changes:
+            self.repo.add_audit_log(hid, user_id, "update_settings", "households", hid, before=before, after=changes)
+        self.repo.commit()
+        return household_out(household)
+
+    # --- đổi ngày chốt (BR-27) ---
+    def _change_closing_day(self, hid: int, user_id: int, household: Household, new: int | None, today: date) -> None:
+        """Chưa gửi hóa đơn nào của tháng này thì đổi ngay. Đã gửi thì ghi đề nghị, chủ xác nhận từ kỳ sau.
+
+        Giả định bản 1.1: kỳ tiền là tháng lịch (billing_periods), nên "kỳ này" là tháng của hôm nay theo giờ Việt Nam.
+        """
+        old = household.closing_day
+        if new == old:
+            if household.pending_closing_day is not None:
+                self.repo.add_audit_log(
+                    hid,
+                    user_id,
+                    "cancel_closing_day",
+                    "households",
+                    hid,
+                    before={"pending_closing_day": household.pending_closing_day},
+                    after={"closing_day": old},
+                )
+            household.pending_closing_day = household.pending_closing_from = None
+            return
+        if old is not None and new is not None and self.repo.has_sent_invoice_in_month(hid, today.year, today.month):
+            household.pending_closing_day = new
+            household.pending_closing_from = _first_of_next_month(today)
+            self.repo.add_audit_log(
+                hid,
+                user_id,
+                "request_closing_day",
+                "households",
+                hid,
+                before={"closing_day": old},
+                after={"pending_closing_day": new, "pending_closing_from": household.pending_closing_from.isoformat()},
+            )
+            return
+        household.closing_day = new
+        household.pending_closing_day = household.pending_closing_from = None
+        self.repo.add_audit_log(
+            hid,
+            user_id,
+            "update_settings",
+            "households",
+            hid,
+            before={"closing_day": old},
+            after={"closing_day": new},
+        )
+
+    def confirm_closing_day(self, hid: int, user_id: int, today: date | None = None) -> HouseholdOut:
+        """Chủ nhà xác nhận ngày chốt mới, từ đầu kỳ áp dụng và khi kỳ đó chưa gửi hóa đơn nào."""
+        today = today or today_vn()
+        household = self._household(hid, for_update=True)
+        if household.pending_closing_day is None:
+            raise AppError(409, "Không có đề nghị đổi ngày chốt nào đang chờ")
+        start = household.pending_closing_from
+        if today < start:
+            raise AppError(409, f"Chưa đến kỳ áp dụng, xác nhận được từ {start.strftime('%d/%m/%Y')}")
+        if self.repo.has_sent_invoice_in_month(hid, today.year, today.month):
+            raise AppError(409, "Kỳ này đã gửi hóa đơn, hãy xác nhận từ đầu kỳ sau")
+        old, new = household.closing_day, household.pending_closing_day
+        household.closing_day = new
+        household.pending_closing_day = household.pending_closing_from = None
+        self.repo.add_audit_log(
+            hid,
+            user_id,
+            "confirm_closing_day",
+            "households",
+            hid,
+            before={"closing_day": old},
+            after={"closing_day": new},
+        )
+        self.repo.commit()
+        return household_out(household)
+
+    def cancel_closing_day(self, hid: int, user_id: int) -> HouseholdOut:
+        """Giữ ngày chốt cũ, bỏ đề nghị đang chờ."""
+        household = self._household(hid, for_update=True)
+        if household.pending_closing_day is None:
+            raise AppError(409, "Không có đề nghị đổi ngày chốt nào đang chờ")
+        before = {"pending_closing_day": household.pending_closing_day}
+        household.pending_closing_day = household.pending_closing_from = None
+        self.repo.add_audit_log(
+            hid,
+            user_id,
+            "cancel_closing_day",
+            "households",
+            hid,
+            before=before,
+            after={"closing_day": household.closing_day},
+        )
         self.repo.commit()
         return household_out(household)
 

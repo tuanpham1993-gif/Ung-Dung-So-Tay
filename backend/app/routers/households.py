@@ -8,6 +8,7 @@ from fastapi import APIRouter, Depends, status
 from sqlalchemy.orm import Session
 
 from app.api.deps import HouseholdContext, require_can_edit, require_household_member, require_owner
+from app.core.clock import today_vn
 from app.core.database import get_db
 from app.repositories.households_repository import HouseholdsRepository
 from app.schemas.households import (
@@ -54,7 +55,19 @@ def update_settings(
     ctx: HouseholdContext = Depends(require_can_edit),
     svc: HouseholdsService = Depends(get_service),
 ):
-    return svc.update_settings(ctx.household_id, ctx.user.id, data)
+    return svc.update_settings(ctx.household_id, ctx.user.id, data, today_vn())
+
+
+@router.post("/closing-day/confirm", response_model=HouseholdOut)
+def confirm_closing_day(ctx: HouseholdContext = Depends(require_owner), svc: HouseholdsService = Depends(get_service)):
+    """Chủ nhà xác nhận ngày chốt mới đang chờ (BR-27). Người nhà không có quyền này."""
+    return svc.confirm_closing_day(ctx.household_id, ctx.user.id, today_vn())
+
+
+@router.post("/closing-day/cancel", response_model=HouseholdOut)
+def cancel_closing_day(ctx: HouseholdContext = Depends(require_owner), svc: HouseholdsService = Depends(get_service)):
+    """Giữ ngày chốt cũ, bỏ đề nghị đang chờ."""
+    return svc.cancel_closing_day(ctx.household_id, ctx.user.id)
 
 
 @router.put("/registration", response_model=HouseRegistrationOut)

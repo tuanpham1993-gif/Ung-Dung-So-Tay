@@ -42,6 +42,8 @@ erDiagram
         bigint id PK
         string name
         smallint closing_day "ngày chốt số, NULL = chưa cài"
+        smallint pending_closing_day "đề nghị đổi ngày chốt chờ chủ nhà xác nhận (BR-27), NULL = không có"
+        date pending_closing_from "ngày đầu kỳ áp dụng đề nghị; có cùng lúc với pending_closing_day"
         smallint due_days "hạn đóng: số ngày sau khi gửi"
         smallint reminder_day
         smallint utility_bill_reminder_day
