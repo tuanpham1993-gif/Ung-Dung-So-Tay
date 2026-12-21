@@ -1,0 +1,173 @@
+/* Trang chủ Sổ tay cho thuê (ảnh 01-Main). Màu lấy từ src/styles/tokens.css. */
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.period {
+  flex: 0 1 26rem;
+  min-width: 16rem;
+}
+.cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+}
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 1rem 1.125rem;
+}
+.cardValue {
+  font-size: 1.75rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.ok {
+  color: var(--status-paid-text);
+}
+.bad {
+  color: var(--danger);
+}
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 1.5rem;
+}
+.columns > section {
+  flex: 999 1 32rem;
+  min-width: 0;
+}
+.columns > aside {
+  flex: 1 1 20rem;
+  min-width: 0;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius-lg);
+  background: var(--surface);
+  padding: 1.25rem;
+}
+.panelTitle {
+  font-size: 1.25rem;
+  font-weight: 800;
+}
+.steps {
+  display: flex;
+  flex-direction: column;
+}
+.step {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  border-top: 1px solid var(--line);
+  padding: 0.75rem 0;
+}
+.mark {
+  display: flex;
+  flex: 0 0 2.25rem;
+  height: 2.25rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--status-draft-bg);
+  color: var(--status-draft-text);
+  font-weight: 800;
+}
+.markDone {
+  background: var(--brand);
+  color: var(--on-brand);
+}
+.stepText {
+  flex: 1 1 12rem;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.stepTitle {
+  font-size: 1.0625rem;
+  font-weight: 700;
+}
+.next {
+  color: var(--brand-dark);
+  font-size: 1rem;
+  font-weight: 700;
+}
+.notices {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.notices li {
+  border-top: 1px solid var(--line);
+  padding-top: 0.75rem;
+}
+.tableWrap {
+  overflow-x: auto;
+  border: 1px solid var(--brand-border);
+  border-radius: var(--radius);
+  background: var(--surface);
+}
+.table {
+  width: 100%;
+  min-width: 28rem;
+  border-collapse: collapse;
+}
+.table th,
+.table td {
+  padding: 0.625rem 0.75rem;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+.table thead th {
+  background: var(--background);
+  color: var(--muted);
+}
+.table tbody tr:last-child > * {
+  border-bottom: 0;
+}
+.money {
+  text-align: right !important;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.pill {
+  display: inline-block;
+  border-radius: 999px;
+  padding: 0.25rem 0.625rem;
+  font-size: 1rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+.muted {
+  background: var(--status-draft-bg);
+  color: var(--status-draft-text);
+}
+.wait {
+  background: var(--status-partial-bg);
+  color: var(--status-partial-text);
+}
+.info {
+  background: var(--status-sent-bg);
+  color: var(--status-sent-text);
+}
+.pill.ok {
+  background: var(--status-paid-bg);
+  color: var(--status-paid-text);
+}
+.pill.bad {
+  background: var(--status-overdue-bg);
+  color: var(--status-overdue-text);
+}
