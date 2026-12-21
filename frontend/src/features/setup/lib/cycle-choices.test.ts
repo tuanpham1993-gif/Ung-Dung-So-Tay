@@ -8,6 +8,7 @@ import {
   NOTICE_DAYS,
   PENALTY_PERCENTS,
   range,
+  RENT_PRICES,
 } from "./cycle-choices.ts";
 
 const values = (c: { value: string }[]) => c.map((x) => x.value);
@@ -44,4 +45,10 @@ test("range không sinh số vượt giới hạn", () => {
   assert.deepEqual(range(1, 3), [1, 2, 3]);
   assert.deepEqual(range(10, 5), []);
   assert.deepEqual(range(0, 100, 50), [0, 50, 100]);
+});
+
+test("giá phòng chọn từ 1 triệu đến 30 triệu, bước 100.000đ", () => {
+  assert.equal(RENT_PRICES.length, 291);
+  assert.deepEqual([RENT_PRICES[0].value, RENT_PRICES.at(-1)?.value], ["1000000", "30000000"]);
+  assert.ok(RENT_PRICES.some((c) => c.value === "2800000" && c.label.startsWith("2.800.000")));
 });

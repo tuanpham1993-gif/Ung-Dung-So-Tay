@@ -19,7 +19,9 @@ import {
   type VehicleType,
 } from "../api";
 import styles from "../styles/Setup.module.css";
+import { money, RENT_PRICES } from "../lib/cycle-choices";
 import { MoneyField } from "./MoneyField";
+import { SelectField } from "./SelectField";
 
 // Cách tính cần đơn giá chung; theo hóa đơn điện lực và theo xe thì không (giá xe nằm ở loại xe, BR-16).
 const NEEDS_PRICE = new Set(["meter", "per_person", "per_room", "fixed", "one_time"]);
@@ -151,15 +153,24 @@ export function StepFees({ presets, vehiclePresets, fees, vehicles, rooms, onSav
               <span className="text-muted">{row.preset.hint}</span>
             </span>
           </label>
-          {row.on && NEEDS_PRICE.has(row.preset.calc_method) && (
+          {row.on && row.preset.is_rent && (
+            <SelectField
+              label="Giá chung (đồng/phòng/tháng)"
+              value={row.price}
+              onChange={(v) => setRow(i, { price: v })}
+              choices={RENT_PRICES}
+              blankLabel="Mỗi phòng một giá"
+              savedLabel={(v) => money(Number(v))}
+              hint="Chọn từ 1.000.000đ đến 30.000.000đ. Chọn “Mỗi phòng một giá” nếu các phòng khác giá nhau."
+            />
+          )}
+          {row.on && !row.preset.is_rent && NEEDS_PRICE.has(row.preset.calc_method) && (
             <MoneyField
-              label={row.preset.is_rent ? "Giá chung (đồng/phòng/tháng)" : "Đơn giá (đồng)"}
-              required={!row.preset.is_rent}
-              optional={row.preset.is_rent}
+              label="Đơn giá (đồng)"
+              required
               error={errors[`fee:${row.preset.name}`]}
               value={row.price}
               onChange={(v) => setRow(i, { price: v })}
-              hint={row.preset.is_rent ? "Để trống nếu mỗi phòng một giá" : undefined}
             />
           )}
         </div>
@@ -170,13 +181,14 @@ export function StepFees({ presets, vehiclePresets, fees, vehicles, rooms, onSav
           <p className={styles.groupTitle}>Giá riêng từng phòng (tùy chọn)</p>
           <p className="text-muted">Chỉ nhập phòng có giá khác giá chung.</p>
           {rentalRooms.map((room) => (
-            <MoneyField
+            <SelectField
               key={room.id}
               label={room.code}
-              optional
               value={roomPrices[room.id] ?? ""}
               onChange={(v) => setRoomPricesState({ ...roomPrices, [room.id]: v })}
-              placeholder={rentRow.price}
+              choices={RENT_PRICES}
+              blankLabel={rentRow.price ? `Giống giá chung (${money(Number(rentRow.price))})` : "Giống giá chung"}
+              savedLabel={(v) => money(Number(v))}
             />
           ))}
         </div>

@@ -10,6 +10,12 @@ export function range(from: number, to: number, step = 1): number[] {
   return out;
 }
 
+/** Giá phòng chọn từ danh sách: 1.000.000đ đến 30.000.000đ, bước 100.000đ. Giá đã lưu ngoài danh sách vẫn hiện. */
+export const RENT_PRICES: Choice[] = range(1_000_000, 30_000_000, 100_000).map((n) => ({
+  value: String(n),
+  label: money(n),
+}));
+
 export const MIN_EXIT_FEE = 300_000;
 export const NOTICE_DAYS: Choice[] = range(1, 30).map((n) => ({ value: String(n), label: `${n} ngày` }));
 export const MIN_STAY_MONTHS: Choice[] = range(1, 12).map((n) => ({ value: String(n), label: `${n} tháng` }));
